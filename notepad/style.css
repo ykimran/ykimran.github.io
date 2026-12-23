@@ -19,3 +19,6 @@ html.theme-ripple::view-transition-group(root){animation:none}
 html.theme-ripple *,html.theme-ripple *::before,html.theme-ripple *::after{transition:none!important}
 @media(max-width:560px){.nav-controls{display:contents}.nav-links{order:3;width:100%;gap:14px}.theme-toggle{margin-left:auto}.actions .button{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.theme-toggle,.button{transition:none}.theme-toggle:active,.button:active{scale:1}}
+
+/* Sourced Bootstrap Icons inherit the action button color in either theme. */
+.actions .button{gap:9px}.actions .button .bi{display:block;width:18px;height:18px;flex:0 0 18px}
