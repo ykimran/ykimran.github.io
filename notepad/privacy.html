@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How Notepad handles local notes, Google Drive app data, Dropbox sync, credentials, retention and deletion.">
+<title>Privacy policy | Notepad</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="./"><span class="mark" aria-hidden="true">≡</span>Notepad</a><nav class="nav-links" aria-label="Site navigation"><a href="./">Home</a><a href="privacy.html" aria-current="page">Privacy policy</a><a href="terms.html">Terms</a></nav></div></header>
+<main class="wrap policy">
+<h1>Privacy policy</h1>
+<p class="updated">Effective 23 December 2026</p>
+<p>Notepad is developed by Imran Yakub. This policy explains how the application and its website access, use, store, and share information, including data received through Google APIs.</p>
+<h2>1. Information handled by Notepad</h2>
+<p>Notepad stores your notes, folders, rich text, attachments, note metadata, preferences and internal identifiers on the device where you use the app. The app does not require a separate Notepad account. Offline use does not require connecting a cloud account.</p>
+<p>When you optionally connect a cloud provider, the app receives authorization tokens and uses the connected account to read and write its own sync data. It does not ask for your Google or Dropbox password. If you contact the developer, your email address and any information you choose to provide are used to respond to your request. Please do not send private notes, backup files, credentials or recovery keys unless necessary and you are comfortable sharing them.</p>
+<h2>2. Google user data and permissions</h2>
+<p>Notepad requests the Google Drive scope <code>https://www.googleapis.com/auth/drive.appdata</code> only for the optional Google Drive synchronization feature. This scope permits access to Notepad's own application data folder in the authorized Google account, not to the user's general Drive documents, Gmail, contacts or photos.</p>
+<p>Notepad reads, creates and updates its own notebook snapshot files in that folder. These files can include note content, titles, folders, attachments, timestamps, device and revision identifiers, deletion markers, and encrypted protected-note records. When supported protected-note recovery is enabled by syncing, the app can also read and write separate recovery-key files in the same cloud account. This information is used to merge notebook changes, restore notes and recover supported protected notes across authorized devices.</p>
+<p>Google authorization is optional. Notepad uses access tokens to call Google Drive and, where supported, renews authorization so synchronization can continue without repeated prompts.</p>
+<h2>3. Use and sharing of data</h2>
+<p>Your notebook data is processed locally and, if you enable synchronization, transferred directly between the app and your chosen cloud provider. Dropbox synchronization similarly uses the configured Dropbox application's folder permissions for reading and writing note snapshots and related recovery data. Notepad does not operate a developer-hosted notebook database or server that receives this content.</p>
+<p>Google user data is used solely to provide the user-facing synchronization and recovery functions described above. Notepad does not sell this data, use it for advertising, transfer it to data brokers, use it to train artificial intelligence or machine-learning models, or make it available to the developer for routine human review. The developer receives information only if you choose to send it as part of a support request or where disclosure is required by applicable law. Cloud providers process data under their own privacy policies: <a href="https://policies.google.com/privacy">Google</a> and <a href="https://www.dropbox.com/privacy">Dropbox</a>.</p>
+<p>Notepad's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+<h2>4. Storage and security</h2>
+<p>The mobile and web versions use local application storage; the Windows version uses a local database. Cloud transfers use HTTPS. Android uses Google Play services for Google authorization and Android Keystore protection for supported saved credentials and note keys. Installed Windows stores refresh credentials in Windows Credential Manager; the current portable preview holds credentials in memory for its session. Web sessions can hold short-lived authorization information in session storage.</p>
+<p>Individual protected notes can encrypt their text and attachments. Note titles and ordinary unlocked notes are not encrypted by Notepad. Folder and app locks provide local access protection rather than encryption of the notebook. When separate protected-note recovery keys are synchronized, access to the connected cloud account can permit recovery. This is not end-to-end encryption against the cloud provider or account holder. Security cannot be guaranteed against every compromise, and users should protect their device and cloud account.</p>
+<h2>5. Retention, export and deletion</h2>
+<p>Local data is retained in your app storage until removed or the app's data is cleared. Cloud data remains in the selected cloud account until it is removed there. Individual notes can be moved to Recently Deleted, restored, or marked permanently deleted in Notepad. Revision snapshots, deletion records, recovery files, previous device copies and backups can retain earlier information; deleting a note in the app does not guarantee that all historical copies are erased. Exported files are under your control.</p>
+<ul><li>To export your notebook, use JSON backup or Markdown ZIP export in Settings.</li><li>To stop synchronization, disconnect the provider or choose local storage in Settings. Disconnecting does not delete local notes or cloud snapshots.</li><li>To revoke Google access, visit <a href="https://myaccount.google.com/connections">Google Account connections</a> and remove Notepad's access. To revoke Dropbox access, use your Dropbox account's connected-app settings.</li><li>To remove all notebook data from a cloud provider, first disconnect synchronization on all devices, then remove Notepad's application data in the cloud provider's account settings (for Google Drive, the Manage apps settings may offer deletion of hidden app data). Remove any remaining local application data and exported backups separately if you also want those gone. Back up anything you want to retain before deleting it; removing recovery keys can make protected notes unrecoverable.</li></ul>
+<p>The developer does not hold a copy of your synchronized notebook on a separate server and cannot delete files in your device or cloud account on your behalf. For help with data access or deletion, contact the developer at the address below.</p>
+<h2>6. Website and updates</h2>
+<p>This website is hosted by GitHub Pages. It does not include analytics scripts or advertising trackers. GitHub may process ordinary web request information as part of providing hosting; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. The app can contact GitHub when you manually check for updates or download releases. External links are subject to their destination's policies.</p>
+<h2>7. Changes to this policy and contact</h2>
+<p>Updates to this policy will be published on this page. If Notepad changes its use of Google user data in a way that requires consent, the affected users will be asked to authorize the new use before it occurs.</p>
+<p>Contact: Imran Yakub, <a href="mailto:imranyk550@gmail.com">imranyk550@gmail.com</a>.</p>
+</main>
+<footer><div class="wrap footer"><span>Notepad · Developed by Imran Yakub</span><span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></span></div></footer>
+</body>
+</html>
