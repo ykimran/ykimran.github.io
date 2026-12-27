@@ -12,6 +12,15 @@
   transition: background-color 220ms ease; font: inherit;
   box-sizing: border-box;
 }
+/* Light backgrounds need a darker, theme-tinted accent for readable actions. */
+:root[data-theme="light"] #certificate-preview {
+  --cp-accent: var(--cp-text);
+}
+@supports (color: color-mix(in srgb, black, white)) {
+  :root[data-theme="light"] #certificate-preview {
+    --cp-accent: color-mix(in srgb, var(--green, var(--accent, #356b3b)) 40%, var(--cp-text));
+  }
+}
 #certificate-preview::backdrop { background: transparent; }
 #certificate-preview:not([open]) { display: none; }
 #certificate-preview[open] { display: flex; align-items: center; justify-content: center; }
