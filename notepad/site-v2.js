@@ -84,7 +84,7 @@ updateScroll();
 
 // Continuous decorative motion is paused outside the viewport, not removed.
 // A small pre-roll margin resumes each animation smoothly as it approaches the screen.
-const motionSurfaces=document.querySelectorAll('.ticker,.flow-illustration');
+const motionSurfaces=document.querySelectorAll('.stage,.ticker,.flow-illustration');
 if('IntersectionObserver' in window&&motionSurfaces.length){
  root.classList.add('managed-motion');
  const motionObserver=new IntersectionObserver(entries=>{
