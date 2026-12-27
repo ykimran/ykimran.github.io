@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 const REPO='ykimran/ykimran.github.io';
 const OWNER_ID='85554274';
-const CONTENT_URL=`https://api.github.com/repos/${REPO}/contents/index.html`;
+const CONTENT_URL=`https://api.github.com/repos/${REPO}/contents/`;
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const configured=(env=process.env)=>Boolean(env.AUTH_SECRET&&env.AUTH_GITHUB_ID&&env.AUTH_GITHUB_SECRET&&env.APP_ORIGIN);
 export function config(env=process.env){return {
@@ -27,12 +27,13 @@ export async function session(request,env=process.env){
  const token=await getToken({req:{headers},secret:env.AUTH_SECRET,secureCookie:true});
  return token?.githubId===OWNER_ID&&typeof token.githubToken==='string'&&token.githubToken?token:null;
 }
-export async function githubContent(token,method='GET',body){
- const response=await fetch(CONTENT_URL+(method==='GET'?'?ref=main':''),{method,headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${token.githubToken}`,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'ykimran-portfolio-admin',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+export async function githubContent(token,method='GET',body,version='main'){
+ const path=method==='GET'&&['v2','v3'].includes(version)?`${version}/index.html`:'index.html';
+ const response=await fetch(CONTENT_URL+path+(method==='GET'?'?ref=main':''),{method,headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${token.githubToken}`,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'ykimran-portfolio-admin',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
  if(!response.ok){const e=Error(response.status===409?'The repository changed. Export a backup and refresh.':response.status===401||response.status===403?'GitHub access expired or was denied. Sign out and sign in again.':'GitHub is unavailable. Your draft is safe.');e.status=response.status===409?409:502;throw e;}
  return response.json();
 }
-function page(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Portfolio Studio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#0b1115;color:#edf2ed;font:16px/1.8 'Plus Jakarta Sans',sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(560px,calc(100% - 44px));padding:48px 0}small{color:#bce5aa;letter-spacing:3px;font-size:11px}h1{font-size:clamp(38px,9vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600}p{color:#a4b5aa}a,button{display:inline-block;background:#bce5aa;color:#142116;border:0;border-radius:10px;padding:14px 22px;text-decoration:none;font:600 14px 'Plus Jakarta Sans',sans-serif}code{overflow-wrap:anywhere;color:#bce5aa}li{margin-bottom:10px}.secondary{background:none;color:#bce5aa;padding-left:0}</style></head><body><main><small>YK / PRIVATE CONTENT STUDIO</small>${body}</main></body></html>`;}
+function page(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Portfolio Studio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#1b1c20;color:#f8f8fa;font:16px/1.8 'Plus Jakarta Sans',sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(560px,calc(100% - 44px));padding:48px 0}small{color:#c8b9ff;letter-spacing:3px;font-size:11px}h1{font-size:clamp(38px,9vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600}p{color:#b6b5c0}a,button{display:inline-block;background:#c8b9ff;color:#25203b;border:0;border-radius:100px;padding:14px 22px;text-decoration:none;font:600 14px 'Plus Jakarta Sans',sans-serif}code{overflow-wrap:anywhere;color:#c8b9ff}li{margin-bottom:10px}.secondary{background:none;color:#c8b9ff;padding-left:0}</style></head><body><main><small>YK / PRIVATE CONTENT STUDIO</small>${body}</main></body></html>`;}
 function reply(body,status=200,type='text/html; charset=utf-8'){return new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"}});}
 const json=(value,status=200)=>reply(JSON.stringify(value),status,'application/json; charset=utf-8');
 export async function handle(request,{env=process.env,loadStudio}={}){
@@ -60,7 +61,7 @@ export async function handle(request,{env=process.env,loadStudio}={}){
   const extra=`<script id="public-template" type="application/json">${JSON.stringify(source).replace(/</g,'\\u003c')}</script><style>${css}</style><script>${js}</script>`;
   return reply(source.replace('</body>',extra+'</body>'));
  }
- if(request.method==='GET')return json(await githubContent(token));
+ if(request.method==='GET'){const version=url.searchParams.get('version')||'main';if(!['main','v2','v3'].includes(version))return json({error:'Unknown preview version.'},400);return json(await githubContent(token,'GET',undefined,version));}
  if(request.method!=='PUT')return json({error:'Method not allowed'},405);
  if(request.headers.get('origin')!==allowedOrigin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid publishing request origin.'},403);
  let body;try{const raw=await request.text();if(raw.length>1500000)return json({error:'Website is too large.'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}
