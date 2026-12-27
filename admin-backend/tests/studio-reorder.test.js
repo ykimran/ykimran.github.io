@@ -31,7 +31,7 @@ test('bounds, invalid indices and disabled controls do not alter or save data',(
  t.move('0,0,1',true);assert.equal(JSON.stringify(t.data),before);assert.equal(t.calls.saved.length,0);
  t.data.sections[1].items=[{title:'Only paper'}];t.move('1,0,1');t.move('1,0,-1');assert.equal(t.calls.saved.length,0);
 });
-test('controls expose position, escape titles, and disable unavailable directions',()=>{
- const t=setup();const one=t.context.itemOrderControls({items:[{}]},1,{title:'<Paper>'},0);assert.equal((one.match(/disabled/g)||[]).length,2);assert(one.includes('&lt;Paper&gt;'));assert(one.includes('1 of 1'));
- const middle=t.context.itemOrderControls(t.data.sections[0],0,t.data.sections[0].items[1],1);assert(!middle.includes('disabled'));assert(middle.includes('0,1,-1'));assert(middle.includes('0,1,1'));
+test('controls expose position, escape titles, and disable unavailable directions',async()=>{
+ const t=setup();const one=await t.context.itemOrderControls({items:[{}]},1,{title:'<Paper>'},0);assert.equal((one.match(/disabled/g)||[]).length,2);assert(one.includes('&lt;Paper&gt;'));assert(one.includes('1 of 1'));
+ const middle=await t.context.itemOrderControls(t.data.sections[0],0,t.data.sections[0].items[1],1);assert(!middle.includes('disabled'));assert(middle.includes('0,1,-1'));assert(middle.includes('0,1,1'));
 });
