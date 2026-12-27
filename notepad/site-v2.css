@@ -73,9 +73,9 @@ html.managed-motion .ticker.motion-visible .ticker-track{will-change:transform}
  html.managed-motion .ticker.motion-visible .ticker-track{will-change:auto}
 }
 
-/* Outlined Inter Bold wordmark — no runtime font or network dependency.
-   The 1px optical adjustment centers the visible letterforms, not just their box. */
-.brand .brand-wordmark{display:block;width:auto;height:23px;flex:0 0 auto;color:inherit;transform:translateY(1px)}
+/* Outlined Plus Jakarta Sans, 750 weight and V3 heading tracking.
+   The half-pixel optical adjustment centers the visible letterforms. */
+.brand .brand-wordmark{display:block;width:auto;height:23px;flex:0 0 auto;color:inherit;transform:translateY(.5px)}
 @media(max-width:620px){.brand .brand-wordmark{height:22px}}
 
 /* Gecko touch rendering path: preserve the geometry and appearance of the
