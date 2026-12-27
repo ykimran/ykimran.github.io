@@ -18,7 +18,7 @@ themeBtn.addEventListener('click',async e=>{
    // Keep the fully revealed incoming snapshot visible until the view transition is removed.
    // Without fill, the clip path reverts to its initial zero-radius CSS value at the end.
    const reveal=root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},{
-    duration:560,easing:'cubic-bezier(.2,.7,.3,1)',pseudoElement:'::view-transition-new(root)',fill:'both'
+    duration:720,easing:'cubic-bezier(.35,0,.25,1)',pseudoElement:'::view-transition-new(root)',fill:'both'
    });
    await reveal.finished;
   }catch(e){tr.skipTransition()}
@@ -84,7 +84,7 @@ updateScroll();
 
 // Continuous decorative motion is paused outside the viewport, not removed.
 // A small pre-roll margin resumes each animation smoothly as it approaches the screen.
-const motionSurfaces=document.querySelectorAll('.stage,.ticker,.flow-illustration');
+const motionSurfaces=document.querySelectorAll('.ticker,.flow-illustration');
 if('IntersectionObserver' in window&&motionSurfaces.length){
  root.classList.add('managed-motion');
  const motionObserver=new IntersectionObserver(entries=>{
