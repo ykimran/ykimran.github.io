@@ -230,6 +230,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 .portfolio-link-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.17em;flex-shrink:0}.v3-title-link>span{margin-inline-start:.12em;opacity:.65;white-space:nowrap}.v3-title-link .portfolio-link-icon{width:1.35em;height:1.35em;vertical-align:-.12em}.action span .portfolio-link-icon{width:22px;height:22px;vertical-align:0}
+
+/* Reveal the new theme outward from the theme button. */
+html.theme-ripple::view-transition-old(root),html.theme-ripple::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-ripple::view-transition-old(root){z-index:1}
+html.theme-ripple::view-transition-new(root){z-index:2;clip-path:circle(0px at var(--theme-ripple-x) var(--theme-ripple-y))}
+html.theme-ripple::view-transition-group(root){animation:none}
+#theme:disabled{opacity:1;cursor:pointer}
+html.theme-ripple *,html.theme-ripple *::before,html.theme-ripple *::after{transition:none!important}
 </style><link rel="stylesheet" href="/assets/certificate-preview.css">
 </head><body><a class="skip" href="#home">Skip to content</a>
 <header class="top"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="#home" aria-label="Home"><span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="30" viewBox="3 -1585 1762 2099" aria-hidden="true" focusable="false"><path fill="currentColor" d="M551 -109 536 -45Q444 -8 389.0 6.5Q334 21 295 21Q215 21 175.0 -20.5Q135 -62 135 -123Q135 -146 139.0 -171.0Q143 -196 152 -234L258 -659Q266 -694 273.5 -734.0Q281 -774 281 -802Q281 -858 262.5 -876.5Q244 -895 187 -895Q165 -895 128.5 -888.0Q92 -881 73 -876L88 -940Q166 -975 228.0 -992.0Q290 -1009 326 -1009Q408 -1009 445.0 -970.0Q482 -931 482 -865Q482 -847 478.0 -816.0Q474 -785 466 -754L359 -329Q349 -290 341.5 -252.5Q334 -215 334 -191Q334 -134 359.5 -113.0Q385 -92 442 -92Q461 -92 496.5 -97.0Q532 -102 551 -109ZM622 -1387Q622 -1330 585.0 -1287.5Q548 -1245 493 -1245Q442 -1245 405.0 -1285.5Q368 -1326 368 -1378Q368 -1433 405.0 -1474.0Q442 -1515 493 -1515Q550 -1515 586.0 -1476.5Q622 -1438 622 -1387ZM1326 -145H1320Q1228 -68 1145.0 -24.0Q1062 20 956 20Q860 20 804.0 -35.5Q748 -91 748 -181Q748 -205 752.0 -238.0Q756 -271 771 -336L849 -648Q860 -693 866.0 -726.5Q872 -760 872 -791Q872 -847 853.5 -865.5Q835 -884 778 -884Q756 -884 722.0 -876.0Q688 -868 669 -863L684 -927Q762 -962 821.5 -980.0Q881 -998 917 -998Q997 -998 1035.5 -962.0Q1074 -926 1074 -854Q1074 -836 1070.0 -805.0Q1066 -774 1058 -743L967 -378Q957 -336 950.0 -299.5Q943 -263 943 -244Q943 -177 975.5 -138.0Q1008 -99 1071 -99Q1144 -99 1213.5 -135.0Q1283 -171 1344 -234L1510 -982L1683 -994L1695 -979L1523 -196Q1485 -24 1426.0 98.0Q1367 220 1288 295Q1205 374 1109.0 409.0Q1013 444 890 444Q805 444 755.0 432.0Q705 420 676 399Q647 379 637.0 354.0Q627 329 627 304Q627 261 653.0 228.0Q679 195 728 195Q765 195 791.0 216.0Q817 237 833 262Q851 289 866.0 323.0Q881 357 890 377H914Q971 377 1034.5 349.0Q1098 321 1151 262Q1208 198 1253.5 97.0Q1299 -4 1326 -145Z"/></svg></span></a><div id="navlinks" class="navlinks"><a href="#home" aria-current="location">Home</a><a href="#about">About</a><a href="#research">Research</a><a href="#projects">Projects</a><a href="#experience">Experience</a><details class="more"><summary>More <svg class="more-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="more-menu"><a href="#skills">Skills</a><a href="#awards">Recognition</a><a href="#certifications">Certifications</a><a href="#personal-projects">Personal Projects</a><a href="#section-mw6ar824">Resources</a><a class="mobile-connect" href="#contact">Connect</a></div></details></div><div class="nav-actions"><div class="palette"><button id="paletteBtn" class="icon-btn" type="button" aria-label="Choose accent color" aria-controls="paletteMenu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg></button><div class="more-menu palette-menu" id="paletteMenu" hidden><button type="button" data-accent="lilac" aria-pressed="false"><span class="swatch" style="background:#c8b9ff"></span>Lilac</button><button type="button" data-accent="green" aria-pressed="false"><span class="swatch" style="background:#bce5aa"></span>Green</button><button type="button" data-accent="blue" aria-pressed="false"><span class="swatch" style="background:#b8d4ff"></span>Blue</button><button type="button" data-accent="ruby" aria-pressed="false"><span class="swatch" style="background:#ffc0c9"></span>Ruby</button><button type="button" data-accent="mono" aria-pressed="false"><span class="swatch" style="background:#dedee3"></span>Monochrome</button></div></div><button class="icon-btn" type="button" id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="theme-shape" d="M15.5 12 C15.5 10.067 13.933 8.5 12 8.5 10.067 8.5 8.5 10.067 8.5 12 8.5 13.933 10.067 15.5 12 15.5 13.933 15.5 15.5 13.933 15.5 12Z"/><path class="theme-rays" d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><a class="btn accent" href="#contact">Connect <svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a><button id="menu" class="icon-btn menu-btn" type="button" aria-label="Open navigation" aria-controls="navlinks" aria-expanded="false"><span class="menu-glyph" aria-hidden="true"><span></span><span></span><span></span></span></button></div></nav></header>
@@ -2382,7 +2390,32 @@ let themeMix=0,themeRotation=0,themeFrame=0;
 function drawThemeIcon(t,rotation){themeMix=t;themeRotation=rotation;const a=sunShape.map((n,i)=>(n+(moonShape[i]-n)*t).toFixed(3));themeShape.setAttribute('d','M'+a.slice(0,2).join(' ')+' C'+[2,8,14,20].map(i=>a.slice(i,i+6).join(' ')).join(' ')+'Z');themeShape.setAttribute('transform','rotate('+rotation+' 12 12)');themeRays.style.opacity=String(Math.max(0,1-t*1.65));themeRays.setAttribute('transform','translate(12 12) rotate('+rotation+') scale('+Math.max(.15,1-t*.85)+') translate(-12 -12)');}
 function applyTheme(animate=false){const light=root.dataset.theme==='light',target=light?1:0;cancelAnimationFrame(themeFrame);if(!animate||themeMotion.matches){drawThemeIcon(target,0)}else{const from=themeMix,angle=themeRotation,endAngle=360*Math.ceil((angle+180)/360),start=performance.now(),duration=440;const step=now=>{const p=Math.min(1,Math.max(0,(now-start)/duration)),e=1-Math.pow(1-p,3);drawThemeIcon(from+(target-from)*e,angle+(endAngle-angle)*e);if(p<1)themeFrame=requestAnimationFrame(step)};themeFrame=requestAnimationFrame(step)}theme.setAttribute('aria-pressed',String(light));theme.setAttribute('aria-label','Switch to '+(light?'dark':'light')+' theme');syncThemeColor()}
 themeMotion.addEventListener('change',()=>{if(themeMotion.matches)applyTheme(false)});
-theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';save('portfolio-v3-theme',root.dataset.theme);applyTheme(true)};applyTheme();
+theme.onclick=async()=>{
+ if(theme.disabled)return;
+ theme.disabled=true;
+ const reduce=themeMotion.matches;
+ const nextTheme=root.dataset.theme==='light'?'dark':'light';
+ const switchTheme=()=>{root.dataset.theme=nextTheme;save('portfolio-v3-theme',nextTheme);applyTheme(true)};
+ try{
+  if(reduce||!document.startViewTransition){switchTheme();return;}
+  const bounds=theme.getBoundingClientRect();
+  const x=bounds.left+bounds.width/2,y=bounds.top+bounds.height/2;
+  const radius=Math.hypot(Math.max(x,window.innerWidth-x),Math.max(y,window.innerHeight-y));
+  root.style.setProperty('--theme-ripple-x',x+'px');
+  root.style.setProperty('--theme-ripple-y',y+'px');
+  root.classList.add('theme-ripple');
+  const transition=document.startViewTransition(switchTheme);
+  try{
+   await transition.ready;
+   const animation=root.animate(
+    {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${radius}px at ${x}px ${y}px)`]},
+    {duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)',fill:'both'}
+   );
+   await animation.finished;
+  }catch{transition.skipTransition();}
+  await transition.finished;
+ }finally{root.classList.remove('theme-ripple');root.style.removeProperty('--theme-ripple-x');root.style.removeProperty('--theme-ripple-y');theme.disabled=false;}
+};applyTheme();
 function applyAccent(){paletteMenu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===(root.dataset.accent||'lilac'))));syncThemeColor()}applyAccent();
 function palette(open){paletteMenu.hidden=!open;paletteBtn.setAttribute('aria-expanded',String(open))}
 paletteBtn.onclick=()=>palette(paletteMenu.hidden);paletteMenu.onclick=e=>{let b=e.target.closest('button[data-accent]');if(!b)return;root.dataset.accent=b.dataset.accent;save('portfolio-v3-accent',root.dataset.accent);applyAccent();palette(false);paletteBtn.focus()};
