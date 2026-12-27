@@ -336,6 +336,48 @@ html.theme-ripple *,html.theme-ripple *::before,html.theme-ripple *::after{trans
 #site .shared-drawing .spark{fill:var(--green);stroke:none;opacity:.7}
 #site .shared-art-title{font:10px/1.6 monospace;letter-spacing:.5px;color:var(--muted);max-width:100%}
 @media(max-width:760px){#site .project-art{min-height:280px}#site .shared-art{padding:18px 20px}#site .shared-drawing{height:165px}}
+
+/* Lucide arrow-up-right (https://github.com/lucide-icons/lucide/blob/main/icons/arrow-up-right.svg)
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+.portfolio-link-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.17em;flex-shrink:0}#site .project-title-link .portfolio-link-icon{width:1.35em;height:1.35em;vertical-align:-.12em}#site .project-title-link span{opacity:.65;white-space:nowrap}
 </style><style>:root[data-palette="charcoal"]{--bg:#000;--ink:#ededed;--muted:#aaa;--line:#303030;--green:#ededed;--card:#080808;--header:rgb(0 0 0 / 96%);--button-ink:#000}
 :root[data-palette="charcoal"][data-theme="light"]{--bg:#f4f3ef;--ink:#282a26;--muted:#65675f;--line:#d3d4cb;--green:#353831;--card:#fcfcf9;--header:rgb(244 243 239 / 94%);--button-ink:#f8f8f4}
 :root[data-palette="charcoal"] #site .theme-toggle{background:#151515;color:#ededed}
@@ -524,7 +566,7 @@ const link = (item,cls='button') => {
   const address=decodeURIComponent(url.slice(7).split('?')[0]);
   return `<button type="button" class="${cls}" data-email-copy="${esc(address)}" aria-label="Copy email address">${contactIcon(url)}${esc(item.label)}</button>`;
  }
- return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${contactIcon(url)}${esc(item.label)} <span class="link-arrow" aria-hidden="true">↗</span></a>`;
+ return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${contactIcon(url)}${esc(item.label)} <span class="link-arrow" aria-hidden="true"><svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></a>`;
 };
 function sharedProjectArt(s,a,index){
  const paper=s.id==='research',n=String(index+1).padStart(2,'0');
@@ -539,8 +581,8 @@ function sectionHTML(s,i){
   const newTab=a.linkNewTab??!titleLink;
   const target=newTab?' target="_blank" rel="noopener noreferrer"':'';
   const label=a.linkLabel?.trim()||(s.layout==='timeline'?'Learn more':'View project');
-  const heading=a.title?`<h3>${url&&titleLink?`<a class="project-title-link" href="${esc(url)}"${target}>${esc(a.title)} <span aria-hidden="true">↗</span></a>`:esc(a.title)}</h3>`:'';
-  const action=url&&!titleLink?`<a class="button" href="${esc(url)}"${target}>${esc(label)} <span class="link-arrow" aria-hidden="true">↗</span></a>`:'';
+  const heading=a.title?`<h3>${url&&titleLink?`<a class="project-title-link" href="${esc(url)}"${target}>${esc(a.title)} <span aria-hidden="true"><svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></a>`:esc(a.title)}</h3>`:'';
+  const action=url&&!titleLink?`<a class="button" href="${esc(url)}"${target}>${esc(label)} <span class="link-arrow" aria-hidden="true"><svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span></a>`:'';
   const details=`${a.metric?`<div class="gpa">${esc(a.metric)}</div>`:''}${heading}${paragraphs(a.text)}${tags(a.tags)}${action}`;
   const body=`${a.meta?`<div class="eyebrow">${esc(a.meta)}</div>`:''}${details}`;
   if(s.layout==='projects')return `<article class="project"><div class="project-art">${image?`<img class="project-photo" src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:sharedProjectArt(s,a,index)}</div><div class="project-copy">${body}</div></article>`;
@@ -766,7 +808,7 @@ function render(){
  const primary=visible.filter(s=>preferred.has(s.id)), secondary=visible.filter(s=>!preferred.has(s.id));
  const navLink=s=>`<a href="#${esc(s.id)}">${esc(s.label)}</a>`;
  const navHTML='<a href="#home">Home</a>'+primary.map(navLink).join('')+(secondary.length?`<div class="nav-more"><button class="nav-more-toggle" type="button" aria-expanded="false" aria-controls="nav-more-panel">More <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-more-panel" id="nav-more-panel" hidden>${secondary.map(navLink).join('')}</div></div>`:'');
- site.innerHTML=`<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#home" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="30" viewBox="3 -1585 1762 2099" aria-hidden="true" focusable="false"><path fill="currentColor" d="M551 -109 536 -45Q444 -8 389.0 6.5Q334 21 295 21Q215 21 175.0 -20.5Q135 -62 135 -123Q135 -146 139.0 -171.0Q143 -196 152 -234L258 -659Q266 -694 273.5 -734.0Q281 -774 281 -802Q281 -858 262.5 -876.5Q244 -895 187 -895Q165 -895 128.5 -888.0Q92 -881 73 -876L88 -940Q166 -975 228.0 -992.0Q290 -1009 326 -1009Q408 -1009 445.0 -970.0Q482 -931 482 -865Q482 -847 478.0 -816.0Q474 -785 466 -754L359 -329Q349 -290 341.5 -252.5Q334 -215 334 -191Q334 -134 359.5 -113.0Q385 -92 442 -92Q461 -92 496.5 -97.0Q532 -102 551 -109ZM622 -1387Q622 -1330 585.0 -1287.5Q548 -1245 493 -1245Q442 -1245 405.0 -1285.5Q368 -1326 368 -1378Q368 -1433 405.0 -1474.0Q442 -1515 493 -1515Q550 -1515 586.0 -1476.5Q622 -1438 622 -1387ZM1326 -145H1320Q1228 -68 1145.0 -24.0Q1062 20 956 20Q860 20 804.0 -35.5Q748 -91 748 -181Q748 -205 752.0 -238.0Q756 -271 771 -336L849 -648Q860 -693 866.0 -726.5Q872 -760 872 -791Q872 -847 853.5 -865.5Q835 -884 778 -884Q756 -884 722.0 -876.0Q688 -868 669 -863L684 -927Q762 -962 821.5 -980.0Q881 -998 917 -998Q997 -998 1035.5 -962.0Q1074 -926 1074 -854Q1074 -836 1070.0 -805.0Q1066 -774 1058 -743L967 -378Q957 -336 950.0 -299.5Q943 -263 943 -244Q943 -177 975.5 -138.0Q1008 -99 1071 -99Q1144 -99 1213.5 -135.0Q1283 -171 1344 -234L1510 -982L1683 -994L1695 -979L1523 -196Q1485 -24 1426.0 98.0Q1367 220 1288 295Q1205 374 1109.0 409.0Q1013 444 890 444Q805 444 755.0 432.0Q705 420 676 399Q647 379 637.0 354.0Q627 329 627 304Q627 261 653.0 228.0Q679 195 728 195Q765 195 791.0 216.0Q817 237 833 262Q851 289 866.0 323.0Q881 357 890 377H914Q971 377 1034.5 349.0Q1098 321 1151 262Q1208 198 1253.5 97.0Q1299 -4 1326 -145Z"/></svg></a><div class="nav-actions"><button class="theme-toggle" type="button"></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation menu"><span class="menu-glyph" aria-hidden="true"><span></span><span></span><span></span></span></button></div><div class="links" id="nav-links"><div class="nav-links">${navHTML}<a href="#contact">Connect ↗</a></div></div></nav></header><main><div class="hero wrap" id="home"><div class="hero-grid ${photo?'':'no-photo'}"><div><div class="eyebrow">${esc(data.eyebrow)}</div><h1>${esc(data.name)}</h1><p class="intro prose">${esc(data.intro)}</p><div class="actions">${visible.some(s=>s.id==='projects')?'<a class="button primary" href="#projects">Explore my work ↘</a>':''}${data.links.slice(0,2).filter(l=>!/^https?:\/\/(?:[^/]+\.)?facebook\.com(?:[/:]|$)/i.test(l.url)).map(l=>link(l)).join('')}</div></div>${photo?`<img class="profile-photo" src="${esc(photo)}" alt="${esc(data.name)}">`:''}</div><div class="hero-bottom"><span>${esc(data.tagline)}</span><span>${esc(data.education)}</span></div></div>${visible.map(sectionHTML).join('')}<section class="contact" id="contact"><div class="wrap"><div class="eyebrow">Get in touch</div><h2>${esc(data.contactTitle)}</h2>${paragraphs(data.contactText)}<div class="connect-links">${data.links.map(l=>link(l,'button primary')).join('')}</div></div></section></main><footer><div class="wrap footer-row"><span>© ${new Date().getFullYear()} ${esc(data.name)}</span><span>${esc(data.footerDescription??'Electrical & Electronic Engineering')}</span></div></footer>`;
+ site.innerHTML=`<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#home" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="30" viewBox="3 -1585 1762 2099" aria-hidden="true" focusable="false"><path fill="currentColor" d="M551 -109 536 -45Q444 -8 389.0 6.5Q334 21 295 21Q215 21 175.0 -20.5Q135 -62 135 -123Q135 -146 139.0 -171.0Q143 -196 152 -234L258 -659Q266 -694 273.5 -734.0Q281 -774 281 -802Q281 -858 262.5 -876.5Q244 -895 187 -895Q165 -895 128.5 -888.0Q92 -881 73 -876L88 -940Q166 -975 228.0 -992.0Q290 -1009 326 -1009Q408 -1009 445.0 -970.0Q482 -931 482 -865Q482 -847 478.0 -816.0Q474 -785 466 -754L359 -329Q349 -290 341.5 -252.5Q334 -215 334 -191Q334 -134 359.5 -113.0Q385 -92 442 -92Q461 -92 496.5 -97.0Q532 -102 551 -109ZM622 -1387Q622 -1330 585.0 -1287.5Q548 -1245 493 -1245Q442 -1245 405.0 -1285.5Q368 -1326 368 -1378Q368 -1433 405.0 -1474.0Q442 -1515 493 -1515Q550 -1515 586.0 -1476.5Q622 -1438 622 -1387ZM1326 -145H1320Q1228 -68 1145.0 -24.0Q1062 20 956 20Q860 20 804.0 -35.5Q748 -91 748 -181Q748 -205 752.0 -238.0Q756 -271 771 -336L849 -648Q860 -693 866.0 -726.5Q872 -760 872 -791Q872 -847 853.5 -865.5Q835 -884 778 -884Q756 -884 722.0 -876.0Q688 -868 669 -863L684 -927Q762 -962 821.5 -980.0Q881 -998 917 -998Q997 -998 1035.5 -962.0Q1074 -926 1074 -854Q1074 -836 1070.0 -805.0Q1066 -774 1058 -743L967 -378Q957 -336 950.0 -299.5Q943 -263 943 -244Q943 -177 975.5 -138.0Q1008 -99 1071 -99Q1144 -99 1213.5 -135.0Q1283 -171 1344 -234L1510 -982L1683 -994L1695 -979L1523 -196Q1485 -24 1426.0 98.0Q1367 220 1288 295Q1205 374 1109.0 409.0Q1013 444 890 444Q805 444 755.0 432.0Q705 420 676 399Q647 379 637.0 354.0Q627 329 627 304Q627 261 653.0 228.0Q679 195 728 195Q765 195 791.0 216.0Q817 237 833 262Q851 289 866.0 323.0Q881 357 890 377H914Q971 377 1034.5 349.0Q1098 321 1151 262Q1208 198 1253.5 97.0Q1299 -4 1326 -145Z"/></svg></a><div class="nav-actions"><button class="theme-toggle" type="button"></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation menu"><span class="menu-glyph" aria-hidden="true"><span></span><span></span><span></span></span></button></div><div class="links" id="nav-links"><div class="nav-links">${navHTML}<a href="#contact">Connect <svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a></div></div></nav></header><main><div class="hero wrap" id="home"><div class="hero-grid ${photo?'':'no-photo'}"><div><div class="eyebrow">${esc(data.eyebrow)}</div><h1>${esc(data.name)}</h1><p class="intro prose">${esc(data.intro)}</p><div class="actions">${visible.some(s=>s.id==='projects')?'<a class="button primary" href="#projects">Explore my work <svg class="portfolio-link-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a>':''}${data.links.slice(0,2).filter(l=>!/^https?:\/\/(?:[^/]+\.)?facebook\.com(?:[/:]|$)/i.test(l.url)).map(l=>link(l)).join('')}</div></div>${photo?`<img class="profile-photo" src="${esc(photo)}" alt="${esc(data.name)}">`:''}</div><div class="hero-bottom"><span>${esc(data.tagline)}</span><span>${esc(data.education)}</span></div></div>${visible.map(sectionHTML).join('')}<section class="contact" id="contact"><div class="wrap"><div class="eyebrow">Get in touch</div><h2>${esc(data.contactTitle)}</h2>${paragraphs(data.contactText)}<div class="connect-links">${data.links.map(l=>link(l,'button primary')).join('')}</div></div></section></main><footer><div class="wrap footer-row"><span>© ${new Date().getFullYear()} ${esc(data.name)}</span><span>${esc(data.footerDescription??'Electrical & Electronic Engineering')}</span></div></footer>`;
  document.title=data.name+' | Portfolio';
  let theme='dark';try{theme=localStorage.getItem('theme')||'dark';}catch{}
  const toggle=site.querySelector('.theme-toggle');
