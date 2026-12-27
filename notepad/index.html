@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171611">
 <meta name="description" content="Download Notepad by ykimran, a free, open-source, offline-first notes app for Android and Windows with rich-text editing, folders, Markdown export and optional cloud sync.">
 <title>Notepad by ykimran — Free Notes App for Android & Windows</title>
 <link rel="canonical" href="https://ykimran.github.io/notepad/">
@@ -41,32 +42,25 @@
   }
 }
 </script>
-<link rel="icon" type="image/webp" href="icon.webp?v=20261223">
-<meta name="theme-color" content="#191815">
-<script src="theme.js?v=1"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="icon.webp?v=20261223">
+<script>
+try { const saved=localStorage.getItem('theme'); document.documentElement.dataset.theme=saved==='light'||saved==='dark'?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') } catch(e) { document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light' }
+</script>
+<link rel="stylesheet" href="site-v2.css?v=20261227">
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="./"><span class="mark" aria-hidden="true"><img src="icon.webp?v=20261223" alt="" width="32" height="32"></span>Notepad</a><div class="nav-controls"><nav class="nav-links" aria-label="Site navigation"><a href="./" aria-current="page">Home</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></nav><button type="button" class="theme-toggle" aria-label="Switch color theme" hidden></button></div></div></header>
-<main class="wrap">
-<div class="hero">
-<h1>Your notes, in your hands.</h1>
-<p class="lead">Notepad by Imran Yakub (ykimran) is a free, open-source, offline-first note-taking app for Android and Windows, with rich editing, folders and optional sync to your own cloud account.</p>
+<a class="skip-link" href="#home">Skip to content</a>
 <!-- Bootstrap Icons v1.13.1: https://github.com/twbs/icons
 The MIT License (MIT)
-
-Copyright (c) 2019-2024 The Bootstrap Authors
-
+Copyright (c) 2019–2024 The Bootstrap Authors
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
-
 The above copyright notice and this permission notice shall be included in
 all copies or substantial portions of the Software.
-
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -74,29 +68,89 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-
 -->
-<div class="actions"><a class="button" href="https://github.com/ykimran/Notepad/releases/latest"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-android2" viewBox="0 0 16 16">
-  <path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/>
-</svg><span>Download for Android</span></a><a class="button secondary" href="https://github.com/ykimran/Notepad/releases/latest"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-pc-display" viewBox="0 0 16 16">
-  <path d="M8 1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zm1 13.5a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0m2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0M9.5 1a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM9 3.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1h-5a.5.5 0 0 0-.5.5M1.5 2A1.5 1.5 0 0 0 0 3.5v7A1.5 1.5 0 0 0 1.5 12H6v2h-.5a.5.5 0 0 0 0 1H7v-4H1.5a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5H7V2z"/>
-</svg><span>Download for Windows</span></a><a class="button secondary" href="https://github.com/ykimran/Notepad"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16">
-  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
-</svg><span>View on GitHub</span></a></div>
+<div style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="android" viewBox="0 0 16 16"><path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/></symbol>
+<symbol id="windows" viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zm1 13.5a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0m2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0M9.5 1a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM9 3.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1h-5a.5.5 0 0 0-.5.5M1.5 2A1.5 1.5 0 0 0 0 3.5v7A1.5 1.5 0 0 0 1.5 12H6v2h-.5a.5.5 0 0 0 0 1H7v-4H1.5a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5H7V2z"/></symbol>
+<symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8M14 10l6-6 2 2-6 6-4 2z"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 13.8-5.5L21 9M21 3v6h-6M20 13a8 8 0 0 1-13.8 5.5L3 15m0 6v-6h6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 18a5 5 0 1 1 1-9 6 6 0 0 1 11 2 3.5 3.5 0 0 1-.5 7z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7M8 15h8m-8 3h6"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+</defs></svg></div>
+<header class="site-header" id="header">
+  <div class="nav">
+    <a class="brand" href="#home"><img src="icon.webp?v=20261223" alt="">Notepad</a>
+    <nav class="nav-links" id="nav-menu" aria-label="Main navigation"><a class="active" href="#home">Home</a><a href="#features">Features</a><a href="#explore">Explore</a><a href="https://github.com/ykimran/Notepad/releases">Updates ↗</a></nav>
+    <div class="nav-actions"><button class="theme" aria-label="Switch to light theme" id="theme"><svg class="sun icon"><use href="#sun"/></svg><svg class="moon icon"><use href="#moon"/></svg></button><a class="btn small" href="#download">Download <svg class="arrow"><use href="#arrow"/></svg></a><button class="menu-btn" id="menu-btn" aria-expanded="false" aria-label="Open menu"><svg class="icon"><use href="#menu"/></svg></button></div>
+  </div>
+</header>
+<main id="home">
+<div class="wrap">
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">A free, open-source notes app</div>
+    <h1>Make room for your <em>thoughts.</em></h1>
+    <p>Capture ideas, write freely, and organize your life. A personal space for your notes on Android and Windows — online or offline.</p>
+    <div class="actions"><a class="btn" href="#download"><svg class="icon" fill="currentColor"><use href="#android"/></svg> Android</a><a class="btn outline" href="#download"><svg class="icon" fill="currentColor"><use href="#windows"/></svg> Windows</a></div>
+    <a class="sub-link" href="https://github.com/ykimran/Notepad"><svg class="icon" fill="currentColor"><use href="#github"/></svg> View on GitHub <svg class="arrow"><use href="#arrow"/></svg></a>
+    <div class="hero-proof"><span class="dot"></span><strong>No Notepad account required.</strong> Your notes, your choice.</div>
+  </div>
+  <div>
+    <div class="stage" aria-label="Illustrated preview of Notepad on desktop and mobile">
+      <div class="stage-label"><span></span> One workspace, two devices.</div>
+      <div class="desktop">
+        <div class="desktop-bar"><div class="win-logo"><img src="icon.webp?v=20261223" alt="">Notepad</div><div class="window-dots"><i></i><i></i><i></i></div></div>
+        <div class="desk-body">
+          <div class="desk-sidebar"><div class="ui-title">All notes <span class="ui-plus">+</span></div><div class="searchbox">⌕ &nbsp; Search notes</div><div class="ui-note selected">A productive week<small>Monday · 9:42 AM</small></div><div class="ui-note">Research ideas<small>Materials and methods</small></div><div class="ui-note">Reading list<small>Books worth exploring</small></div><div class="ui-note">Weekend plans<small>Things to do</small></div></div>
+          <div class="desk-editor"><div class="edit-toolbar"><b>B</b><i>I</i><u>U</u><span>☷</span><span>☑</span><span>▦</span><span>⌕</span></div><h3>A productive week</h3><div class="date-line">Modified today, 9:42 AM</div><div class="editor-copy">A little planning goes a long way. Focus on the things that matter.<h4>Priorities</h4><div class="mini-check done"><i></i>Review this week's schedule</div><div class="mini-check"><i></i>Finish research notes</div><div class="mini-check"><i></i>Make time to read</div><h4>Remember</h4>Progress, not perfection.</div></div>
+        </div>
+      </div>
+      <div class="phone"><div class="camera"></div><div class="phone-inner"><div class="phone-status"><span>9:41</span><span>◆ ▰</span></div><div class="phone-title"><span>☰ &nbsp; Notepad</span><span>⋮</span></div><div class="searchbox">⌕ &nbsp; Search notes</div><div class="ui-note selected">A productive week<small>A little planning goes a long way.</small></div><div class="ui-note">Research ideas<small>Materials and methods</small></div><div class="ui-note">Reading list<small>Books worth exploring</small></div><div class="ui-note">Weekend plans<small>Things to do</small></div><div class="fab">+</div><div class="homebar"></div></div></div>
+      <div class="stage-chip chip-two"><span class="chip-check">✓</span> Offline-first by design</div>
+      <div class="stage-chip chip-one"><span class="chip-check">↔</span> Optional cloud sync</div>
+    </div>
+    <span class="preview-note">Illustrative app preview</span>
+  </div>
+</section>
 </div>
-<h2>Keep everything organized</h2>
-<div class="features">
-<div class="feature"><h3>Notes and folders</h3><p>Write rich text, create checklists and tables, organize folders, pin important notes, search and attach files.</p></div>
-<div class="feature"><h3>Offline first</h3><p>Your notes are stored on your device. An internet connection or cloud account is not required to use the editor.</p></div>
-<div class="feature"><h3>Your cloud, your choice</h3><p>Optionally synchronize notes using Google Drive or Dropbox. There is no separate Notepad cloud server.</p></div>
-<div class="feature"><h3>Backups and privacy</h3><p>Export JSON and Markdown ZIP backups. Android supports app access protection and individual protected notes.</p></div>
+<div class="ticker" aria-label="App highlights"><div class="ticker-track"><div class="ticker-group"><span>Free &amp; open source</span><span>Android &amp; Windows</span><span>Offline first</span><span>Rich-text editing</span><span>Protected notes</span><span>Your own cloud</span></div><div class="ticker-group" aria-hidden="true"><span>Free &amp; open source</span><span>Android &amp; Windows</span><span>Offline first</span><span>Rich-text editing</span><span>Protected notes</span><span>Your own cloud</span></div></div></div>
+<section class="section" id="features">
+<div class="wrap">
+  <div class="section-head reveal"><div><div class="eyebrow">Built for everyday life</div><h2>Everything you need.<br>Nothing in the way.</h2></div><p>From a quick thought to a detailed research note, keep every idea in a workspace that feels like yours.</p></div>
+  <div class="feature-grid">
+    <article class="card card-large card-rich reveal"><svg class="card-icon icon"><use href="#edit"/></svg><h3>Write the way you think.</h3><p>Format text, create checklists and tables, and add images or attachments — all in one editor.</p><div class="rich-demo" aria-hidden="true"><div class="rich-tools"><b>B</b><i>I</i><u>U</u><span>☑</span><span>▦</span><span>↗</span></div><h4>Ideas for a new project</h4><div class="rich-line"></div><div class="rich-line short"></div><div class="rich-todo">☑ &nbsp; Define the goal &nbsp;&nbsp;&nbsp; □ &nbsp; Gather references</div></div></article>
+    <article class="card card-sync reveal" style="--delay:90ms"><svg class="card-icon icon"><use href="#sync"/></svg><h3>In sync. On your terms.</h3><p>Use your own Google Drive or Dropbox account for optional synchronization, without a separate Notepad cloud.</p><div class="flow-illustration" aria-hidden="true"><div class="flow-box"><svg class="icon"><use href="#phone"/></svg>Android</div><div class="flow-connector"></div><div class="flow-box center"><svg class="icon"><use href="#cloud"/></svg>Your cloud</div><div class="flow-connector"></div><div class="flow-box"><svg class="icon"><use href="#monitor"/></svg>Windows</div></div></article>
+    <article class="card card-third reveal"><svg class="card-icon icon"><use href="#folder"/></svg><h3>Find your focus.</h3><p>Sort ideas into folders, pin essential notes, and search with ease.</p><div class="illustration-small" aria-hidden="true"><div class="mini-folder"><svg class="icon"><use href="#folder"/></svg>Personal</div><div class="mini-folder raised"><svg class="icon"><use href="#folder"/></svg>Projects</div></div></article>
+    <article class="card card-third reveal" style="--delay:80ms"><svg class="card-icon icon"><use href="#lock"/></svg><h3>Keep it personal.</h3><p>Protect individual notes with encryption and unlock on supported devices.</p><div class="illustration-small" aria-hidden="true"><div class="big-lock"><svg class="icon"><use href="#lock"/></svg><span>Protected note</span></div></div></article>
+    <article class="card card-third reveal" style="--delay:160ms"><svg class="card-icon icon"><use href="#file"/></svg><h3>Take it with you.</h3><p>Export notes as Markdown or back up your notebook to keep your work portable.</p><div class="illustration-small" aria-hidden="true"><div class="format-tag">.md</div><div class="format-tag accent">.zip</div></div></article>
+  </div>
+  <details class="sync-disclosure"><summary>How Google Drive sync works</summary><p>Notepad requests the <code>drive.appdata</code> permission only if you choose Google Drive sync. It can read and write its own hidden application data in your selected account, not your general Drive files. Sync is optional and can be disconnected in Settings. See the <a href="privacy.html">Privacy Policy</a> for details.</p></details>
 </div>
-<h2>Google Drive access</h2>
-<p>Notepad asks for the <code>drive.appdata</code> permission only when you choose Google Drive sync. This lets the app read and write its own hidden application data in your selected Google account, including notebook snapshots and recovery data for supported protected notes. It does not grant access to your general Drive files. Sync is optional and can be disconnected in Settings.</p>
-<p>Read the <a href="privacy.html">Privacy Policy</a> to learn how your data is used, stored and deleted.</p>
-<h2>Support and source code</h2>
-<p>Android 8 or later is required. A Windows x64 desktop preview is also available. Explore the <a href="https://github.com/ykimran/Notepad">Notepad GitHub repository (ykimran/Notepad)</a> or <a href="https://github.com/ykimran/Notepad/releases">GitHub releases</a>. For questions, contact <a href="mailto:notepad.support@gmail.com">notepad.support@gmail.com</a>.</p>
+</section>
+<section class="section platform-section" id="explore">
+  <div class="wrap about">
+    <div class="reveal"><div class="preview-panel">
+      <div class="preview-top"><span class="mini-brand"><img src="icon.webp?v=20261223" alt="">Notepad</span><div class="tabs" role="tablist" aria-label="Preview screens"><button class="tab" role="tab" aria-selected="true" aria-controls="demo-notes" id="tab-notes" data-screen="notes">Notes</button><button class="tab" role="tab" aria-selected="false" aria-controls="demo-editor" id="tab-editor" data-screen="editor" tabindex="-1">Editor</button><button class="tab" role="tab" aria-selected="false" aria-controls="demo-folders" id="tab-folders" data-screen="folders" tabindex="-1">Folders</button></div></div>
+      <div class="preview-screen active" role="tabpanel" id="demo-notes" aria-labelledby="tab-notes"><div class="list-demo"><h3>All notes</h3><div class="searchbox">⌕ &nbsp; Search notes</div><div class="note-row"><div><strong>A productive week</strong><small>A little planning goes a long way.</small></div><span class="note-date">Today</span></div><div class="note-row"><div><strong>Research ideas</strong><small>Materials and methods</small></div><span class="note-date">Yesterday</span></div><div class="note-row"><div><strong>Reading list</strong><small>Books worth exploring</small></div><span class="note-date">Mon</span></div><div class="note-row"><div><strong>Weekend plans</strong><small>Things to do</small></div><span class="note-date">Sun</span></div></div></div>
+      <div class="preview-screen" role="tabpanel" id="demo-editor" aria-labelledby="tab-editor" hidden><div class="edit-demo"><div class="rich-tools"><b>B</b><i>I</i><u>U</u><span>☑</span><span>▦</span><span>↗</span></div><h3 contenteditable="true" aria-label="Example note title" spellcheck="false">A productive week</h3><p contenteditable="true" aria-label="Example note body">A little planning goes a long way. Focus on the things that matter.</p><label class="todo-row"><input type="checkbox" checked><span>Review this week's schedule</span></label><label class="todo-row"><input type="checkbox"><span>Finish research notes</span></label><label class="todo-row"><input type="checkbox"><span>Make time to read</span></label></div></div>
+      <div class="preview-screen" role="tabpanel" id="demo-folders" aria-labelledby="tab-folders" hidden><div class="folder-demo"><h3>Folders</h3><div class="folder-line selected"><svg class="icon"><use href="#file"/></svg>All notes<span>24</span></div><div class="folder-line"><svg class="icon"><use href="#folder"/></svg>Personal<span>9</span></div><div class="folder-line"><svg class="icon"><use href="#folder"/></svg>University<span>8</span></div><div class="folder-line"><svg class="icon"><use href="#folder"/></svg>Projects<span>7</span></div></div></div>
+    </div><p class="demo-hint"><span></span> Interactive illustration — switch tabs and try editing a note.</p></div>
+    <div class="about-copy reveal" style="--delay:80ms"><div class="eyebrow">Designed around you</div><h2>A little less noise.<br>A lot more clarity.</h2><p>Notepad brings your thoughts together in a clean, distraction-free workspace. Use it without an internet connection, and choose when and whether to sync across your devices.</p><a class="btn outline" href="#download">Get Notepad <svg class="arrow"><use href="#arrow"/></svg></a></div>
+  </div>
+</section>
+<section class="download" id="download"><div class="wrap"><div class="download-box reveal"><div class="download-copy"><h2>Your next great idea starts here.</h2><p>Download Notepad for free. Start writing on Android or Windows, with your notes stored locally and optional cloud sync.</p></div><div class="download-buttons"><a class="download-option" href="https://github.com/ykimran/Notepad/releases/latest"><div class="platform"><svg class="icon" fill="currentColor"><use href="#android"/></svg><div><strong>Download for Android</strong><small>Android 8.0+ · Signed APK</small></div></div><svg class="arrow"><use href="#arrow"/></svg></a><a class="download-option" href="https://github.com/ykimran/Notepad/releases/latest"><div class="platform"><svg class="icon" fill="currentColor"><use href="#windows"/></svg><div><strong>Download for Windows</strong><small>Windows x64 · Desktop preview</small></div></div><svg class="arrow"><use href="#arrow"/></svg></a><a class="release-link" href="https://github.com/ykimran/Notepad/releases">All releases <svg class="arrow"><use href="#arrow"/></svg></a></div></div></div></section>
 </main>
-<footer><div class="wrap footer"><span>Notepad · Developed by Imran Yakub</span><span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></span></div></footer>
+<footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="#home"><img src="icon.webp?v=20261223" alt="">Notepad</a><p>A free, open-source, offline-first home for your thoughts.</p><a href="https://github.com/ykimran/Notepad" aria-label="Notepad on GitHub"><svg class="icon" fill="currentColor"><use href="#github"/></svg></a></div><div><h3>Product</h3><div class="footer-links"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/ykimran/Notepad/releases">Updates</a></div></div><div><h3>Support</h3><div class="footer-links"><a href="https://github.com/ykimran/Notepad">Source code</a><a href="https://github.com/ykimran/Notepad/issues">Report an issue</a><a href="mailto:notepad.support@gmail.com">Contact</a></div></div><div><h3>Legal</h3><div class="footer-links"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="https://github.com/ykimran/Notepad/blob/main/LICENSE">MIT License</a></div></div></div><div class="bottom"><span>© 2026 Notepad · Developed by <a href="https://ykimran.github.io/">Imran Yakub</a></span><span>Made for Android &amp; Windows.</span></div></div></footer>
+<script defer src="site-v2.js?v=20261227"></script>
 </body>
 </html>
