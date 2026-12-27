@@ -41,15 +41,16 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 @media(prefers-reduced-motion:reduce){.top .nav,.top .nav::before{transition:none!important}}
 
 /* Dark mode: keep every large surface dark while preserving accent controls. */
-:root[data-theme=dark]{--paper:#202126;--paper-ink:#f8f8fa;--paper-muted:#b6b5c0;--paper-panel:#292a30;--paper-line:#3b3c44;--dark-accent-surface:color-mix(in srgb,#202126 88%,var(--accent) 12%);--dark-accent-line:color-mix(in srgb,#3b3c44 80%,var(--accent) 20%)}
-:root[data-theme=dark][data-accent=mono]{--bg:#000;--paper:#000;--panel:#101010;--paper-panel:#101010;--ink:#f5f5f5;--paper-ink:#f5f5f5;--muted:#b8b8b8;--paper-muted:#b8b8b8;--line:#292929;--paper-line:#292929;--header:#000000ef;--accent:#dedede;--accent-ink:#141414;--dark-accent-surface:#0d0d0d;--dark-accent-line:#292929;--glass-tint:rgba(10,10,10,.75);--glass-edge:rgba(255,255,255,.16);--glass-glint:rgba(255,255,255,.24)}
+:root[data-theme=dark]{--paper:#202126;--paper-ink:#f8f8fa;--paper-muted:#b6b5c0;--paper-panel:#292a30;--paper-line:#3b3c44;--dark-accent-surface:color-mix(in srgb,#202126 72%,var(--accent) 28%);--dark-accent-line:color-mix(in srgb,#3b3c44 60%,var(--accent) 40%);--dark-accent-muted:color-mix(in srgb,var(--ink) 82%,var(--dark-accent-surface) 18%)}
+:root[data-theme=dark][data-accent=mono]{--bg:#000;--paper:#000;--panel:#101010;--paper-panel:#101010;--ink:#f5f5f5;--paper-ink:#f5f5f5;--muted:#b8b8b8;--paper-muted:#b8b8b8;--line:#292929;--paper-line:#292929;--header:#000000ef;--accent:#dedede;--accent-ink:#141414;--dark-accent-surface:#0d0d0d;--dark-accent-line:#292929;--dark-accent-muted:#b8b8b8;--glass-tint:rgba(10,10,10,.75);--glass-edge:rgba(255,255,255,.16);--glass-glint:rgba(255,255,255,.24)}
 :root[data-theme=dark] :is(.portrait,.research-art,.contact-box){background:var(--dark-accent-surface);color:var(--ink);outline:1px solid var(--dark-accent-line);outline-offset:-1px}
 :root[data-theme=dark] .research-art{color:var(--accent)}
 :root[data-theme=dark] .strip{background:var(--dark-accent-surface);color:var(--accent);border-block:1px solid var(--dark-accent-line)}
-:root[data-theme=dark] .portrait::before,:root[data-theme=dark] .contact-box::after{opacity:.3}
-:root[data-theme=dark]:not([data-feature-project=false]) .project-card:first-child{background:var(--dark-accent-surface);color:var(--ink);--muted:var(--paper-muted);--line:var(--dark-accent-line)}
+:root[data-theme=dark] .portrait::before,:root[data-theme=dark] .contact-box::after{opacity:.48}
+:root[data-theme=dark][data-accent=mono] .portrait::before,:root[data-theme=dark][data-accent=mono] .contact-box::after{opacity:.3}
+:root[data-theme=dark]:not([data-feature-project=false]) .project-card:first-child{background:var(--dark-accent-surface);color:var(--ink);--muted:var(--dark-accent-muted);--line:var(--dark-accent-line)}
 :root[data-theme=dark]:not([data-feature-project=false]) .project-card:first-child .action span{background:var(--accent);color:var(--accent-ink)}
-:root[data-theme=dark] .contact-box p{color:var(--muted)}
+:root[data-theme=dark] .contact-box p{color:var(--dark-accent-muted)}
 :root[data-theme=dark] .contact-box .btn{background:var(--accent);color:var(--accent-ink)}
 /* Optical Liquid Glass preview: gentpan/liquidglass */
 :root{--lg-accent:var(--accent);--lg-surface:transparent;--lg-on-glass:var(--ink);--lg-text:var(--bg);--lg-tint:rgba(27,28,33,.56);--lg-indicator:rgba(248,248,250,.88);--lg-focus:var(--accent);--lg-shadow-1:0 2px 8px #0003;--lg-shadow-2:0 7px 26px #0003;--lg-fallback:blur(var(--optical-frost-px,20px)) saturate(1.55)}
