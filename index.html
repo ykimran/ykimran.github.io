@@ -1240,14 +1240,24 @@ function edgeInsets(rect, bleed, page) {
   return e;
 }
 
-let syncFrame = 0;
-function requestSync() {
+let syncFrame = 0, fullSyncPending = false;
+function queueSync(full) {
+  fullSyncPending ||= full;
   if (syncFrame) return;
   syncFrame = requestAnimationFrame(() => {
     syncFrame = 0;
-    syncAll([...surfaces]);
+    const full = fullSyncPending;
+    fullSyncPending = false;
+    const collapsing = document.documentElement.classList.contains('mobile-card-collapsing');
+    // Native backdrop/fallback glass follows the host as it moves. During collapse,
+    // only remeasure copy-aligned or edge-clipped surfaces on scroll; real resizes
+    // and explicit refreshes still get a full update.
+    const list = full || !collapsing ? [...surfaces] : [...surfaces].filter(s => s.mode === 'copy' || s.edgeKey);
+    if (list.length) syncAll(list);
   });
 }
+function requestSync() { queueSync(true); }
+function requestScrollSync() { queueSync(false); }
 
 // One observer for every host, so hosts resized in the same frame are synced as one batch. It
 // watches the border box, which is what offsetWidth / offsetHeight measure; its first notification
@@ -1266,7 +1276,7 @@ function unobserveHost(surface) {
   resizer?.unobserve(surface.host);
 }
 if (typeof window !== 'undefined') {
-  addEventListener('scroll', requestSync, { capture: true, passive: true });
+  addEventListener('scroll', requestScrollSync, { capture: true, passive: true });
   addEventListener('resize', requestSync);
 }
 
@@ -2423,9 +2433,11 @@ window.portfolioReady.then(()=>{
  }
  function unmount(g){
   if(!g.control)return;
+  const wasCollapsing=activeCollapse===g;
   if(g.animation){g.animation.onfinish=null;g.animation.cancel();g.animation=null}
   g.surface?.detach();g.surface?.root?.remove();g.surface=null;
   g.cards.slice(3).forEach(card=>g.host.insertBefore(card,g.extra));g.extra.remove();g.control.remove();g.control=null;
+  if(wasCollapsing)window.dispatchEvent(new Event('scroll'));
  }
  function sync(){groups.forEach(g=>mobile.matches?mount(g):unmount(g))}
  sync();mobile.addEventListener('change',sync);
@@ -2524,7 +2536,11 @@ const desktopLinks=[...nav.querySelectorAll('a')];
 const targets=[...new Set(desktopLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean))].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 for(const target of targets){const original=desktopLinks.find(a=>a.getAttribute('href')==='#'+target.id);const item=original.cloneNode(true);item.className='mobile-nav-link';nav.append(item)}
 const links=[...nav.querySelectorAll('a')];const topBtn=document.querySelector('.backtop');
-const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected);topBtn.classList.toggle('visible',window.scrollY>600)}
+const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();topBtn.classList.toggle('visible',window.scrollY>600);
+ // Keep the floating header and back-to-top threshold responsive, but defer the
+ // section scan and cursor layout until the collapse's final scroll notification.
+ if(root.classList.contains('mobile-card-collapsing'))return;
+ let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected)}
 window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});
 let initialNavReady=false;
 function restoreInitialNav(){
