@@ -26,16 +26,75 @@ themeBtn.addEventListener('click',async e=>{
  }catch(e){applyTheme(next,true)}
  finally{root.classList.remove('theme-ripple');root.style.removeProperty('--rx');root.style.removeProperty('--ry');themeBtn.disabled=false}
 });
-const updateHeader=()=>header.classList.toggle('scrolled',window.scrollY>40);updateHeader();window.addEventListener('scroll',updateHeader,{passive:true});
 function closeMenu(){menu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.setAttribute('aria-label','Open menu')}
 menuBtn.addEventListener('click',()=>{const opened=menu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));menuBtn.setAttribute('aria-label',opened?'Close menu':'Open menu')});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('click',e=>{if(!header.contains(e.target))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 const reveals=document.querySelectorAll('.reveal');
 if('IntersectionObserver' in window&&!reducedMotion){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});reveals.forEach(el=>observer.observe(el))}else reveals.forEach(el=>el.classList.add('visible'));
+// Use one passive scroll listener and at most one update per frame.
+// Section geometry is refreshed only when the layout changes, never on an ordinary scroll.
 const localLinks=[...menu.querySelectorAll('a[href^="#"]')];
-const sections=[document.querySelector('.hero'),document.getElementById('features'),document.getElementById('explore'),document.getElementById('download')];
-function updateNav(){let current=0;sections.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*.35)current=i});localLinks.forEach((a,i)=>{a.classList.toggle('active',i===current);if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
-if(document.querySelector('.hero')){window.addEventListener('scroll',updateNav,{passive:true});updateNav();}
+const sections=[document.querySelector('.hero'),document.getElementById('features'),document.getElementById('explore'),document.getElementById('download')].filter(Boolean);
+const sectionTops=[];
+let scrollFrame=0,geometryDirty=true,layoutWidth=innerWidth,lastHeaderState=null,lastActive=-1;
+function updateScroll(){
+ scrollFrame=0;
+ const y=window.scrollY;
+ if(geometryDirty){
+  sectionTops.length=0;
+  for(const section of sections)sectionTops.push(section.getBoundingClientRect().top+y);
+  geometryDirty=false;
+ }
+ const nextHeaderState=y>40;
+ if(nextHeaderState!==lastHeaderState){
+  header.classList.toggle('scrolled',nextHeaderState);
+  lastHeaderState=nextHeaderState;
+ }
+ if(!sections.length)return;
+ let current=0;
+ const threshold=y+innerHeight*.35;
+ for(let i=0;i<sectionTops.length;i++)if(sectionTops[i]<=threshold)current=i;
+ if(current===lastActive)return;
+ // Update only when the active section actually changes.
+ localLinks.forEach((link,i)=>{
+  const active=i===current;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+ });
+ lastActive=current;
+}
+function scheduleScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll)}
+function invalidateGeometry(){geometryDirty=true;scheduleScroll()}
+window.addEventListener('scroll',scheduleScroll,{passive:true});
+window.addEventListener('resize',()=>{
+ // Mobile browser chrome can resize the viewport height while the user scrolls.
+ // Re-measure only for a width/layout change; the height-based threshold is always current.
+ if(innerWidth!==layoutWidth){layoutWidth=innerWidth;geometryDirty=true}
+ scheduleScroll();
+},{passive:true});
+if('ResizeObserver' in window&&sections.length){
+ const layoutObserver=new ResizeObserver(invalidateGeometry);
+ layoutObserver.observe(header);
+ sections.forEach(section=>layoutObserver.observe(section));
+}
+document.querySelectorAll('details').forEach(details=>details.addEventListener('toggle',invalidateGeometry));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidateGeometry);
+window.addEventListener('pageshow',invalidateGeometry);
+updateScroll();
+
+// Continuous decorative motion is paused outside the viewport, not removed.
+// A small pre-roll margin resumes each animation smoothly as it approaches the screen.
+const motionSurfaces=document.querySelectorAll('.stage,.ticker,.flow-illustration');
+if('IntersectionObserver' in window&&motionSurfaces.length){
+ root.classList.add('managed-motion');
+ const motionObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.classList.toggle('motion-visible',entry.isIntersecting);
+ },{rootMargin:'64px 0px',threshold:0});
+ motionSurfaces.forEach(surface=>motionObserver.observe(surface));
+ const suspendMotion=()=>root.classList.toggle('motion-suspended',document.hidden);
+ document.addEventListener('visibilitychange',suspendMotion);
+ suspendMotion();
+}
 const tabs=[...document.querySelectorAll('.tab')];
 function selectTab(tab,focus=false){tabs.forEach(t=>{const yes=t===tab;t.setAttribute('aria-selected',String(yes));t.tabIndex=yes?0:-1;const screen=document.getElementById('demo-'+t.dataset.screen);screen.hidden=!yes;screen.classList.toggle('active',yes)});if(focus)tab.focus()}
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>selectTab(t));t.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;else if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectTab(tabs[next],true)}})});
