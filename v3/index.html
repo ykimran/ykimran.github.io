@@ -83,6 +83,19 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 :root[data-navbar-style=standard] .top.is-floating .nav .btn{box-shadow:none}
 @media(max-width:800px){:root[data-navbar-style=standard] .top.is-floating .nav,:root[data-navbar-style=standard] .top .nav:has(.navlinks.open){border-radius:20px}}
 @media(prefers-reduced-motion:reduce){:root[data-navbar-style=standard] .top .nav{transition:none!important}}
+/* More follows the currently selected navigation surface, not the card theme. */
+.top .nav .more>.more-menu{isolation:isolate;color:var(--ink);border-radius:18px;background:var(--glass-tint);border-color:var(--glass-edge);box-shadow:0 10px 32px var(--glass-shade),0 2px 6px #00000010;-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%)}
+.top .nav .more>.more-menu::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(145deg,var(--glass-glint),transparent 36%,transparent 68%,var(--glass-edge));box-shadow:inset 0 1px 1px var(--glass-glint),inset 0 -1px 1px var(--glass-edge),inset 1px 0 2px var(--glass-edge)}
+.top .nav .more>.more-menu>a{position:relative;z-index:2}
+.top .nav .more>.more-menu>a:hover,.top .nav .more>.more-menu>a:focus-visible{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root[data-navbar-style=standard] .top .nav .more>.more-menu{background:var(--header);border-color:var(--line);box-shadow:0 7px 24px #00000018;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+:root[data-navbar-style=standard] .top .nav .more>.more-menu::before{display:none}
+:root[data-navbar-style=optical] .top .nav .more>.more-menu{background:var(--lg-tint);-webkit-backdrop-filter:var(--lg-fallback);backdrop-filter:var(--lg-fallback)}
+:root[data-navbar-style=optical] .top .nav .more>.more-menu::before{display:none}
+:root[data-navbar-style=optical] .top .nav .more>.more-menu.has-optical-glass{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top .nav .more>.more-menu.has-optical-glass>.lg-surface{pointer-events:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav .more>.more-menu{background:var(--header)}}
+@media(max-width:800px){.top .nav .more>.more-menu{position:relative;top:auto;left:auto}}
 /* The dropdown Connect link is a mobile-only fallback. */
 @media(min-width:801px){.more-menu .mobile-connect{display:none}.more:not(:has(.more-menu>a:not(.mobile-connect))){display:none}}
 @media(max-width:800px){.top .nav .navlinks>.more.is-mobile-contact>summary{background:var(--ink);color:var(--bg)}}
@@ -2197,6 +2210,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('.palette'))palette(f
 const primaryLinks=[...nav.querySelectorAll(':scope > a')];const opticalBar=document.createElement('lg-navbar');opticalBar.setAttribute('role','group');opticalBar.setAttribute('aria-label','Primary sections');let opticalSurface=null;
 if(window.V3LiquidGlass&&root.dataset.animatedCursor!=='false'&&primaryLinks.length){try{opticalBar.append(...primaryLinks);nav.insertBefore(opticalBar,more);}catch(error){console.warn('Animated cursor fallback',error);primaryLinks.forEach(a=>nav.insertBefore(a,more));opticalBar.remove();}}
 if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
+// Mount the same optical surface as the navbar only while the dropdown is open.
+const morePanel=more.querySelector('.more-menu');let moreSurface=null;
+function syncMoreGlass(){
+ if(more.open&&root.dataset.navbarStyle==='optical'&&window.V3LiquidGlass){
+  if(moreSurface)return;
+  try{window.V3LiquidGlass.injectStyles();const frost=Number(root.dataset.navbarFrost)||0;moreSurface=new window.V3LiquidGlass.Surface(morePanel,{radius:18,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});moreSurface.attach();morePanel.classList.add('has-optical-glass');}
+  catch(error){console.warn('Dropdown optical glass fallback',error);moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');}
+ }else if(moreSurface){moreSurface.detach();moreSurface.root.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');}
+}
+more.addEventListener('toggle',syncMoreGlass);syncMoreGlass();
 let previousOpticalIndex=-2;function syncOptical(selected){if(!opticalBar.isConnected)return;const index=primaryLinks.findIndex(a=>a.getAttribute('href')==='#'+selected.id);opticalBar.classList.toggle('no-primary',index<0);more.classList.toggle('is-current',index<0&&selected.id!=='contact');more.classList.toggle('is-mobile-contact',selected.id==='contact');if(index>=0&&index!==previousOpticalIndex)opticalBar.setCurrent(index);previousOpticalIndex=index;}
 const links=[...nav.querySelectorAll('a')];const targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);const topBtn=document.querySelector('.backtop');
 const floatingHeader=document.querySelector('.top');let isFloating=false;function syncFloating(){const y=window.scrollY;const next=isFloating?y>12:y>26;if(next!==isFloating){isFloating=next;floatingHeader.classList.toggle('is-floating',next)}};let scheduled=false;function sync(){scheduled=false;syncFloating();let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected);topBtn.classList.toggle('visible',window.scrollY>600)}
