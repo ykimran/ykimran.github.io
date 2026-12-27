@@ -3,8 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1b1c20"><meta name="description" content="Electrical and Electronic Engineering undergraduate at IIUC, Undergraduate Research Assistant at MRSL, and teaching assistant. Building practical projects in renewable energy, embedded systems, signal processing, and IC design."><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://ykimran.github.io/"><link rel="icon" href="/favicon.ico?v=5-rounded"><title>Imran Yakub Ali | Portfolio V3 Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{let t=localStorage.getItem('portfolio-v3-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;let a=localStorage.getItem('portfolio-v3-accent');if(['lilac','green','blue','ruby','mono'].includes(a))document.documentElement.dataset.accent=a}catch{}</script>
+<script>document.documentElement.classList.add('nav-booting');window.v3NavBootFallback=setTimeout(()=>document.documentElement.classList.remove('nav-booting'),8500)</script>
 <script>if(location.hostname==='ykimran.github.io'&&/^\/v3(?:\/|$)/.test(location.pathname)){window.v3EarlyPortfolioData=fetch('/index.html',{cache:'no-cache',signal:AbortSignal.timeout(7000)}).then(r=>{if(!r.ok)throw Error('Content unavailable');return r.text()}).then(s=>JSON.parse(new DOMParser().parseFromString(s,'text/html').getElementById('portfolio-data').textContent)).catch(()=>null)}</script>
 <style>
+.nav-booting .top .nav{visibility:hidden}
 :root{color-scheme:dark;--bg:#1b1c20;--ink:#f8f8fa;--muted:#b6b5c0;--panel:#27282e;--line:#3b3c44;--accent:#c8b9ff;--accent-ink:#25203b;--paper:color-mix(in srgb,#f6f5f0 90%,var(--accent) 10%);--paper-ink:#202126;--paper-muted:#55565f;--paper-panel:#fff;--paper-line:color-mix(in srgb,#dedde3 80%,var(--accent) 20%);--header:#1b1c20eF;--max:1210px}
 :root[data-theme=light]{color-scheme:light;--bg:#f6f5f0;--ink:#202126;--muted:#575861;--panel:#fff;--line:#dddce3;--header:#f6f5f0ef;--paper:color-mix(in srgb,#f6f5f0 74%,var(--accent) 26%);--paper-ink:#25232b;--paper-panel:#fff;--paper-line:color-mix(in srgb,#d8d7dc 72%,var(--accent) 28%)}
 :root[data-accent=green]{--accent:#bce5aa;--accent-ink:#20321d}
@@ -2277,6 +2279,13 @@ function toggleMenu(open){nav.classList.toggle('open',open);menu.setAttribute('a
 menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));nav.addEventListener('click',e=>{if(e.target.closest('a')){toggleMenu(false);more.open=false}});
 document.addEventListener('click',e=>{if(!e.target.closest('.palette'))palette(false);if(!e.target.closest('details.more'))more.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){palette(false);toggleMenu(false);more.open=false}});
 const primaryLinks=[...nav.querySelectorAll(':scope > a')];const moreTrigger=more.querySelector('summary');let opticalSurface=null;const mobileNavbar=matchMedia('(max-width:800px)');
+// Mouse hover opens the native details menu; allow traversing the small gap to its panel.
+let moreHoverTimer=0,moreHoverOpened=false;
+function cancelMoreHoverClose(){clearTimeout(moreHoverTimer);moreHoverTimer=0}
+more.addEventListener('pointerenter',e=>{if(mobileNavbar.matches||e.pointerType!=='mouse')return;cancelMoreHoverClose();if(!more.open){moreHoverOpened=true;more.open=true}});
+more.addEventListener('pointerleave',e=>{if(mobileNavbar.matches||e.pointerType!=='mouse'||!moreHoverOpened)return;cancelMoreHoverClose();moreHoverTimer=setTimeout(()=>{if(moreHoverOpened&&!more.matches(':hover')&&!more.querySelector('.more-menu :focus-visible'))more.open=false},160)});
+moreTrigger.addEventListener('click',e=>{if(!mobileNavbar.matches&&moreHoverOpened&&more.open&&e.detail>0){e.preventDefault();moreHoverOpened=false;cancelMoreHoverClose()}});
+more.addEventListener('toggle',()=>{if(!more.open){moreHoverOpened=false;cancelMoreHoverClose()}});
 const navCursorEnabled=root.dataset.animatedCursor!=='false'&&Boolean(window.V3LiquidGlass?.createSpring);
 // Shared spring, size interpolation, and elastic stretch for horizontal and vertical cursors.
 function createMovingCursor(host,items,{axis='x',pillClass,enabledClass,available=()=>true,forced=()=>-1}){
@@ -2324,10 +2333,24 @@ const targets=[...new Set(desktopLinks.map(a=>document.getElementById(a.getAttri
 for(const target of targets){const original=desktopLinks.find(a=>a.getAttribute('href')==='#'+target.id);const item=original.cloneNode(true);item.className='mobile-nav-link';nav.append(item)}
 const links=[...nav.querySelectorAll('a')];const topBtn=document.querySelector('.backtop');
 const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected);topBtn.classList.toggle('visible',window.scrollY>600)}
-window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});window.addEventListener('pageshow',sync);sync();
+window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});
+let initialNavReady=false;
+function restoreInitialNav(){
+ if(initialNavReady)return;initialNavReady=true;
+ // Resolve the requested anchor after the shared renderer has replaced the static sections, then
+ // initialize the floating surface and cursor without animating from the default Home state.
+ let requested=null;try{requested=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch{}
+ if(requested)requested.scrollIntoView({behavior:'instant',block:'start'});
+ sync();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{sync();clearTimeout(window.v3NavBootFallback);root.classList.remove('nav-booting')}));
+}
+const restoreNavigation=performance.getEntriesByType('navigation')[0]?.type;
+if(document.readyState==='complete'||(restoreNavigation!=='reload'&&restoreNavigation!=='back_forward'))restoreInitialNav();
+else{window.addEventListener('pageshow',restoreInitialNav,{once:true});window.addEventListener('load',()=>requestAnimationFrame(restoreInitialNav),{once:true})}
+window.addEventListener('pageshow',()=>{if(initialNavReady)requestAnimationFrame(sync)});
 });
 </script><div class="copy-toast" id="emailToast" role="status" aria-live="polite"><span class="toast-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span id="emailToastText"></span></div><script>
 window.portfolioReady.then(()=>{const toast=document.getElementById('emailToast'),msg=document.getElementById('emailToastText');let timer;function show(success){clearTimeout(timer);toast.classList.toggle('error',!success);toast.querySelector('.toast-icon path').setAttribute('d',success?'m5 12 4 4L19 6':'M12 6v7m0 4h.01');msg.textContent=success?'Email copied':'Could not copy email';toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2600)}document.addEventListener('click',async(e)=>{const b=e.target.closest('.email-copy');if(!b)return;const email=b.dataset.email;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(email);show(true)}catch{const field=document.createElement('textarea');field.value=email;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(field);field.select();let ok=false;try{ok=document.execCommand('copy')}catch{}field.remove();b.focus({preventScroll:true});show(ok)}})});
 </script><script src="/assets/certificate-preview.js" defer></script>
-<script>window.portfolioReady.then(()=>{document.querySelectorAll('a[href]').forEach(a=>{try{const u=new URL(a.href);if(u.origin===location.origin&&/^\/assets\/certificates\//.test(u.pathname))a.setAttribute('aria-haspopup','dialog')}catch{}});if(location.hash){const target=document.getElementById(location.hash.slice(1));if(target)target.scrollIntoView({behavior:'instant'})}})</script>
+<script>window.portfolioReady.then(()=>{document.querySelectorAll('a[href]').forEach(a=>{try{const u=new URL(a.href);if(u.origin===location.origin&&/^\/assets\/certificates\//.test(u.pathname))a.setAttribute('aria-haspopup','dialog')}catch{}});})</script>
 </body></html>
