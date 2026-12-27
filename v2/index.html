@@ -491,10 +491,10 @@ body{font-size:16px;line-height:1.7}
 #site .button.ripple-button:not(.primary){background:var(--bg);color:var(--ink);border-color:var(--v2-edge)}
 #site .button.ripple-button:not(.primary):hover{border-color:var(--green)}
 #site .button .link-arrow{display:none}
-#site .hero-portrait{position:relative;isolation:isolate;margin:0;min-width:0;aspect-ratio:1.02;background:var(--green);border-radius:36px;overflow:hidden;display:grid;align-items:center;justify-items:center;padding:clamp(20px,3.3vw,48px)}
-#site .hero-portrait::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 0% 0%,color-mix(in srgb,var(--button-ink) 16%,transparent),transparent 55%),repeating-linear-gradient(55deg,transparent 0 58px,color-mix(in srgb,var(--button-ink) 9%,transparent) 59px,transparent 60px 108px)}
+#site .hero-portrait{position:relative;isolation:isolate;margin:0;min-width:0;aspect-ratio:1.02;background:transparent;border-radius:0;display:grid;align-items:center;justify-items:center;padding:clamp(20px,3.3vw,48px)}
+
 #site .hero-portrait .profile-photo{width:100%;height:100%;max-height:100%;aspect-ratio:1.04;object-fit:cover;object-position:center 42%;padding:0;border:0;border-radius:22px;box-shadow:0 10px 40px #0002;display:block}
-#site .hero-portrait::after{content:"";position:absolute;top:20px;right:20px;width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--button-ink) 30%,transparent);pointer-events:none}
+
 #site .hero-bottom{border:0;margin:0;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 0;font:600 12px/1.5 var(--body-font,system-ui);letter-spacing:.06em;color:var(--button-ink)}
 #site .hero-bottom span:first-child{color:inherit}
 #site .hero-band{background:var(--green);color:var(--button-ink)}
@@ -596,7 +596,7 @@ body{font-size:16px;line-height:1.7}
  #site h1{font-size:clamp(48px,11vw,70px);line-height:1.01;letter-spacing:-.06em;margin:18px 0}
  #site .hero-portrait{aspect-ratio:1.2;max-width:470px;width:100%;padding:20px;border-radius:26px}
  #site .hero-portrait .profile-photo{width:100%;height:100%;aspect-ratio:1.45;border-radius:16px;object-position:center 38%}
- #site .hero-portrait::after{display:none}
+ 
  #site .hero .intro{font-size:16px;line-height:1.7;margin:0}
  #site .hero-bottom{align-items:flex-start;gap:5px;padding-block:19px}
  #site .hero-bottom span{font-size:12px}
