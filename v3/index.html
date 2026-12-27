@@ -51,6 +51,38 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 :root[data-theme=dark]:not([data-feature-project=false]) .project-card:first-child .action span{background:var(--accent);color:var(--accent-ink)}
 :root[data-theme=dark] .contact-box p{color:var(--muted)}
 :root[data-theme=dark] .contact-box .btn{background:var(--accent);color:var(--accent-ink)}
+/* Optical Liquid Glass preview: gentpan/liquidglass */
+:root{--lg-accent:var(--accent);--lg-surface:transparent;--lg-on-glass:var(--ink);--lg-text:var(--bg);--lg-tint:rgba(27,28,33,.56);--lg-indicator:rgba(248,248,250,.88);--lg-focus:var(--accent);--lg-shadow-1:0 2px 8px #0003;--lg-shadow-2:0 7px 26px #0003;--lg-fallback:blur(var(--optical-frost-px,20px)) saturate(1.55)}
+:root[data-theme=light]{--lg-tint:rgba(246,245,240,.64);--lg-indicator:rgba(255,255,255,.80);--lg-text:#25232b;--lg-shadow-1:0 2px 8px #29203920;--lg-shadow-2:0 7px 26px #29203920}
+:root[data-theme=dark][data-accent=mono]{--lg-tint:rgba(0,0,0,.70);--lg-indicator:rgba(230,230,230,.87)}
+.top .nav.has-optical-glass{position:relative;isolation:isolate}
+.top .nav.has-optical-glass::before{display:none}
+.top.is-floating .nav.has-optical-glass{background:transparent;border-color:var(--glass-edge);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top .nav.has-optical-glass>.lg-surface{opacity:0;transition:opacity .32s;pointer-events:none}
+.top.is-floating .nav.has-optical-glass>.lg-surface{opacity:1}
+.top .nav.has-optical-glass>:not(.lg-surface){position:relative;z-index:2}
+.top .nav.has-optical-glass .navlinks{gap:4px}
+.top .nav .navlinks>lg-navbar{display:inline-flex;align-items:center;gap:4px;padding:0;flex-shrink:0;isolation:isolate}
+.top .nav .navlinks>lg-navbar>.lg-surface{display:none}
+.top .nav .navlinks>lg-navbar>a,.top .nav .navlinks>lg-navbar .lg-nav__copy>span{font-family:inherit;font-weight:600;font-size:13px;height:40px;line-height:40px;padding:0 13px;margin:0;gap:0;border-radius:100px}
+.top .nav .navlinks>lg-navbar>a{color:var(--muted);background:transparent}
+.top .nav .navlinks>lg-navbar .lg-nav__copy{padding:0;gap:4px;pointer-events:none}
+.top .nav .navlinks>lg-navbar .lg-nav__copy>span{color:var(--lg-text)}
+.top .nav .navlinks>lg-navbar.no-primary:not(:hover):not(:focus-within) :is(.lg-nav__copy,.lg-lens-shadow){visibility:hidden}
+.top .nav .navlinks>.more{z-index:5}
+.top .nav .navlinks>.more.is-current>summary{background:var(--ink);color:var(--bg)}
+@media(max-width:1050px){.top .nav .navlinks>lg-navbar>a,.top .nav .navlinks>lg-navbar .lg-nav__copy>span{font-size:12px;padding:0 9px}}
+@media(max-width:800px){.top .nav .navlinks>lg-navbar{display:flex;flex-wrap:wrap;flex-shrink:1;max-width:100%;width:100%}.top .nav .navlinks>lg-navbar :is(.lg-nav__copy,.lg-lens-shadow){display:none}.top .nav .navlinks>lg-navbar>a[aria-current]{background:var(--ink);color:var(--bg)}.top .nav .navlinks>lg-navbar>a{font-size:13px}.top .nav.has-optical-glass:has(.navlinks.open)>.lg-surface{opacity:1}.top .nav.has-optical-glass:has(.navlinks.open){background:transparent;border-color:var(--glass-edge);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.top .nav.has-optical-glass>.lg-surface{transition:none!important}}
+
+/* Pre-Liquid is the original scroll-morph navbar, independent of cursor animation. */
+:root[data-navbar-style=standard] .top .nav{isolation:auto;transition:max-width .32s cubic-bezier(.2,.75,.25,1),border-radius .32s cubic-bezier(.2,.75,.25,1),background-color .28s,border-color .28s,box-shadow .28s}
+:root[data-navbar-style=standard] .top .nav::before{display:none}
+:root[data-navbar-style=standard] .top.is-floating .nav{background:var(--header);border-color:var(--line);border-radius:24px;box-shadow:0 7px 24px #00000018;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+:root[data-navbar-style=standard] .top.is-floating .nav .icon-btn{background:var(--panel);border-color:var(--line);box-shadow:none}
+:root[data-navbar-style=standard] .top.is-floating .nav .btn{box-shadow:none}
+@media(max-width:800px){:root[data-navbar-style=standard] .top.is-floating .nav,:root[data-navbar-style=standard] .top .nav:has(.navlinks.open){border-radius:20px}}
+@media(prefers-reduced-motion:reduce){:root[data-navbar-style=standard] .top .nav{transition:none!important}}
 </style><link rel="stylesheet" href="/assets/certificate-preview.css">
 </head><body><a class="skip" href="#home">Skip to content</a>
 <header class="top"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="#home" aria-label="Home"><span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="30" viewBox="3 -1585 1762 2099" aria-hidden="true" focusable="false"><path fill="currentColor" d="M551 -109 536 -45Q444 -8 389.0 6.5Q334 21 295 21Q215 21 175.0 -20.5Q135 -62 135 -123Q135 -146 139.0 -171.0Q143 -196 152 -234L258 -659Q266 -694 273.5 -734.0Q281 -774 281 -802Q281 -858 262.5 -876.5Q244 -895 187 -895Q165 -895 128.5 -888.0Q92 -881 73 -876L88 -940Q166 -975 228.0 -992.0Q290 -1009 326 -1009Q408 -1009 445.0 -970.0Q482 -931 482 -865Q482 -847 478.0 -816.0Q474 -785 466 -754L359 -329Q349 -290 341.5 -252.5Q334 -215 334 -191Q334 -134 359.5 -113.0Q385 -92 442 -92Q461 -92 496.5 -97.0Q532 -102 551 -109ZM622 -1387Q622 -1330 585.0 -1287.5Q548 -1245 493 -1245Q442 -1245 405.0 -1285.5Q368 -1326 368 -1378Q368 -1433 405.0 -1474.0Q442 -1515 493 -1515Q550 -1515 586.0 -1476.5Q622 -1438 622 -1387ZM1326 -145H1320Q1228 -68 1145.0 -24.0Q1062 20 956 20Q860 20 804.0 -35.5Q748 -91 748 -181Q748 -205 752.0 -238.0Q756 -271 771 -336L849 -648Q860 -693 866.0 -726.5Q872 -760 872 -791Q872 -847 853.5 -865.5Q835 -884 778 -884Q756 -884 722.0 -876.0Q688 -868 669 -863L684 -927Q762 -962 821.5 -980.0Q881 -998 917 -998Q997 -998 1035.5 -962.0Q1074 -926 1074 -854Q1074 -836 1070.0 -805.0Q1066 -774 1058 -743L967 -378Q957 -336 950.0 -299.5Q943 -263 943 -244Q943 -177 975.5 -138.0Q1008 -99 1071 -99Q1144 -99 1213.5 -135.0Q1283 -171 1344 -234L1510 -982L1683 -994L1695 -979L1523 -196Q1485 -24 1426.0 98.0Q1367 220 1288 295Q1205 374 1109.0 409.0Q1013 444 890 444Q805 444 755.0 432.0Q705 420 676 399Q647 379 637.0 354.0Q627 329 627 304Q627 261 653.0 228.0Q679 195 728 195Q765 195 791.0 216.0Q817 237 833 262Q851 289 866.0 323.0Q881 357 890 377H914Q971 377 1034.5 349.0Q1098 321 1151 262Q1208 198 1253.5 97.0Q1299 -4 1326 -145Z"/></svg></span></a><div id="navlinks" class="navlinks"><a href="#home" aria-current="location">Home</a><a href="#about">About</a><a href="#research">Research</a><a href="#projects">Projects</a><a href="#experience">Experience</a><details class="more"><summary>More <svg class="more-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="more-menu"><a href="#skills">Skills</a><a href="#awards">Recognition</a><a href="#certifications">Certifications</a><a href="#personal-projects">Personal Projects</a><a href="#section-mw6ar824">Resources</a><a href="#contact">Connect</a></div></details></div><div class="nav-actions"><div class="palette"><button id="paletteBtn" class="icon-btn" type="button" aria-label="Choose accent color" aria-controls="paletteMenu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg></button><div class="more-menu palette-menu" id="paletteMenu" hidden><button type="button" data-accent="lilac" aria-pressed="false"><span class="swatch" style="background:#c8b9ff"></span>Lilac</button><button type="button" data-accent="green" aria-pressed="false"><span class="swatch" style="background:#bce5aa"></span>Green</button><button type="button" data-accent="blue" aria-pressed="false"><span class="swatch" style="background:#b8d4ff"></span>Blue</button><button type="button" data-accent="ruby" aria-pressed="false"><span class="swatch" style="background:#ffc0c9"></span>Ruby</button><button type="button" data-accent="mono" aria-pressed="false"><span class="swatch" style="background:#dedee3"></span>Monochrome</button></div></div><button class="icon-btn" type="button" id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><a class="btn accent" href="#contact">Connect ↗</a><button id="menu" class="icon-btn menu-btn" type="button" aria-label="Open navigation" aria-controls="navlinks" aria-expanded="false">☰</button></div></nav></header>
@@ -64,7 +96,2054 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 <section class="paper extra" id="awards"><div class="wrap"><div class="section-head"><div><span class="label">Recognition</span><h2>Academic &amp; project milestones.</h2></div><p>Academic Excellence Awards from IIUC and recognition for practical engineering project work.</p></div><div class="grid compact"><article class="card "><span class="meta">Autumn ’25</span><h3>Academic Excellence Award · 2026</h3><div class="copy"><p>Top position in the batch. Issued September 2026.</p></div><a class="action" href="https://ykimran.github.io/assets/certificates/academic-excellence-autumn-2025.jpg">View Award <span aria-hidden="true">↗</span></a></article><article class="card "><span class="meta">Autumn ’24</span><h3>Academic Excellence Award · 2026</h3><div class="copy"><p>Top position in the batch. Issued September 2026.</p></div><a class="action" href="https://ykimran.github.io/assets/certificates/academic-excellence-autumn-2024.jpg">View Award <span aria-hidden="true">↗</span></a></article><article class="card "><span class="meta">Spring ’24</span><h3>Academic Excellence Award · 2024</h3><div class="copy"><p>For academic achievement in the session. Issued November 2024.</p></div><a class="action" href="https://ykimran.github.io/assets/certificates/academic-excellence-spring-2024.webp">View Award <span aria-hidden="true">↗</span></a></article><article class="card "><span class="meta">November 2025</span><h3>2nd Runner-Up · IIUC Tech Fest 2025</h3><div class="copy"><p>DC Microgrid · Inter University Project Showcase Competition, International Islamic University Chittagong.</p></div><a class="action" href="https://ykimran.github.io/assets/certificates/techfest-2025-runner-up.jpg">View Certificate <span aria-hidden="true">↗</span></a></article></div></div></section><section class="paper extra" id="certifications"><div class="wrap"><div class="section-head"><div><span class="label">Certifications</span><h2>Beyond the classroom.</h2></div><p>Industrial automation training and workshop participation.</p></div><div class="grid compact"><article class="card "><span class="meta">March 2026</span><h3>Industrial Automation</h3><div class="copy"><p>Chittagong Trust PLC Automation</p><p>Certificate of Participation · 3-Day Industrial Workshop Programmable Logic Controller (PLC)</p></div><a class="action" href="https://ykimran.github.io/assets/certificates/industrial-automation.jpg">View Certificate <span aria-hidden="true">↗</span></a></article></div></div></section><section class="paper extra" id="personal-projects"><div class="wrap"><div class="section-head"><div><span class="label">Personal Projects</span><h2>Personal Projects</h2></div><p>Independent projects built around everyday needs and personal interests.</p></div><div class="grid compact"><article class="card "><h3>Notepad</h3><div class="copy"><p>A minimal, offline-first notes app with rich-text editing, folders, password-protected notes and optional cloud sync.</p></div><a class="action" href="https://ykimran.github.io/notepad/">View Project <span aria-hidden="true">↗</span></a></article></div></div></section><section class="paper extra" id="section-mw6ar824"><div class="wrap"><div class="section-head"><div><span class="label">Resources</span><h2>Academic Resources</h2></div><p>Course materials and study resources shared for academic learning.</p></div><div class="grid compact"><article class="card "><h3>Course Materials</h3><div class="copy"><p>Browse the shared collection of academic course materials.</p></div><a class="action" href="https://drive.google.com/drive/folders/1hEu3xmuWX932AELzD5P7H_6Yn_drfajX?usp=sharing">View Drive <span aria-hidden="true">↗</span></a></article></div></div></section>
 <section class="contact" id="contact"><div class="wrap contact-box"><span class="label" style="color:inherit">Get in touch</span><h2>Let’s connect and exchange ideas.</h2><p>Connect with me about undergraduate research, project collaboration, and academic opportunities.</p><div class="actions"><a class="btn" href="https://www.linkedin.com/in/imran-yakub-b36b04204/">LinkedIn <span aria-hidden="true">↗</span></a><a class="btn" href="https://www.facebook.com/ykimran95">Facebook <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/ykimran">GitHub <span aria-hidden="true">↗</span></a><button type="button" class="btn email-copy" data-email="imranyk550@protonmail.com">Email <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div></div></section></main>
 <footer><div class="wrap foot"><a class="brand" href="#home"><span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="30" viewBox="3 -1585 1762 2099" aria-hidden="true" focusable="false"><path fill="currentColor" d="M551 -109 536 -45Q444 -8 389.0 6.5Q334 21 295 21Q215 21 175.0 -20.5Q135 -62 135 -123Q135 -146 139.0 -171.0Q143 -196 152 -234L258 -659Q266 -694 273.5 -734.0Q281 -774 281 -802Q281 -858 262.5 -876.5Q244 -895 187 -895Q165 -895 128.5 -888.0Q92 -881 73 -876L88 -940Q166 -975 228.0 -992.0Q290 -1009 326 -1009Q408 -1009 445.0 -970.0Q482 -931 482 -865Q482 -847 478.0 -816.0Q474 -785 466 -754L359 -329Q349 -290 341.5 -252.5Q334 -215 334 -191Q334 -134 359.5 -113.0Q385 -92 442 -92Q461 -92 496.5 -97.0Q532 -102 551 -109ZM622 -1387Q622 -1330 585.0 -1287.5Q548 -1245 493 -1245Q442 -1245 405.0 -1285.5Q368 -1326 368 -1378Q368 -1433 405.0 -1474.0Q442 -1515 493 -1515Q550 -1515 586.0 -1476.5Q622 -1438 622 -1387ZM1326 -145H1320Q1228 -68 1145.0 -24.0Q1062 20 956 20Q860 20 804.0 -35.5Q748 -91 748 -181Q748 -205 752.0 -238.0Q756 -271 771 -336L849 -648Q860 -693 866.0 -726.5Q872 -760 872 -791Q872 -847 853.5 -865.5Q835 -884 778 -884Q756 -884 722.0 -876.0Q688 -868 669 -863L684 -927Q762 -962 821.5 -980.0Q881 -998 917 -998Q997 -998 1035.5 -962.0Q1074 -926 1074 -854Q1074 -836 1070.0 -805.0Q1066 -774 1058 -743L967 -378Q957 -336 950.0 -299.5Q943 -263 943 -244Q943 -177 975.5 -138.0Q1008 -99 1071 -99Q1144 -99 1213.5 -135.0Q1283 -171 1344 -234L1510 -982L1683 -994L1695 -979L1523 -196Q1485 -24 1426.0 98.0Q1367 220 1288 295Q1205 374 1109.0 409.0Q1013 444 890 444Q805 444 755.0 432.0Q705 420 676 399Q647 379 637.0 354.0Q627 329 627 304Q627 261 653.0 228.0Q679 195 728 195Q765 195 791.0 216.0Q817 237 833 262Q851 289 866.0 323.0Q881 357 890 377H914Q971 377 1034.5 349.0Q1098 321 1151 262Q1208 198 1253.5 97.0Q1299 -4 1326 -145Z"/></svg></span> Imran Yakub Ali</a><div class="foot-links"><a href="/">Original website</a><a href="/v2/">V2 preview</a><span>© 2026 Imran Yakub Ali</span></div></div></footer><a class="icon-btn backtop" href="#home" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
-<script>window.portfolioReady=(async()=>{try{const preview=document.getElementById('portfolio-preview-data');const d=preview?JSON.parse(preview.textContent):await fetch('/index.html',{cache:'no-cache',signal:AbortSignal.timeout(7000)}).then(r=>{if(!r.ok)throw Error('Content unavailable');return r.text()}).then(s=>JSON.parse(new DOMParser().parseFromString(s,'text/html').getElementById('portfolio-data').textContent));if(typeof d.name==='string'&&Array.isArray(d.sections)&&Array.isArray(d.links)){(function renderV3(d){
+<script>/* Liquid Glass for the Web v1.0.0, https://github.com/gentpan/liquidglass
+MIT License
+
+Copyright (c) 2026 gentpan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+(()=>{const LGEngine=(()=>{/**
+ * liquid-glass.js v1.0.0 — refractive "liquid glass" for the web that renders the same in Chromium,
+ * WebKit (Safari, every iOS browser) and Gecko (Firefox).
+ *
+ * The glass bends the element's OWN rendered pixels with an SVG feDisplacementMap referenced from
+ * CSS `filter: url(#…)`. `backdrop-filter: url(#…)` would be simpler but only Chromium renders it,
+ * so it is offered only as an opt-in enhancement (mode: 'backdrop').
+ *
+ * The displacement map is a small PNG generated at runtime from the lens shape: red/green hold the
+ * horizontal/vertical bend, blue holds the rim highlight, alpha is the lens coverage. Outside the lens
+ * the source passes through untouched, so text stays crisp, selectable and clickable.
+ *
+ * No dependencies. ES module.
+ */
+
+const NS = 'http://www.w3.org/2000/svg';
+const XLINK = 'http://www.w3.org/1999/xlink';
+const NEUTRAL = 128;
+const MAP_CACHE_SIZE = 48;
+
+const DEFAULTS = Object.freeze({
+  // Lens rectangle in CSS px, relative to the filtered element's border box.
+  x: 0,
+  y: 0,
+  width: 120,
+  height: 64,
+  radius: 32,
+  // Optics.
+  refraction: 18, // maximum bend at the rim, CSS px
+  bezel: 0.6, // curved rim width as a fraction of the lens half-size (min side); 1 = full dome
+  curvature: 4, // rim profile exponent: 2 = circular, 4 = squircle-like, higher = steeper rim
+  ior: 1.5, // index of refraction; shapes how quickly the bend fades from the rim inward
+  invert: false, // false = convex lens (magnifies), true = concave (content pushed outward)
+  chroma: 0.12, // colour fringe; blue bends (1 + chroma)x as far as red. 0 skips the extra passes
+  blur: 0, // frost, CSS px
+  specular: 0.45, // rim highlight 0..1. 0 skips the pass
+  specularWidth: 2, // rim highlight width, CSS px
+  lightAngle: -120, // degrees; 0 = light from the right, -90 = from the top. The lit rim is brightest, the far rim reflects dimly
+  mapScale: 0, // map pixels per CSS px; 0 = devicePixelRatio capped at 2
+});
+
+// Keys that change the displacement map itself. Everything else (position, strength) is a cheap
+// attribute update on an existing filter.
+const MAP_KEYS = ['width', 'height', 'radius', 'bezel', 'curvature', 'ior', 'invert', 'specular', 'specularWidth', 'lightAngle'];
+
+const engine = detectEngine();
+
+function detectEngine() {
+  if (typeof navigator === 'undefined') return 'unknown';
+  const brands = navigator.userAgentData?.brands;
+  if (brands?.some((b) => /Chromium/.test(b.brand))) return 'blink';
+  const ua = navigator.userAgent;
+  if (/Firefox\//.test(ua)) return 'gecko';
+  // Every iOS browser is WebKit; their UAs carry CriOS/FxiOS rather than Chrome/Firefox.
+  if (/AppleWebKit\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua)) return 'webkit';
+  return /Chrome\//.test(ua) ? 'blink' : 'unknown';
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Displacement map                                                                                   */
+/* ------------------------------------------------------------------------------------------------ */
+
+const profileCache = new Map();
+
+// Normalised bend m(s) for s = (distance from rim) / bezel in [0, 1], tabulated once per optics.
+// The glass surface height is h(s) = (1 - (1 - s)^k)^(1/k). A vertical ray hitting a surface tilted
+// by theta refracts to asin(sin(theta) / ior); the lateral offset grows with tan(theta - refracted).
+function profileTable(curvature, ior) {
+  const key = `${curvature}|${ior}`;
+  let table = profileCache.get(key);
+  if (table) return table;
+  const N = 512;
+  table = new Float32Array(N + 1);
+  let max = 0;
+  for (let i = 0; i <= N; i++) {
+    const s = Math.min(i / N, 1 - 1e-6);
+    const a = Math.pow(1 - s, curvature);
+    const slope = Math.pow(1 - s, curvature - 1) * Math.pow(Math.max(1 - a, 1e-9), 1 / curvature - 1);
+    const theta = Math.atan(slope);
+    const refracted = Math.asin(Math.sin(theta) / ior);
+    const bend = Math.tan(theta - refracted);
+    table[i] = bend;
+    if (bend > max) max = bend;
+  }
+  for (let i = 0; i <= N; i++) table[i] /= max || 1;
+  table[N] = 0;
+  profileCache.set(key, table);
+  return table;
+}
+
+/**
+ * Paint the displacement map for a lens into a canvas.
+ * Returns { canvas, width, height, scale } — usable by the SVG path (as a data URL) and by WebGL
+ * (as a texture), so both renderers share one optical model.
+ */
+function renderLensMap(options = {}, scale = 1) {
+  const p = { ...DEFAULTS, ...options };
+  const w = Math.max(2, Math.round(p.width * scale));
+  const h = Math.max(2, Math.round(p.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(w, h);
+  const px = image.data;
+
+  const sx = p.width / w; // CSS px per map pixel (x); equals 1 / scale up to rounding
+  const sy = p.height / h;
+  const hw = p.width / 2;
+  const hh = p.height / 2;
+  const r = Math.max(0, Math.min(p.radius, hw, hh));
+  const bezel = Math.max(0.5, p.bezel * Math.min(hw, hh));
+  const table = profileTable(p.curvature, p.ior);
+  const N = table.length - 1;
+  const rimWidth = Math.max(0.5, p.specularWidth);
+  const aa = Math.max(sx, sy); // one map pixel of anti-aliasing at the rim
+  const angle = (p.lightAngle * Math.PI) / 180;
+  const lx = Math.cos(angle);
+  const ly = Math.sin(angle);
+  const dir = p.invert ? -1 : 1;
+
+  // The rounded rectangle is symmetric in both axes: compute the top-left quadrant only and mirror
+  // it, flipping the sign of the x bend across the vertical axis and of the y bend across the
+  // horizontal axis. This keeps per-frame regeneration (squish, resize) inside the frame budget.
+  const qw = Math.ceil(w / 2);
+  const qh = Math.ceil(h / 2);
+  for (let j = 0; j < qh; j++) {
+    const y = (j + 0.5) * sy - hh; // <= 0
+    for (let i = 0; i < qw; i++) {
+      const x = (i + 0.5) * sx - hw; // <= 0
+      // Signed distance to the rounded rectangle, evaluated on |p|.
+      const qx = -x - (hw - r);
+      const qy = -y - (hh - r);
+      const ox = Math.max(qx, 0);
+      const oy = Math.max(qy, 0);
+      const corner = Math.hypot(ox, oy);
+      const dist = corner + Math.min(Math.max(qx, qy), 0) - r; // < 0 inside
+      const alpha = Math.min(1, Math.max(0, 0.5 - dist / aa));
+      if (alpha <= 0) continue; // transparent: composited over neutral grey in the filter
+
+      // Outward normal on |p| (points away from the centre).
+      let nx;
+      let ny;
+      if (qx > 0 && qy > 0) {
+        nx = ox / corner;
+        ny = oy / corner;
+      } else if (qx > qy) {
+        nx = 1;
+        ny = 0;
+      } else {
+        nx = 0;
+        ny = 1;
+      }
+
+      const inset = Math.max(0, -dist);
+      const s = inset / bezel;
+      const m = s >= 1 ? 0 : table[Math.min(N, Math.round(s * N))];
+      // Convex glass samples from further inside (towards the centre) near the rim.
+      const bx = Math.round(127 * m * nx * dir);
+      const by = Math.round(127 * m * ny * dir);
+
+      // Rim highlight: a crisp line plus a softer inner glow, brightest where the rim faces the
+      // light, with a dimmer reflection on the far side.
+      const crisp = Math.max(0, 1 - inset / rimWidth);
+      const glow = Math.max(0, 1 - inset / (rimWidth * 5));
+      const rim = p.specular * (crisp * crisp + 0.3 * glow * glow);
+      const a = Math.round(alpha * 255);
+
+      const i2 = w - 1 - i;
+      const j2 = h - 1 - j;
+      // top-left: outward normal (-nx, -ny); sample towards +x/+y (inward)
+      write(px, (j * w + i) * 4, NEUTRAL + bx, NEUTRAL + by, rimLight(rim, -nx * lx - ny * ly), a);
+      if (i2 !== i) write(px, (j * w + i2) * 4, NEUTRAL - bx, NEUTRAL + by, rimLight(rim, nx * lx - ny * ly), a);
+      if (j2 !== j) write(px, (j2 * w + i) * 4, NEUTRAL + bx, NEUTRAL - by, rimLight(rim, -nx * lx + ny * ly), a);
+      if (i2 !== i && j2 !== j) write(px, (j2 * w + i2) * 4, NEUTRAL - bx, NEUTRAL - by, rimLight(rim, nx * lx + ny * ly), a);
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return { canvas, width: w, height: h, scale };
+}
+
+// Blue channel for a rim pixel: `facing` is n·L for its outward normal.
+function rimLight(rim, facing) {
+  const shade = 0.12 + 0.88 * (facing > 0 ? facing : -0.4 * facing);
+  return NEUTRAL + Math.round(127 * Math.min(1, rim * shade));
+}
+
+function write(px, o, r, g, b, a) {
+  px[o] = r;
+  px[o + 1] = g;
+  px[o + 2] = b;
+  px[o + 3] = a;
+}
+
+const mapCache = new Map();
+
+function mapKeyOf(p, scale) {
+  return MAP_KEYS.map((k) => p[k]).join('|') + '|' + scale;
+}
+
+// Returns { key, url, decoded, ready }. The PNG is decoded through an <img> before the filter uses
+// it: feImage loads data URLs asynchronously, and WebKit caches whatever the filter produced while
+// the image was still missing (an empty result) until the filter id changes.
+function lensMap(p, scale, key) {
+  let entry = mapCache.get(key);
+  if (entry) {
+    mapCache.delete(key); // refresh LRU position
+  } else {
+    const url = renderLensMap(p, scale).canvas.toDataURL('image/png');
+    entry = { key, url, decoded: false, ready: null };
+    const img = new Image();
+    img.src = url;
+    entry.ready = img
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        entry.decoded = true;
+      });
+    if (mapCache.size >= MAP_CACHE_SIZE) mapCache.delete(mapCache.keys().next().value);
+  }
+  mapCache.set(key, entry);
+  return entry;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* SVG filter                                                                                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+let svgRoot = null;
+
+function defsNode() {
+  if (svgRoot?.isConnected) return svgRoot.firstChild;
+  svgRoot = document.createElementNS(NS, 'svg');
+  svgRoot.setAttribute('aria-hidden', 'true');
+  svgRoot.setAttribute('width', '0');
+  svgRoot.setAttribute('height', '0');
+  // Not display:none — filters inside a display:none <svg> stop resolving in some engines.
+  svgRoot.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  svgRoot.appendChild(document.createElementNS(NS, 'defs'));
+  document.body.appendChild(svgRoot);
+  return svgRoot.firstChild;
+}
+
+function node(name, attrs) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+const CHANNELS = [
+  '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+];
+
+// Filter graph (all coordinates are fractions of the element box — see bendScale):
+//   map        = lens PNG over neutral grey (128 = no bend), only inside the lens rect
+//   bend       = map with R/G squeezed towards 128 where the engine scales x and y differently
+//   refracted  = feDisplacementMap(source, bend)           (x3 with per-channel scale when chroma > 0)
+//   lit        = refracted + white * (2 * map.b - 1)        (rim highlight from the blue channel)
+//   result     = (lit IN lensShape) OVER (source OUT lensShape)
+function buildGraph(filter, p) {
+  filter.replaceChildren();
+  const lensRect = [];
+  const add = (name, attrs, inLens) => {
+    const n = node(name, attrs);
+    filter.appendChild(n);
+    if (inLens) lensRect.push(n);
+    return n;
+  };
+
+  add('feFlood', { 'flood-color': 'rgb(128,128,128)', 'flood-opacity': '1', result: 'neutral' }, true);
+  const image = add('feImage', { preserveAspectRatio: 'none', result: 'lensShape' }, true);
+  add('feComposite', { in: 'lensShape', in2: 'neutral', operator: 'over', result: 'map' }, true);
+  const aspect = engine === 'webkit' ? add('feColorMatrix', { in: 'map', type: 'matrix', result: 'bend' }, true) : null;
+  const bendMap = aspect ? 'bend' : 'map';
+
+  let source = 'SourceGraphic';
+  let blur = null;
+  if (p.blur > 0) {
+    blur = add('feGaussianBlur', { in: 'SourceGraphic', result: 'frosted' });
+    source = 'frosted';
+  }
+
+  const displace = [];
+  if (p.chroma > 0) {
+    CHANNELS.forEach((values, i) => {
+      displace.push(add('feDisplacementMap', { in: source, in2: bendMap, xChannelSelector: 'R', yChannelSelector: 'G' }, true));
+      add('feColorMatrix', { type: 'matrix', values, result: `ch${i}` }, true);
+    });
+    // Premultiplied sum: exact for opaque content, which is why the glass surface needs a background.
+    add('feComposite', { in: 'ch0', in2: 'ch1', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rg' }, true);
+    add('feComposite', { in: 'rg', in2: 'ch2', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'refracted' }, true);
+  } else {
+    displace.push(
+      add('feDisplacementMap', { in: source, in2: bendMap, xChannelSelector: 'R', yChannelSelector: 'G', result: 'refracted' }, true),
+    );
+  }
+
+  let lit = 'refracted';
+  if (p.specular > 0) {
+    add('feColorMatrix', { in: 'map', type: 'matrix', values: `0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 2 0 ${-(2 * NEUTRAL) / 255}`, result: 'rim' }, true);
+    add('feComposite', { in: 'rim', in2: 'refracted', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'lit' }, true);
+    lit = 'lit';
+  }
+
+  add('feComposite', { in: lit, in2: 'lensShape', operator: 'in', result: 'lens' }, true);
+  add('feComposite', { in: 'SourceGraphic', in2: 'lensShape', operator: 'out', result: 'outside' });
+  add('feComposite', { in: 'lens', in2: 'outside', operator: 'over' });
+  return { image, aspect, blur, displace, lensRect };
+}
+
+// With primitiveUnits="objectBoundingBox" (the only units WebKit renders — userSpaceOnUse turns the
+// whole element blank), feDisplacementMap's `scale` is a fraction of the box, and each engine turns
+// it into pixels differently (measured):
+//   Blink:  x and y both use width
+//   WebKit: x uses width, y uses height
+//   Gecko:  x and y both use sqrt((w^2 + h^2) / 2)
+// Returns the `scale` that bends `px` pixels on both axes, plus per-axis factors (<= 1) that squeeze
+// the map's R/G channels where the engine would otherwise over-bend one axis.
+function bendScale(px, w, h) {
+  if (engine === 'webkit') {
+    const m = Math.min(w, h);
+    return { scale: (2 * px) / m, kx: m / w, ky: m / h };
+  }
+  if (engine === 'gecko') return { scale: (2 * px) / Math.sqrt((w * w + h * h) / 2), kx: 1, ky: 1 };
+  return { scale: (2 * px) / w, kx: 1, ky: 1 };
+}
+
+function setRect(n, x, y, w, h) {
+  n.setAttribute('x', x);
+  n.setAttribute('y', y);
+  n.setAttribute('width', w);
+  n.setAttribute('height', h);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Controller                                                                                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+let uid = 0;
+
+/**
+ * Put a glass lens on `target`.
+ *
+ * mode 'content' (default): bends target's own pixels. Works everywhere. Put the thing to refract
+ *   INSIDE target (or a decorative copy of it — see references/patterns.md).
+ * mode 'backdrop': bends what is behind target via `backdrop-filter: url()`. Chromium only; other
+ *   engines get `fallback` (a plain CSS backdrop-filter) instead.
+ *
+ * Options: everything in DEFAULTS, plus
+ *   fit: true       lens follows target's own size (x = y = 0, width/height = border box)
+ *   clip: true      clip target to the lens shape (overlay-copy pattern)
+ *   fallback: str   backdrop-filter used by mode 'backdrop' outside Chromium
+ *   sync: true      apply updates immediately instead of on the next animation frame
+ *   hidden: true    no lens at all (filter removed; with clip, the element is clipped away).
+ *                   Toggle with update({ hidden }) — e.g. a magnifier when the pointer leaves
+ *
+ * Lens coordinates are CSS px relative to target's border box; they are converted to fractions of
+ * that box internally, and the filter output is clipped to it.
+ */
+function createGlass(target, options = {}) {
+  const base = `lg${++uid}`;
+  const mode = options.mode ?? 'content';
+  const fallback = options.fallback ?? 'blur(12px) saturate(1.6)';
+  const p = { ...DEFAULTS, ...pick(options) };
+  const flags = { fit: !!options.fit, clip: !!options.clip, sync: !!options.sync, hidden: !!options.hidden };
+  const useBackdropURL = mode === 'backdrop' && engine === 'blink';
+  const active = mode !== 'backdrop' || useBackdropURL;
+
+  if (!active) {
+    target.style.backdropFilter = fallback;
+    target.style.webkitBackdropFilter = fallback;
+  }
+
+  const filter = node('filter', {
+    filterUnits: 'objectBoundingBox',
+    x: 0,
+    y: 0,
+    width: 1,
+    height: 1,
+    primitiveUnits: 'objectBoundingBox',
+    // sRGB keeps 128 meaning "no bend"; the default linearRGB would shift every pixel.
+    'color-interpolation-filters': 'sRGB',
+  });
+  if (active) defsNode().appendChild(filter);
+
+  let graph = null;
+  let structure = '';
+  let wanted = ''; // key of the newest map requested
+  let requested = 0; // request counter, so a slow decode never replaces a newer map
+  let shown = { key: '', seq: -1 }; // map currently referenced by feImage
+  let version = 0;
+  let frame = 0;
+  let settleTimers = [];
+  let destroyed = false;
+  let box = { width: target.offsetWidth, height: target.offsetHeight };
+
+  // Filter coordinates are fractions of the element box, so every resize has to re-flush.
+  const observer = active
+    ? new ResizeObserver(() => {
+        box = { width: target.offsetWidth, height: target.offsetHeight };
+        schedule();
+      })
+    : null;
+  observer?.observe(target);
+
+  // Re-issue the filter id shortly after a map swap: WebKit loads its own copy of the data URL and
+  // does not repaint the filter when that load lands.
+  function settle() {
+    settleTimers.forEach(clearTimeout);
+    settleTimers = [60, 250].map((ms) => setTimeout(schedule, ms));
+  }
+
+  function show(entry, seq) {
+    if (seq <= shown.seq || !graph) return false;
+    graph.image.setAttribute('href', entry.url);
+    graph.image.setAttributeNS(XLINK, 'xlink:href', entry.url);
+    shown = { key: entry.key, seq };
+    settle();
+    return true;
+  }
+
+  function flush() {
+    frame = 0;
+    if (destroyed || !active) return;
+    if (flags.hidden) {
+      if (useBackdropURL) target.style.backdropFilter = '';
+      else target.style.filter = '';
+      if (flags.clip) target.style.clipPath = 'inset(50%)';
+      return;
+    }
+    const W = box.width;
+    const H = box.height;
+    if (W < 1 || H < 1) return; // not laid out yet; the ResizeObserver will call back
+    if (flags.fit) {
+      p.x = 0;
+      p.y = 0;
+      p.width = W;
+      p.height = H;
+    }
+    if (p.width < 1 || p.height < 1) return;
+
+    const s = `${p.chroma > 0}|${p.blur > 0}|${p.specular > 0}`;
+    if (s !== structure) {
+      graph = buildGraph(filter, p);
+      structure = s;
+      shown = { key: '', seq: -1 };
+      wanted = '';
+    }
+
+    const dpr = window.devicePixelRatio || 1;
+    const scale = p.mapScale > 0 ? p.mapScale : Math.min(dpr, 2);
+    // Snap the lens to device pixels: fractional sub-regions shimmer while the lens moves.
+    const snap = (v) => Math.round(v * dpr) / dpr;
+    const x = snap(p.x);
+    const y = snap(p.y);
+    const w = snap(p.width);
+    const h = snap(p.height);
+
+    const key = mapKeyOf(p, scale);
+    if (wanted !== key) {
+      wanted = key;
+      const entry = lensMap(p, scale, key);
+      const seq = ++requested;
+      if (entry.decoded) show(entry, seq);
+      // While a squish animation requests a new map every frame, show the newest map that has
+      // finished decoding (stretched to the current rect) instead of waiting for the latest one.
+      else entry.ready.then(() => !destroyed && show(entry, seq) && schedule());
+    }
+    if (flags.clip) {
+      const r = Math.min(p.radius, w / 2, h / 2);
+      target.style.clipPath = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px round ${r}px)`;
+    }
+    if (!shown.key) return; // first map not ready yet: leave the element unfiltered
+
+    for (const n of graph.lensRect) setRect(n, x / W, y / H, w / W, h / H);
+    const { scale: k, kx, ky } = bendScale(p.refraction, W, H);
+    const scales = graph.displace.length === 3 ? [k, k * (1 + p.chroma / 2), k * (1 + p.chroma)] : [k];
+    graph.displace.forEach((n, i) => n.setAttribute('scale', scales[i]));
+    if (graph.aspect) {
+      graph.aspect.setAttribute('values', `${kx} 0 0 0 ${(1 - kx) / 2}  0 ${ky} 0 0 ${(1 - ky) / 2}  0 0 1 0 0  0 0 0 1 0`);
+    }
+    if (graph.blur) {
+      graph.blur.setAttribute('stdDeviation', `${p.blur / W} ${p.blur / H}`);
+      const pad = Math.ceil(p.refraction * (1 + p.chroma) + 3 * p.blur);
+      setRect(graph.blur, (x - pad) / W, (y - pad) / H, (w + 2 * pad) / W, (h + 2 * pad) / H);
+    }
+
+    // WebKit caches filter output per filter id and keeps serving it after the graph changes;
+    // a fresh id on every update forces it to re-read.
+    filter.id = `${base}-v${++version}`;
+    const ref = `url(#${filter.id})`;
+    if (useBackdropURL) target.style.backdropFilter = ref;
+    else target.style.filter = ref;
+  }
+
+  function schedule() {
+    if (flags.sync) flush();
+    else if (!frame) frame = requestAnimationFrame(flush);
+  }
+
+  schedule();
+
+  return {
+    /** Merge new lens geometry / optics. Moving the lens never regenerates the map. */
+    update(next = {}) {
+      const changes = pick(next);
+      const hidden = next.hidden === undefined ? flags.hidden : !!next.hidden;
+      // Skip no-op updates: every flush re-issues the filter id, which repaints the glass.
+      if (hidden === flags.hidden && Object.keys(changes).every((k) => changes[k] === p[k])) return;
+      Object.assign(p, changes);
+      flags.hidden = hidden;
+      schedule();
+    },
+    /** Apply pending changes now (e.g. before measuring or taking a screenshot). */
+    flush() {
+      if (frame) cancelAnimationFrame(frame);
+      flush();
+    },
+    get params() {
+      return { ...p };
+    },
+    get filterId() {
+      return filter.id;
+    },
+    destroy() {
+      destroyed = true;
+      if (frame) cancelAnimationFrame(frame);
+      settleTimers.forEach(clearTimeout);
+      observer?.disconnect();
+      filter.remove();
+      target.style.filter = '';
+      target.style.backdropFilter = '';
+      target.style.webkitBackdropFilter = '';
+      if (flags.clip) target.style.clipPath = '';
+    },
+  };
+}
+
+function pick(o) {
+  const out = {};
+  for (const k in DEFAULTS) if (o[k] !== undefined) out[k] = o[k];
+  return out;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Motion                                                                                             */
+/* ------------------------------------------------------------------------------------------------ */
+
+const reducedMotion =
+  typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+/**
+ * Critically-damped-ish spring for lens position and squish. `onUpdate(value, velocity)` runs every
+ * frame until the spring settles. Honors prefers-reduced-motion by jumping straight to the target.
+ */
+function createSpring(initial, onUpdate, { stiffness = 520, damping = 38, mass = 1 } = {}) {
+  let value = initial;
+  let velocity = 0;
+  let target = initial;
+  let frame = 0;
+  let last = 0;
+
+  function step(now) {
+    // Fixed 1/120 s sub-steps: the animation keeps its duration when frames are slow or throttled,
+    // and one long frame (a background tab coming back) cannot blow the integration up.
+    let remaining = Math.min(0.1, (now - last) / 1000 || 1 / 60);
+    last = now;
+    while (remaining > 1e-6) {
+      const dt = Math.min(1 / 120, remaining);
+      const force = -stiffness * (value - target) - damping * velocity;
+      velocity += (force / mass) * dt;
+      value += velocity * dt;
+      remaining -= dt;
+    }
+    if (Math.abs(velocity) < 0.01 && Math.abs(value - target) < 0.01) {
+      value = target;
+      velocity = 0;
+      frame = 0;
+      onUpdate(value, 0);
+      return;
+    }
+    onUpdate(value, velocity);
+    frame = requestAnimationFrame(step);
+  }
+
+  return {
+    set(next, { immediate = false } = {}) {
+      target = next;
+      if (immediate || reducedMotion.matches) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        value = next;
+        velocity = 0;
+        onUpdate(value, 0);
+        return;
+      }
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    },
+    get value() {
+      return value;
+    },
+    get target() {
+      return target;
+    },
+    stop() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    },
+  };
+}
+
+return {createGlass,createSpring,engine,reducedMotion,renderLensMap,DEFAULTS};})();
+/**
+ * components.js v1.0.0 — Liquid Glass web components.
+ *
+ *   <script type="module" src="https://liquidglass.dev/lib/components.js"><\/script>
+ *   <lg-switch checked>Wi-Fi</lg-switch>
+ *
+ * Elements render into light DOM (no shadow root) so SVG filter references resolve against the
+ * document and the page's fonts and tokens apply. Styles are injected once; theme them with the
+ * --lg-* custom properties. Glass that floats over an image refracts an aligned copy of that image
+ * (set `backdrop="<selector>"` or put `data-lg-backdrop` on an ancestor); with no known backdrop it
+ * uses backdrop-filter: real refraction in Chromium, frosted blur elsewhere.
+ *
+ * Toast icons are from Lucide (ISC license).
+ */
+const {createGlass,createSpring,engine,reducedMotion}=LGEngine;
+
+
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Styles                                                                                             */
+/* ------------------------------------------------------------------------------------------------ */
+
+const CSS = `
+:where(:root) {
+  --lg-accent: #0a84ff;
+  --lg-on: #34c759;
+  --lg-surface: #ffffff;
+  --lg-track: #e5e7eb;
+  --lg-track-off: #d1d5db;
+  --lg-text: #111827;
+  --lg-text-muted: #6b7280;
+  --lg-on-glass: #ffffff;
+  --lg-tint: rgb(255 255 255 / 0.14);
+  --lg-tint-strong: rgb(255 255 255 / 0.5);
+  --lg-indicator: rgb(255 255 255 / 0.6);
+  --lg-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --lg-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --lg-radius-sm: 8px;
+  --lg-radius: 12px;
+  --lg-radius-lg: 16px;
+  --lg-radius-xl: 24px;
+  --lg-fallback: blur(16px) saturate(1.6);
+  --lg-focus: #0a84ff;
+}
+lg-switch, lg-slider, lg-segmented, lg-button, lg-panel, lg-navbar, lg-menubar, lg-menu, lg-toast, lg-dock, lg-lens { box-sizing: border-box; }
+:is(lg-switch, lg-slider, lg-segmented, lg-button, lg-panel, lg-navbar, lg-menubar, lg-menu, lg-toast, lg-dock, lg-lens) *,
+:is(lg-switch, lg-slider, lg-segmented, lg-button, lg-panel, lg-navbar, lg-menubar, lg-menu, lg-toast, lg-dock, lg-lens) *::before,
+:is(lg-switch, lg-slider, lg-segmented, lg-button, lg-panel, lg-navbar, lg-menubar, lg-menu, lg-toast, lg-dock, lg-lens) *::after { box-sizing: border-box; }
+
+/* glass body over a backdrop */
+.lg-surface { position: absolute; inset: calc(var(--lg-edge-t, 0px) - var(--lg-bleed, 16px)) calc(var(--lg-edge-r, 0px) - var(--lg-bleed, 16px)) calc(var(--lg-edge-b, 0px) - var(--lg-bleed, 16px)) calc(var(--lg-edge-l, 0px) - var(--lg-bleed, 16px)); pointer-events: none; z-index: 0; }
+.lg-surface__glass { position: absolute; inset: calc(-1 * var(--lg-edge-t, 0px)) calc(-1 * var(--lg-edge-r, 0px)) calc(-1 * var(--lg-edge-b, 0px)) calc(-1 * var(--lg-edge-l, 0px)); overflow: hidden; }
+.lg-surface__glass--fallback { inset: auto; left: calc(-1 * var(--lg-edge-l, 0px)); top: calc(-1 * var(--lg-edge-t, 0px)); overflow: visible; backdrop-filter: var(--lg-fallback); -webkit-backdrop-filter: var(--lg-fallback); }
+.lg-surface__copy { position: absolute; left: 0; top: 0; display: block; max-width: none; max-height: none; margin: 0; }
+.lg-surface__shadow, .lg-surface__tint { position: absolute; left: calc(-1 * var(--lg-edge-l, 0px)); top: calc(-1 * var(--lg-edge-t, 0px)); }
+.lg-surface__shadow { box-shadow: var(--lg-shadow-2); }
+.lg-surface__tint { background: var(--lg-tint); }
+
+/* overlay-copy controls */
+.lg-refract { position: absolute; pointer-events: none; z-index: 1; background: var(--lg-surface); }
+.lg-thumb { position: absolute; left: 0; top: 0; background: #ffffff; box-shadow: var(--lg-shadow-1); pointer-events: none; z-index: 3; }
+.lg-lens-shadow { position: absolute; left: 0; top: 0; box-shadow: var(--lg-shadow-2); pointer-events: none; z-index: 2; opacity: 0; }
+
+/* switch */
+lg-switch { display: inline-flex; vertical-align: middle; color: var(--lg-text); }
+.lg-switch__text { display: inline-flex; align-items: center; gap: 8px; }
+.lg-switch__text svg { width: 16px; height: 16px; }
+.lg-switch__label { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; cursor: pointer; }
+.lg-switch__control { --p: 0; position: relative; flex: none; width: 64px; height: 28px; }
+.lg-switch__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 4; }
+.lg-switch__track, .lg-switch__fill { border-radius: 14px; background: color-mix(in srgb, var(--lg-track-off), var(--lg-on) calc(var(--p) * 100%)); }
+.lg-switch__track { position: absolute; inset: 0; }
+.lg-switch__control .lg-refract { left: -16px; top: -16px; width: 96px; height: 60px; }
+.lg-switch__fill { position: absolute; left: 16px; top: 16px; width: 64px; height: 28px; }
+.lg-switch__input:focus-visible ~ .lg-thumb { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+.lg-switch__input:disabled ~ * { opacity: 0.5; }
+lg-switch[disabled] .lg-switch__label { cursor: default; }
+
+/* slider */
+lg-slider { display: inline-block; width: 240px; vertical-align: middle; }
+.lg-slider__control { --t: 0; position: relative; height: 36px; }
+.lg-slider__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 4; }
+.lg-slider__input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 36px; height: 36px; }
+.lg-slider__input::-moz-range-thumb { width: 36px; height: 36px; border: 0; }
+.lg-slider__track { position: absolute; left: 0; right: 0; top: 15px; height: 6px; border-radius: 3px; background: var(--lg-track); overflow: hidden; }
+.lg-slider__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(18px + var(--t) * (100% - 36px)); background: var(--lg-accent); }
+.lg-slider__control .lg-refract { inset: -16px; }
+.lg-slider__control .lg-refract .lg-slider__track { left: 16px; right: 16px; top: 31px; }
+.lg-slider__input:focus-visible ~ .lg-thumb { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+
+/* segmented control */
+lg-segmented { position: relative; display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--lg-radius); background: var(--lg-track); vertical-align: middle; }
+.lg-seg__option { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 64px; height: 32px; padding: 0 12px;
+  border: 0; border-radius: var(--lg-radius-sm); background: transparent; color: var(--lg-text-muted); font: inherit; font-size: 14px; font-weight: 500; line-height: 32px; white-space: nowrap; cursor: pointer; }
+.lg-seg__option:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+lg-segmented .lg-refract { inset: 0; display: flex; padding: 4px; gap: 4px; border-radius: var(--lg-radius); background: var(--lg-surface); }
+lg-segmented .lg-refract .lg-seg__option { color: var(--lg-accent); cursor: default; }
+lg-segmented .lg-lens-shadow { opacity: 1; box-shadow: var(--lg-shadow-1); }
+
+/* button */
+lg-button { display: inline-flex; vertical-align: middle; }
+.lg-button__el { position: relative; isolation: isolate; display: inline-flex; text-decoration: none; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 22px; background: transparent; color: var(--lg-on-glass); font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lg-button__el:hover { text-decoration: none; }
+.lg-button__el:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 4px; }
+.lg-button__el:disabled { opacity: 0.5; cursor: default; }
+.lg-button__label { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+lg-button[tone="tinted"] .lg-surface__tint { background: color-mix(in srgb, var(--lg-accent) 55%, transparent); }
+lg-button[tone="light"] .lg-button__el { color: var(--lg-text); }
+lg-button[tone="light"] .lg-surface__tint { background: var(--lg-tint-strong); }
+
+/* panel */
+lg-panel { position: relative; isolation: isolate; display: block; color: var(--lg-on-glass); }
+.lg-panel__body { position: relative; z-index: 1; }
+lg-panel[tone="light"] { color: var(--lg-text); }
+lg-panel[tone="light"] .lg-surface__tint { background: var(--lg-tint-strong); }
+
+/* navbar */
+lg-navbar { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 4px; padding: 4px; color: var(--lg-on-glass); }
+lg-navbar > a, lg-navbar > button, .lg-nav__copy > span { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 18px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 500; line-height: 36px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+lg-navbar > a:hover { text-decoration: none; }
+lg-navbar > :is(a, button):focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+.lg-nav__copy { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; pointer-events: none; background: var(--lg-indicator); }
+.lg-nav__copy > span { color: var(--lg-text); }
+lg-navbar[tone="light"] { color: var(--lg-text); }
+lg-navbar[tone="light"] .lg-surface__tint { background: var(--lg-tint-strong); }
+lg-navbar .lg-lens-shadow { opacity: 1; box-shadow: var(--lg-shadow-1); z-index: 1; }
+lg-navbar > .lg-surface { z-index: 0; }
+
+/* menubar and menus */
+lg-menubar { position: relative; isolation: isolate; z-index: 10; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; color: var(--lg-on-glass); font-size: 14px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.35); --lg-tint: rgb(17 24 39 / 0.1); }
+lg-menubar .lg-menu__panel { text-shadow: none; }
+lg-menubar > :not(lg-menu):not(.lg-surface) { position: relative; z-index: 1; }
+lg-menu { position: relative; z-index: 1; display: inline-flex; }
+.lg-menu__trigger { height: 32px; padding: 0 12px; border: 0; border-radius: var(--lg-radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: default; }
+.lg-menu__trigger { border-radius: 16px; }
+.lg-menu__trigger[aria-expanded="true"], .lg-menu__trigger:hover { background: rgb(255 255 255 / 0.2); }
+.lg-menu__trigger:focus-visible { outline: 2px solid var(--lg-focus); outline-offset: 2px; }
+.lg-menu__panel { position: absolute; left: 0; top: calc(100% + 10px); isolation: isolate; min-width: 220px; padding: 6px; color: var(--lg-text); }
+.lg-menu__panel[hidden] { display: none; }
+.lg-menu__panel .lg-surface__tint { background: rgb(255 255 255 / 0.55); }
+.lg-menu__items { position: relative; z-index: 2; display: flex; flex-direction: column; }
+.lg-menu__items > button, .lg-menu__copy > span { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--lg-radius-sm);
+  background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; white-space: nowrap; cursor: default; }
+.lg-menu__items > button:focus-visible { outline: none; }
+.lg-menu__items > hr, .lg-menu__copy > hr { width: calc(100% - 24px); height: 1px; margin: 4px 12px; border: 0; background: rgb(0 0 0 / 0.1); }
+.lg-menu__items kbd, .lg-menu__copy kbd { font: inherit; font-size: 12px; opacity: 0.6; }
+.lg-menu__copy { position: absolute; inset: 6px; z-index: 1; display: flex; flex-direction: column; pointer-events: none; background: var(--lg-accent); color: #ffffff; border-radius: var(--lg-radius-sm); }
+.lg-menu__copy > hr { opacity: 0; }
+.lg-menu__panel .lg-lens-shadow { z-index: 1; box-shadow: none; }
+
+/* toast */
+.lg-toast-region { position: fixed; top: var(--lg-toast-top, 16px); left: 50%; z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); pointer-events: none; }
+.lg-toast-region--local { position: absolute; }
+lg-toast { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px 0 14px; color: var(--lg-on-glass); font-size: 14px; font-weight: 500; pointer-events: auto; }
+lg-toast[tone="light"] { color: var(--lg-text); }
+lg-toast[tone="light"] .lg-surface__tint { background: var(--lg-tint-strong); }
+.lg-toast__icon, .lg-toast__text { position: relative; z-index: 1; display: inline-flex; }
+.lg-toast__icon svg { width: 20px; height: 20px; }
+
+/* dock */
+lg-dock { position: relative; isolation: isolate; display: inline-flex; padding: 8px; }
+.lg-dock__items { position: relative; z-index: 1; display: flex; gap: 8px; padding: 4px; }
+.lg-dock__items > * { flex: none; }
+lg-dock .lg-lens-shadow { z-index: 2; box-shadow: var(--lg-shadow-2); }
+
+/* lens (magnifier) */
+lg-lens { position: relative; display: block; overflow: hidden; touch-action: none; }
+.lg-lens__content { position: relative; background: var(--lg-surface); will-change: filter; }
+lg-lens .lg-lens-shadow { z-index: 2; opacity: 1; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-surface__tint { background: rgb(255 255 255 / 0.85); }
+  lg-button, lg-panel, lg-navbar, lg-menubar, lg-toast { color: var(--lg-text); }
+}
+`;
+
+let styled = false;
+function injectStyles() {
+  if (styled || typeof document === 'undefined') return;
+  styled = true;
+  const style = document.createElement('style');
+  style.id = 'liquid-glass-components';
+  style.textContent = CSS;
+  document.head.prepend(style); // first, so page styles win at equal specificity
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Helpers                                                                                            */
+/* ------------------------------------------------------------------------------------------------ */
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function el(tag, className, attrs) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+function place(node, x, y, w, h, r) {
+  node.style.width = `${w}px`;
+  node.style.height = `${h}px`;
+  node.style.borderRadius = `${r}px`;
+  node.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+// Optics attributes: refraction, bezel, curvature, ior, chroma, blur, specular, specular-width, light-angle.
+const OPTIC_ATTRS = { refraction: 'refraction', bezel: 'bezel', curvature: 'curvature', ior: 'ior', chroma: 'chroma', blur: 'blur', specular: 'specular', 'specular-width': 'specularWidth', 'light-angle': 'lightAngle' };
+function optics(host, defaults) {
+  const out = { ...defaults };
+  for (const [attr, key] of Object.entries(OPTIC_ATTRS)) {
+    const v = host.getAttribute(attr);
+    if (v !== null && v !== '' && !Number.isNaN(Number(v))) out[key] = Number(v);
+  }
+  return out;
+}
+
+function radiusOf(host, fallback) {
+  const v = host.getAttribute('radius');
+  if (v === 'capsule') return Infinity;
+  return v !== null && !Number.isNaN(Number(v)) ? Number(v) : fallback;
+}
+
+// Chroma sums three channel passes in premultiplied space; on a translucent copy that over-counts
+// alpha, so glass over a transparent surface drops the fringe.
+function isOpaque(node) {
+  const bg = getComputedStyle(node).backgroundColor;
+  if (!bg || bg === 'transparent') return false;
+  const m = bg.match(/rgba?\(([^)]+)\)/);
+  if (!m) return true;
+  const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+  return parts.length < 4 || parseFloat(parts[3]) >= 1;
+}
+
+const ICONS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+};
+function icon(name) {
+  const body = ICONS[name];
+  if (!body) return name ?? ''; // allow raw SVG markup
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Surface: glass body that refracts what is behind it                                                */
+/* ------------------------------------------------------------------------------------------------ */
+
+function resolveBackdrop(host) {
+  const selector = host.getAttribute('backdrop');
+  if (selector === 'none') return null;
+  if (selector) return document.querySelector(selector);
+  const scope = host.parentElement?.closest('[data-lg-backdrop]');
+  if (!scope) return null;
+  const inner = scope.getAttribute('data-lg-backdrop');
+  return inner ? scope.querySelector(inner) : scope;
+}
+
+// A decorative copy of the backdrop: an <img> is cloned, anything else contributes its CSS background.
+function cloneBackdrop(source) {
+  let copy;
+  if (source instanceof HTMLImageElement) {
+    copy = source.cloneNode(false);
+    copy.removeAttribute('id');
+    copy.removeAttribute('class');
+    copy.removeAttribute('data-lg-backdrop');
+    copy.alt = '';
+    copy.loading = 'eager';
+    const cs = getComputedStyle(source);
+    copy.style.objectFit = cs.objectFit;
+    copy.style.objectPosition = cs.objectPosition;
+  } else {
+    copy = document.createElement('span');
+    const cs = getComputedStyle(source);
+    for (const k of ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundOrigin', 'backgroundClip']) {
+      copy.style[k] = cs[k];
+    }
+  }
+  copy.classList.add('lg-surface__copy');
+  copy.setAttribute('aria-hidden', 'true');
+  return copy;
+}
+
+const surfaces = new Set();
+
+// Measure every surface before writing to any: interleaved reads and writes would force one layout
+// per surface instead of one for the whole batch.
+function syncAll(list) {
+  const page = readPage();
+  const metrics = list.map((s) => s.measure(page));
+  list.forEach((s, i) => s.apply(metrics[i]));
+}
+
+// The page's own size, without content that overflows it, and the side it scrolls towards.
+function readPage() {
+  const d = document.documentElement;
+  return {
+    viewport: d.clientWidth,
+    width: Math.max(d.clientWidth, d.offsetWidth),
+    height: Math.max(d.clientHeight, d.offsetHeight),
+    rtl: getComputedStyle(d).direction === 'rtl',
+  };
+}
+
+// The bleed is only painted inside the lens, but its box still counts as page content: glass within
+// `bleed` of the page's right edge (left in RTL) or bottom would make the page scroll. On such a side
+// the surface is pulled in to end at the page edge and clipped there, so only what lies outside the
+// page is cut. Clipping is per axis, so on the opposite side, which never scrolls, the surface is
+// pushed out by SHADOW_ROOM to keep the shadow whole. The --lg-edge-* insets move the surface box;
+// its children are offset back by the same amounts and keep their place and size.
+const SHADOW_ROOM = 64;
+function edgeInsets(rect, bleed, page) {
+  const cut = (room) => (room >= 0 && room < bleed ? bleed - room : 0);
+  const e = { t: 0, r: 0, b: 0, l: 0, x: false, y: false };
+  const side = page.rtl ? cut(rect.left + scrollX - (page.viewport - page.width)) : cut(page.width - rect.right - scrollX);
+  if (side) {
+    e.x = true;
+    if (page.rtl) [e.l, e.r] = [side, -SHADOW_ROOM];
+    else [e.l, e.r] = [-SHADOW_ROOM, side];
+  }
+  const bottom = cut(page.height - rect.bottom - scrollY);
+  if (bottom) [e.y, e.t, e.b] = [true, -SHADOW_ROOM, bottom];
+  return e;
+}
+
+let syncFrame = 0;
+function requestSync() {
+  if (syncFrame) return;
+  syncFrame = requestAnimationFrame(() => {
+    syncFrame = 0;
+    syncAll([...surfaces]);
+  });
+}
+
+// One observer for every host, so hosts resized in the same frame are synced as one batch. It
+// watches the border box, which is what offsetWidth / offsetHeight measure; its first notification
+// also draws a surface attached too late for the next frame's batch (e.g. inside another
+// requestAnimationFrame callback) before that frame is painted.
+// Created on first use: ResizeObserver does not exist on a server.
+const observed = new WeakMap(); // host -> Surface
+let resizer = null;
+function observeHost(surface) {
+  resizer ??= new ResizeObserver((entries) => syncAll(entries.map((e) => observed.get(e.target)).filter(Boolean)));
+  observed.set(surface.host, surface);
+  resizer.observe(surface.host, { box: 'border-box' });
+}
+function unobserveHost(surface) {
+  observed.delete(surface.host);
+  resizer?.unobserve(surface.host);
+}
+if (typeof window !== 'undefined') {
+  addEventListener('scroll', requestSync, { capture: true, passive: true });
+  addEventListener('resize', requestSync);
+}
+
+/**
+ * Glass body for `host` (which must be position: relative). Modes:
+ *   copy     — an aligned copy of the backdrop image, refracted with filter: url(). Every engine.
+ *   backdrop — backdrop-filter: url(). Chromium only.
+ *   fallback — backdrop-filter blur, for WebKit/Gecko with no known backdrop.
+ */
+class Surface {
+  constructor(host, { radius = 16, bleed = 16, optics: o = {}, owner = host } = {}) {
+    this.host = host;
+    this.owner = owner; // element carrying the backdrop attribute
+    this.radius = radius;
+    this.bleed = bleed;
+    this.optics = o;
+    this.delta = { x: 0, y: 0, w: 0, h: 0 };
+    this.root = el('span', 'lg-surface', { 'aria-hidden': 'true' });
+    this.root.style.setProperty('--lg-bleed', `${bleed}px`);
+    this.edgeKey = '';
+    this.shadow = el('span', 'lg-surface__shadow');
+    this.layer = el('span', 'lg-surface__glass');
+    this.tint = el('span', 'lg-surface__tint');
+    this.root.append(this.shadow, this.layer, this.tint);
+    host.prepend(this.root);
+  }
+
+  attach() {
+    // Queued before createGlass() queues its first flush (frame callbacks run in order), so the glass
+    // gets its geometry from this batch and never flushes with the defaults.
+    requestSync();
+    this.source = resolveBackdrop(this.owner);
+    if (this.source) {
+      this.mode = 'copy';
+      this.copy = cloneBackdrop(this.source);
+      this.layer.replaceChildren(this.copy);
+      this.glass = createGlass(this.layer, { ...this.optics, clip: true });
+      if (this.source instanceof HTMLImageElement && !this.source.complete) this.source.addEventListener('load', requestSync, { once: true });
+    } else if (engine === 'blink') {
+      this.mode = 'backdrop';
+      this.glass = createGlass(this.layer, { ...this.optics, chroma: 0, mode: 'backdrop', clip: true });
+    } else {
+      this.mode = 'fallback';
+      this.layer.classList.add('lg-surface__glass--fallback');
+    }
+    observeHost(this);
+    surfaces.add(this);
+  }
+
+  detach() {
+    this.glass?.destroy();
+    this.glass = null;
+    unobserveHost(this);
+    surfaces.delete(this);
+    this.layer.classList.remove('lg-surface__glass--fallback');
+    this.layer.removeAttribute('style');
+    this.layer.replaceChildren();
+    this.copy = null;
+    this.mode = null;
+    this.lastKey = this.alignKey = null;
+    this.setEdge(null);
+  }
+
+  /** Grow/shift the glass relative to the host box (press squish, open animations). */
+  setDelta(d) {
+    Object.assign(this.delta, d);
+    this.update();
+  }
+
+  update() {
+    this.apply(this.measure());
+  }
+
+  /** Read the layout this surface depends on, without writing anything. */
+  measure(page = readPage()) {
+    const W = this.host.offsetWidth;
+    const H = this.host.offsetHeight;
+    if (!W || !H) return null;
+    const m = { W, H, edge: edgeInsets(this.host.getBoundingClientRect(), this.bleed, page) };
+    // Nothing apply() writes moves the layer (place() sizes the shadow and tint; the glass sets the
+    // layer's filter and clip-path; edge insets are offset on the layer), so these read the same as
+    // they did after the writes.
+    if (this.mode === 'copy') {
+      m.layer = this.layer.getBoundingClientRect();
+      m.source = this.source.getBoundingClientRect();
+    }
+    return m;
+  }
+
+  // Surfaces away from the page edges keep no inline insets or clipping at all.
+  setEdge(e) {
+    const key = e && (e.x || e.y) ? `${e.t}|${e.r}|${e.b}|${e.l}|${e.x}|${e.y}` : '';
+    if (key === this.edgeKey) return;
+    this.edgeKey = key;
+    const s = this.root.style;
+    for (const k of ['t', 'r', 'b', 'l']) {
+      if (key) s.setProperty(`--lg-edge-${k}`, `${e[k]}px`);
+      else s.removeProperty(`--lg-edge-${k}`);
+    }
+    s.overflowX = key && e.x ? 'clip' : '';
+    s.overflowY = key && e.y ? 'clip' : '';
+  }
+
+  /** Write the geometry from measure(). Unchanged values are not written. */
+  apply(m) {
+    if (!m) return;
+    const { W, H } = m;
+    this.setEdge(m.edge);
+    const d = this.delta;
+    const x = this.bleed + d.x;
+    const y = this.bleed + d.y;
+    const w = Math.max(1, W + d.w);
+    const h = Math.max(1, H + d.h);
+    const r = Math.min(this.radius, w / 2, h / 2);
+    const key = `${x}|${y}|${w}|${h}|${r}`;
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      place(this.shadow, x, y, w, h, r);
+      place(this.tint, x, y, w, h, r);
+      if (this.mode === 'fallback') place(this.layer, x, y, w, h, r);
+      else this.glass?.update({ x, y, width: w, height: h, radius: r });
+    }
+    if (this.mode === 'copy') this.align(m.layer, m.source);
+  }
+
+  // Keep the backdrop copy registered with the real backdrop. Scrolling usually moves both together,
+  // so most calls change nothing and write nothing.
+  align(lr, sr) {
+    const key = `${sr.width}|${sr.height}|${sr.left - lr.left}|${sr.top - lr.top}`;
+    if (key === this.alignKey) return;
+    this.alignKey = key;
+    this.copy.style.width = `${sr.width}px`;
+    this.copy.style.height = `${sr.height}px`;
+    this.copy.style.transform = `translate(${sr.left - lr.left}px, ${sr.top - lr.top}px)`;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Base element                                                                                       */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgElement extends HTMLElement {
+  connectedCallback() {
+    injectStyles();
+    if (!this._built) {
+      this._built = true;
+      this.build();
+    }
+    this.attach();
+  }
+  disconnectedCallback() {
+    this.detach();
+  }
+  build() {}
+  attach() {}
+  detach() {}
+}
+
+// A native element that follows the pointer press: returns a spring 0..1.
+function pressSpring(target, onUpdate) {
+  const spring = createSpring(0, onUpdate, { stiffness: 600, damping: 36 });
+  target.addEventListener('pointerdown', () => spring.set(1));
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(type, () => spring.set(0));
+  return spring;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-switch>                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgSwitch extends LgElement {
+  static observedAttributes = ['checked', 'disabled'];
+
+  build() {
+    const text = [...this.childNodes];
+    const label = el('label', 'lg-switch__label');
+    const control = el('span', 'lg-switch__control');
+    this.input = el('input', 'lg-switch__input', { type: 'checkbox', role: 'switch' });
+    this.input.checked = this.hasAttribute('checked');
+    this.input.disabled = this.hasAttribute('disabled');
+    for (const a of ['name', 'value', 'aria-label']) if (this.hasAttribute(a)) this.input.setAttribute(a, this.getAttribute(a));
+    this.refract = el('span', 'lg-refract', { 'aria-hidden': 'true' });
+    this.refract.append(el('span', 'lg-switch__fill'));
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.thumb = el('span', 'lg-thumb', { 'aria-hidden': 'true' });
+    control.append(this.input, el('span', 'lg-switch__track', { 'aria-hidden': 'true' }), this.refract, this.shadow, this.thumb);
+    if (text.some((n) => n.textContent.trim())) {
+      const span = el('span', 'lg-switch__text');
+      span.append(...text);
+      label.append(span);
+    }
+    label.append(control);
+    this.replaceChildren(label);
+
+    this.x = this.input.checked ? 1 : 0;
+    this.v = 0;
+    this.p = 0;
+    this.xs = createSpring(this.x, (val, vel) => {
+      this.x = val;
+      this.v = vel;
+      this.render();
+    }, { stiffness: 420, damping: 30 });
+    pressSpring(this.input, (val) => {
+      this.p = val;
+      this.render();
+    });
+    this.input.addEventListener('change', () => this.xs.set(this.input.checked ? 1 : 0));
+  }
+
+  attach() {
+    this.glass = createGlass(this.refract, { clip: true, ...optics(this, { refraction: 10, bezel: 0.9, curvature: 3, chroma: isOpaque(this.refract) ? 0.2 : 0, specular: 0.7, specularWidth: 1.5 }) });
+    this.render();
+  }
+
+  detach() {
+    this.glass?.destroy();
+    this.glass = null;
+  }
+
+  attributeChangedCallback(name) {
+    if (!this.input) return;
+    if (name === 'checked') {
+      this.input.checked = this.hasAttribute('checked');
+      this.xs.set(this.input.checked ? 1 : 0);
+    } else this.input.disabled = this.hasAttribute('disabled');
+  }
+
+  get checked() {
+    return this.input ? this.input.checked : this.hasAttribute('checked');
+  }
+  set checked(v) {
+    this.toggleAttribute('checked', !!v);
+  }
+
+  render() {
+    if (!this.glass) return;
+    const stretch = Math.min(10, Math.abs(this.v) * 1.6);
+    const w = lerp(36, 54, this.p) + stretch;
+    const h = lerp(24, 36, this.p) - stretch * 0.2;
+    const left = 20 + 24 * this.x - w / 2;
+    const top = 14 - h / 2;
+    this.firstChild.lastChild.style.setProperty('--p', this.x.toFixed(3));
+    this.glass.update({ x: left + 16, y: top + 16, width: w, height: h, radius: h / 2 });
+    place(this.thumb, left, top, w, h, h / 2);
+    place(this.shadow, left, top, w, h, h / 2);
+    this.thumb.style.opacity = String(1 - this.p);
+    this.shadow.style.opacity = String(this.p);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-slider>                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgSlider extends LgElement {
+  static observedAttributes = ['value', 'disabled'];
+
+  build() {
+    this.control = el('div', 'lg-slider__control');
+    this.input = el('input', 'lg-slider__input', { type: 'range' });
+    for (const a of ['min', 'max', 'step', 'name']) if (this.hasAttribute(a)) this.input.setAttribute(a, this.getAttribute(a));
+    this.input.setAttribute('aria-label', this.getAttribute('label') ?? this.getAttribute('aria-label') ?? '');
+    this.input.value = this.getAttribute('value') ?? this.input.value;
+    this.input.disabled = this.hasAttribute('disabled');
+    const track = () => {
+      const t = el('span', 'lg-slider__track');
+      t.append(el('span', 'lg-slider__fill'));
+      return t;
+    };
+    this.refract = el('span', 'lg-refract', { 'aria-hidden': 'true' });
+    this.refract.append(track());
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.thumb = el('span', 'lg-thumb', { 'aria-hidden': 'true' });
+    const visibleTrack = track();
+    visibleTrack.setAttribute('aria-hidden', 'true');
+    this.control.append(this.input, visibleTrack, this.refract, this.shadow, this.thumb);
+    this.replaceChildren(this.control);
+
+    this.t = this.fraction();
+    this.v = 0;
+    this.p = 0;
+    this.ts = createSpring(this.t, (val, vel) => {
+      this.t = val;
+      this.v = vel;
+      this.render();
+    }, { stiffness: 900, damping: 50 });
+    pressSpring(this.input, (val) => {
+      this.p = val;
+      this.render();
+    });
+    this.input.addEventListener('input', () => this.ts.set(this.fraction()));
+  }
+
+  fraction() {
+    const min = Number(this.input.min || 0);
+    const max = Number(this.input.max || 100);
+    return clamp((this.input.valueAsNumber - min) / (max - min || 1), 0, 1);
+  }
+
+  attach() {
+    // Softer than the switch: the fill under the glass has to stay readable as a value.
+    this.glass = createGlass(this.refract, { clip: true, ...optics(this, { refraction: 6, bezel: 0.9, curvature: 3, chroma: isOpaque(this.refract) ? 0.15 : 0, specular: 0.7, specularWidth: 1.5 }) });
+    this.observer = new ResizeObserver(() => this.render());
+    this.observer.observe(this);
+    this.render();
+  }
+
+  detach() {
+    this.glass?.destroy();
+    this.glass = null;
+    this.observer?.disconnect();
+  }
+
+  attributeChangedCallback(name) {
+    if (!this.input) return;
+    if (name === 'value') {
+      this.input.value = this.getAttribute('value');
+      this.ts.set(this.fraction());
+    } else this.input.disabled = this.hasAttribute('disabled');
+  }
+
+  get value() {
+    return this.input ? this.input.valueAsNumber : Number(this.getAttribute('value'));
+  }
+  set value(v) {
+    this.setAttribute('value', String(v));
+  }
+
+  render() {
+    if (!this.glass) return;
+    const width = this.control.clientWidth;
+    const stretch = Math.min(10, Math.abs(this.v) * 1.2);
+    const w = lerp(36, 52, this.p) + stretch;
+    const h = lerp(24, 34, this.p) - stretch * 0.2;
+    const left = 18 + this.t * (width - 36) - w / 2;
+    const top = 18 - h / 2;
+    this.control.style.setProperty('--t', this.t.toFixed(4));
+    this.glass.update({ x: left + 16, y: top + 16, width: w, height: h, radius: h / 2 });
+    place(this.thumb, left, top, w, h, h / 2);
+    place(this.shadow, left, top, w, h, h / 2);
+    this.thumb.style.opacity = String(1 - this.p);
+    this.shadow.style.opacity = String(this.p);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-segmented>                                                                                     */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgSegmented extends LgElement {
+  build() {
+    this.setAttribute('role', 'radiogroup');
+    if (this.hasAttribute('label')) this.setAttribute('aria-label', this.getAttribute('label'));
+    this.buttons = [...this.querySelectorAll(':scope > button')];
+    const copy = el('span', 'lg-refract', { 'aria-hidden': 'true' });
+    for (const b of this.buttons) {
+      b.type = 'button';
+      b.classList.add('lg-seg__option');
+      b.setAttribute('role', 'radio');
+      b.addEventListener('click', () => this.select(this.buttons.indexOf(b), { emit: true }));
+    }
+    this.refract = copy;
+    this.fillCopy();
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.append(copy, this.shadow);
+    this.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      this.select(this.index + step, { emit: true, focus: true });
+    });
+    const initial = this.getAttribute('value');
+    let i = this.buttons.findIndex((b) => (initial !== null ? (b.value || b.textContent.trim()) === initial : b.getAttribute('aria-checked') === 'true'));
+    this.index = Math.max(0, i);
+    this.x = 0;
+    this.v = 0;
+    this.xs = createSpring(0, (val, vel) => {
+      this.x = val;
+      this.v = vel;
+      this.render();
+    }, { stiffness: 380, damping: 28 });
+  }
+
+  attach() {
+    // Thin bezel: the label under the glass must stay legible, only the rim should bend.
+    this.glass = createGlass(this.refract, { clip: true, ...optics(this, { refraction: 5, bezel: 0.35, curvature: 4, chroma: isOpaque(this.refract) ? 0.2 : 0, specular: 0.6, specularWidth: 1.5 }) });
+    this.observer = new ResizeObserver(() => this.select(this.index, { immediate: true }));
+    this.observer.observe(this);
+    this.select(this.index, { immediate: true });
+  }
+
+  detach() {
+    this.glass?.destroy();
+    this.glass = null;
+    this.observer?.disconnect();
+  }
+
+  fillCopy() {
+    this.refract.replaceChildren(
+      ...this.buttons.map((b) => {
+        const c = el('span', 'lg-seg__option');
+        c.innerHTML = b.innerHTML;
+        return c;
+      }),
+    );
+  }
+
+  /** Call after changing option labels so the glass copy matches again. */
+  refresh() {
+    this.fillCopy();
+    this.select(this.index, { immediate: true });
+  }
+
+  get value() {
+    const b = this.buttons?.[this.index];
+    return b ? b.value || b.textContent.trim() : this.getAttribute('value');
+  }
+  set value(v) {
+    const i = this.buttons.findIndex((b) => (b.value || b.textContent.trim()) === String(v));
+    if (i >= 0) this.select(i);
+  }
+
+  select(i, { emit = false, focus = false, immediate = false } = {}) {
+    const n = this.buttons.length;
+    if (!n) return;
+    const next = (i + n) % n;
+    const changed = next !== this.index;
+    this.index = next;
+    this.buttons.forEach((b, j) => {
+      b.setAttribute('aria-checked', String(j === next));
+      b.tabIndex = j === next ? 0 : -1;
+    });
+    if (focus) this.buttons[next].focus();
+    this.xs.set(this.buttons[next].offsetLeft, { immediate });
+    if (emit && changed) this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: this.value, index: next } }));
+  }
+
+  widthAt(pos) {
+    const lefts = this.buttons.map((b) => b.offsetLeft);
+    if (lefts.length < 2) return this.buttons[0].offsetWidth;
+    let i = 0;
+    while (i < lefts.length - 2 && pos > lefts[i + 1]) i++;
+    const f = clamp((pos - lefts[i]) / (lefts[i + 1] - lefts[i] || 1), 0, 1);
+    return lerp(this.buttons[i].offsetWidth, this.buttons[i + 1].offsetWidth, f);
+  }
+
+  render() {
+    if (!this.glass) return;
+    const first = this.buttons[0];
+    const stretch = Math.min(12, Math.abs(this.v) * 0.02);
+    const w = this.widthAt(this.x) + stretch;
+    const h = first.offsetHeight - stretch * 0.25;
+    const left = this.x - stretch / 2;
+    const top = first.offsetTop + (first.offsetHeight - h) / 2;
+    const r = parseFloat(getComputedStyle(first).borderTopLeftRadius) || 8;
+    this.glass.update({ x: left, y: top, width: w, height: h, radius: r });
+    place(this.shadow, left, top, w, h, r);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-button>                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgButton extends LgElement {
+  static observedAttributes = ['disabled'];
+
+  build() {
+    const href = this.getAttribute('href');
+    this.button = href ? el('a', 'lg-button__el', { href }) : el('button', 'lg-button__el', { type: this.getAttribute('type') ?? 'button' });
+    if (href && this.hasAttribute('target')) this.button.setAttribute('target', this.getAttribute('target'));
+    if (!href) this.button.disabled = this.hasAttribute('disabled');
+    if (this.hasAttribute('aria-label')) this.button.setAttribute('aria-label', this.getAttribute('aria-label'));
+    const label = el('span', 'lg-button__label');
+    label.append(...this.childNodes);
+    this.button.append(label);
+    this.replaceChildren(this.button);
+    this.surface = new Surface(this.button, { owner: this, radius: radiusOf(this, Infinity), bleed: 12, optics: optics(this, { refraction: 14, bezel: 0.8, curvature: 3, chroma: 0.12, specular: 0.6, specularWidth: 1.5 }) });
+    pressSpring(this.button, (p) => this.surface.setDelta({ x: -5 * p, y: 2 * p, w: 10 * p, h: -4 * p }));
+  }
+  attach() {
+    this.surface.attach();
+  }
+  detach() {
+    this.surface.detach();
+  }
+  attributeChangedCallback() {
+    if (this.button) this.button.disabled = this.hasAttribute('disabled');
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-panel>                                                                                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgPanel extends LgElement {
+  build() {
+    const body = el('div', 'lg-panel__body');
+    body.append(...this.childNodes);
+    this.append(body);
+    this.surface = new Surface(this, { radius: radiusOf(this, 24), bleed: 4, optics: optics(this, { refraction: 24, bezel: 0.3, curvature: 4, chroma: 0.1, blur: 2, specular: 0.5, specularWidth: 2 }) });
+  }
+  attach() {
+    this.surface.attach();
+  }
+  detach() {
+    this.surface.detach();
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-navbar>                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgNavbar extends LgElement {
+  build() {
+    this.setAttribute('role', this.getAttribute('role') ?? 'navigation');
+    this.links = [...this.querySelectorAll(':scope > a, :scope > button')];
+    this.copy = el('span', 'lg-nav__copy', { 'aria-hidden': 'true' });
+    this.fillCopy();
+    for (const a of this.links) {
+      a.addEventListener('pointerenter', () => this.moveTo(this.links.indexOf(a)));
+      a.addEventListener('focus', () => this.moveTo(this.links.indexOf(a)));
+      a.addEventListener('click', () => this.setCurrent(this.links.indexOf(a)));
+    }
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.append(this.copy, this.shadow);
+    this.addEventListener('pointerleave', () => this.moveTo(this.current));
+    this.addEventListener('focusout', (e) => {
+      if (!this.contains(e.relatedTarget)) this.moveTo(this.current);
+    });
+    this.current = Math.max(0, this.links.findIndex((a) => a.getAttribute('aria-current') === 'page'));
+    this.surface = new Surface(this, { radius: radiusOf(this, Infinity), bleed: 8, optics: optics(this, { refraction: 16, bezel: 0.8, curvature: 3, chroma: 0.1, blur: 1, specular: 0.55, specularWidth: 1.5 }) });
+    this.x = 0;
+    this.v = 0;
+    this.xs = createSpring(0, (val, vel) => {
+      this.x = val;
+      this.v = vel;
+      this.render();
+    }, { stiffness: 380, damping: 30 });
+  }
+
+  attach() {
+    this.surface.attach();
+    this.glass = createGlass(this.copy, { clip: true, refraction: 8, bezel: 0.6, curvature: 3, chroma: 0, specular: 0.7, specularWidth: 1.5 });
+    this.observer = new ResizeObserver(() => this.moveTo(this.target ?? this.current, true));
+    this.observer.observe(this);
+    this.moveTo(this.current, true);
+  }
+
+  detach() {
+    this.surface.detach();
+    this.glass?.destroy();
+    this.glass = null;
+    this.observer?.disconnect();
+  }
+
+  fillCopy() {
+    this.copy.replaceChildren(
+      ...this.links.map((a) => {
+        const c = el('span');
+        c.innerHTML = a.innerHTML;
+        return c;
+      }),
+    );
+  }
+
+  /** Call after changing link text (e.g. a language switch) so the glass copy matches again. */
+  refresh() {
+    this.fillCopy();
+    this.moveTo(this.target ?? this.current, true);
+  }
+
+  setCurrent(i) {
+    this.links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    this.current = i;
+    this.moveTo(i);
+  }
+
+  moveTo(i, immediate = false) {
+    const a = this.links[i];
+    if (!a) return;
+    this.target = i;
+    this.xs.set(a.offsetLeft, { immediate });
+  }
+
+  widthAt(pos) {
+    const lefts = this.links.map((a) => a.offsetLeft);
+    if (lefts.length < 2) return this.links[0].offsetWidth;
+    let i = 0;
+    while (i < lefts.length - 2 && pos > lefts[i + 1]) i++;
+    const f = clamp((pos - lefts[i]) / (lefts[i + 1] - lefts[i] || 1), 0, 1);
+    return lerp(this.links[i].offsetWidth, this.links[i + 1].offsetWidth, f);
+  }
+
+  render() {
+    if (!this.glass || !this.links.length) return;
+    const first = this.links[0];
+    const stretch = Math.min(14, Math.abs(this.v) * 0.025);
+    const w = this.widthAt(this.x) + stretch;
+    const h = first.offsetHeight - stretch * 0.2;
+    const left = this.x - stretch / 2;
+    const top = first.offsetTop + (first.offsetHeight - h) / 2;
+    this.glass.update({ x: left, y: top, width: w, height: h, radius: h / 2 });
+    place(this.shadow, left, top, w, h, h / 2);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-menubar> and <lg-menu>                                                                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgMenubar extends LgElement {
+  build() {
+    this.setAttribute('role', 'menubar');
+    // A glass rod: the bend spans the whole height, so the backdrop visibly lenses across the bar.
+    this.surface = new Surface(this, { radius: radiusOf(this, Infinity), bleed: 8, optics: optics(this, { refraction: 20, bezel: 1, curvature: 2.5, chroma: 0.2, blur: 0.5, specular: 0.9, specularWidth: 2.5 }) });
+    this.addEventListener('keydown', (e) => {
+      const menus = [...this.querySelectorAll(':scope > lg-menu')];
+      const i = menus.findIndex((m) => m.contains(document.activeElement));
+      if (i < 0) return;
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const wasOpen = menus[i].open;
+      menus[i].close();
+      const next = menus[(i + step + menus.length) % menus.length];
+      next.trigger.focus();
+      if (wasOpen) next.show();
+    });
+  }
+  attach() {
+    this.surface.attach();
+  }
+  detach() {
+    this.surface.detach();
+  }
+}
+
+let openMenu = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    if (openMenu && !openMenu.contains(e.target)) openMenu.close();
+  });
+}
+
+class LgMenu extends LgElement {
+  build() {
+    const items = [...this.childNodes];
+    this.trigger = el('button', 'lg-menu__trigger', { type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
+    this.trigger.textContent = this.getAttribute('label') ?? '';
+    this.panel = el('div', 'lg-menu__panel', { role: 'menu' });
+    this.panel.hidden = true;
+    this.list = el('div', 'lg-menu__items');
+    this.list.append(...items);
+    this.items = [...this.list.querySelectorAll(':scope > button')];
+    this.copy = el('div', 'lg-menu__copy', { 'aria-hidden': 'true' });
+    for (const node of this.list.children) {
+      if (node.tagName === 'HR') {
+        this.copy.append(el('hr'));
+        continue;
+      }
+      node.type = 'button';
+      node.setAttribute('role', 'menuitem');
+      node.tabIndex = -1;
+      const shortcut = node.getAttribute('data-shortcut');
+      if (shortcut) node.insertAdjacentHTML('beforeend', `<kbd>${shortcut}</kbd>`);
+      const c = el('span');
+      c.innerHTML = node.innerHTML;
+      this.copy.append(c);
+    }
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.panel.append(this.list, this.copy, this.shadow);
+    this.replaceChildren(this.trigger, this.panel);
+    this.surface = new Surface(this.panel, { owner: this, radius: radiusOf(this, 18), bleed: 8, optics: optics(this, { refraction: 22, bezel: 0.35, curvature: 3, chroma: 0.15, blur: 6, specular: 0.8, specularWidth: 2.5 }) });
+
+    this.trigger.addEventListener('click', () => (this.open ? this.close() : this.show()));
+    this.trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.show();
+        this.focusItem(0);
+      }
+    });
+    this.trigger.addEventListener('pointerenter', () => {
+      if (openMenu && openMenu !== this && openMenu.parentElement === this.parentElement) this.show();
+    });
+    this.panel.addEventListener('keydown', (e) => {
+      const i = this.items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.focusItem(i + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Escape') {
+        this.close();
+        this.trigger.focus();
+      } else if (e.key === 'Tab') this.close();
+    });
+    for (const [i, item] of this.items.entries()) {
+      item.addEventListener('pointerenter', () => this.highlight(i));
+      item.addEventListener('focus', () => this.highlight(i));
+      item.addEventListener('click', () => {
+        this.dispatchEvent(new CustomEvent('select', { bubbles: true, detail: { item, value: item.value || item.textContent.trim() } }));
+        this.close();
+        this.trigger.focus();
+      });
+    }
+    this.panel.addEventListener('pointerleave', () => this.highlight(-1));
+
+    this.row = { y: 0, v: 0, on: 0 };
+    this.ys = createSpring(0, (val, vel) => {
+      this.row.y = val;
+      this.row.v = vel;
+      this.renderRow();
+    }, { stiffness: 520, damping: 36 });
+    this.os = createSpring(0, (val) => {
+      this.panel.style.opacity = String(clamp(val, 0, 1));
+      this.surface.setDelta({ h: -(1 - val) * this.panel.offsetHeight * 0.35 });
+      if (val <= 0.001 && !this.open) this.panel.hidden = true;
+    }, { stiffness: 520, damping: 34 });
+  }
+
+  attach() {
+    this.lens = createGlass(this.copy, { clip: true, hidden: true, refraction: 6, bezel: 0.5, curvature: 3, chroma: 0.15, specular: 0.4, specularWidth: 1.5 });
+  }
+
+  detach() {
+    this.close();
+    this.surface.detach();
+    this.lens?.destroy();
+    this.lens = null;
+  }
+
+  show() {
+    if (this.open) return;
+    if (openMenu && openMenu !== this) openMenu.close();
+    openMenu = this;
+    this.open = true;
+    this.panel.hidden = false;
+    this.trigger.setAttribute('aria-expanded', 'true');
+    if (!this.surface.mode) this.surface.attach();
+    this.surface.update();
+    this.os.set(1);
+  }
+
+  close() {
+    if (!this.open) return;
+    this.open = false;
+    if (openMenu === this) openMenu = null;
+    this.trigger.setAttribute('aria-expanded', 'false');
+    this.highlight(-1);
+    this.os.set(0);
+  }
+
+  focusItem(i) {
+    const n = this.items.length;
+    if (!n) return;
+    this.items[(i + n) % n].focus();
+  }
+
+  highlight(i) {
+    const item = this.items[i];
+    this.row.index = i;
+    if (!item) {
+      this.lens?.update({ hidden: true });
+      this.shadow.style.opacity = '0';
+      this.row.on = 0;
+      return;
+    }
+    const y = item.offsetTop;
+    this.ys.set(y, { immediate: !this.row.on });
+    this.row.on = 1;
+  }
+
+  renderRow() {
+    const item = this.items[this.row.index];
+    if (!item || !this.lens) return;
+    const stretch = Math.min(6, Math.abs(this.row.v) * 0.01);
+    const w = item.offsetWidth + stretch;
+    const h = item.offsetHeight + stretch * 0.5;
+    const x = item.offsetLeft - stretch / 2;
+    const y = this.row.y - stretch * 0.25;
+    // the copy sits 6px inside the panel (its padding), so lens coords are relative to the copy
+    this.lens.update({ hidden: false, x, y, width: w, height: h, radius: 8 });
+    place(this.shadow, x + 6, y + 6, w, h, 8);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-toast> and toast()                                                                             */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgToast extends LgElement {
+  build() {
+    this.setAttribute('role', 'status');
+    const text = el('span', 'lg-toast__text');
+    text.append(...this.childNodes);
+    const children = [text];
+    const name = this.getAttribute('icon');
+    if (name) {
+      const i = el('span', 'lg-toast__icon');
+      i.innerHTML = icon(name);
+      children.unshift(i);
+    }
+    this.replaceChildren(...children);
+    this.surface = new Surface(this, { radius: radiusOf(this, Infinity), bleed: 16, optics: optics(this, { refraction: 14, bezel: 0.8, curvature: 3, chroma: 0.15, blur: 1, specular: 0.6, specularWidth: 1.5 }) });
+  }
+  attach() {
+    this.surface.attach();
+  }
+  detach() {
+    this.surface.detach();
+  }
+}
+
+const regions = new WeakMap();
+function regionFor(container) {
+  let region = regions.get(container);
+  if (region?.isConnected) return region;
+  region = el('div', 'lg-toast-region', { 'aria-live': 'polite' });
+  if (container !== document.body) {
+    region.classList.add('lg-toast-region--local');
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+  }
+  container.append(region);
+  regions.set(container, region);
+  return region;
+}
+
+/**
+ * Show a glass toast. Returns { close() }.
+ *   toast('Saved', { icon: 'check' | 'info' | 'alert' | 'bell' | '<svg…>', duration: 2600,
+ *                    container: element, tone: 'dark' | 'light', backdrop: selector })
+ * Inside a container marked data-lg-backdrop the toast refracts that backdrop in every engine.
+ */
+function toast(message, { icon: name = 'check', duration = 2600, container = document.body, tone, backdrop } = {}) {
+  injectStyles();
+  const region = regionFor(container);
+  const t = el('lg-toast', null, name ? { icon: name } : {});
+  if (tone) t.setAttribute('tone', tone);
+  if (backdrop) t.setAttribute('backdrop', backdrop);
+  t.textContent = message;
+  region.prepend(t);
+
+  let y = -64;
+  const place = (val, vel) => {
+    y = val;
+    t.style.transform = `translateY(${val}px)`;
+    t.style.opacity = String(clamp(1 + val / 64, 0, 1));
+    const stretch = Math.min(16, Math.abs(vel) * 0.03);
+    t.surface?.setDelta({ x: -stretch / 2, w: stretch, h: -stretch * 0.3, y: stretch * 0.15 });
+  };
+  const spring = createSpring(y, place, { stiffness: 380, damping: 22 });
+  place(y, 0);
+  requestAnimationFrame(() => spring.set(0));
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    spring.set(-64);
+    setTimeout(() => t.remove(), reducedMotion.matches ? 0 : 600);
+  };
+  if (duration > 0) setTimeout(close, duration);
+  t.addEventListener('click', close);
+  return { close, element: t };
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-dock>                                                                                          */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgDock extends LgElement {
+  build() {
+    this.items = el('div', 'lg-dock__items');
+    this.items.append(...this.childNodes);
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.append(this.items, this.shadow);
+    this.surface = new Surface(this, { radius: radiusOf(this, 24), bleed: 4, optics: optics(this, { refraction: 18, bezel: 0.5, curvature: 4, chroma: 0.1, blur: 2, specular: 0.5, specularWidth: 2 }) });
+    this.pos = 0;
+    this.presence = 0;
+    this.ps = createSpring(0, (val) => {
+      this.presence = val;
+      this.render();
+    }, { stiffness: 500, damping: 34 });
+    this.xs = createSpring(0, (val) => {
+      this.pos = val;
+      this.render();
+    }, { stiffness: 700, damping: 40 });
+    this.addEventListener('pointermove', (e) => {
+      const r = this.items.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      this.xs.set(x, { immediate: this.presence < 0.05 });
+      this.ps.set(1);
+    });
+    this.addEventListener('pointerleave', () => this.ps.set(0));
+    this.addEventListener('focusin', (e) => {
+      const r = this.items.getBoundingClientRect();
+      const b = e.target.getBoundingClientRect();
+      this.xs.set(b.left - r.left + b.width / 2, { immediate: this.presence < 0.05 });
+      this.ps.set(1);
+    });
+    this.addEventListener('focusout', (e) => {
+      if (!this.contains(e.relatedTarget)) this.ps.set(0);
+    });
+  }
+
+  attach() {
+    this.surface.attach();
+    // A dome (bezel 1) magnifies the whole disc, not just its rim.
+    this.lens = createGlass(this.items, { hidden: true, refraction: 16, bezel: 1, curvature: 2, chroma: 0, specular: 0.6, specularWidth: 1.5 });
+  }
+
+  detach() {
+    this.surface.detach();
+    this.lens?.destroy();
+    this.lens = null;
+  }
+
+  render() {
+    if (!this.lens) return;
+    const p = this.presence;
+    if (p < 0.02) {
+      this.lens.update({ hidden: true });
+      this.shadow.style.opacity = '0';
+      return;
+    }
+    const H = this.items.offsetHeight;
+    const size = H * lerp(0.7, 1, p);
+    const x = clamp(this.pos - size / 2, 0, this.items.offsetWidth - size);
+    const y = (H - size) / 2;
+    this.lens.update({ hidden: false, x, y, width: size, height: size, radius: size / 2 });
+    place(this.shadow, x + this.items.offsetLeft, y + this.items.offsetTop, size, size, size / 2);
+    this.shadow.style.opacity = String(p);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/* <lg-lens>                                                                                          */
+/* ------------------------------------------------------------------------------------------------ */
+
+class LgLens extends LgElement {
+  build() {
+    this.content = el('div', 'lg-lens__content');
+    this.content.append(...this.childNodes);
+    this.shadow = el('span', 'lg-lens-shadow', { 'aria-hidden': 'true' });
+    this.append(this.content, this.shadow);
+    const num = (a, d) => (this.hasAttribute(a) ? Number(this.getAttribute(a)) : d);
+    this.size = { w: num('width', num('size', 160)), h: num('height', num('size', 160)) };
+    this.rest = { x: num('x', 50) / 100, y: num('y', 50) / 100 };
+    this.pos = { x: 0, y: 0 };
+    this.press = 0;
+    this.xs = createSpring(0, (v) => {
+      this.pos.x = v;
+      this.render();
+    }, { stiffness: 260, damping: 26 });
+    this.ys = createSpring(0, (v) => {
+      this.pos.y = v;
+      this.render();
+    }, { stiffness: 260, damping: 26 });
+    this.ps = createSpring(0, (v) => {
+      this.press = v;
+      this.render();
+    }, { stiffness: 600, damping: 36 });
+    const follow = (e, immediate) => {
+      const r = this.getBoundingClientRect();
+      this.xs.set(e.clientX - r.left, { immediate });
+      this.ys.set(e.clientY - r.top, { immediate });
+    };
+    this.addEventListener('pointermove', (e) => follow(e, false));
+    this.addEventListener('pointerdown', (e) => {
+      this.ps.set(1);
+      follow(e, false);
+    });
+    this.addEventListener('pointerup', () => this.ps.set(0));
+    this.addEventListener('pointerleave', () => {
+      this.ps.set(0);
+      this.goHome();
+    });
+  }
+
+  attach() {
+    const r = Math.min(this.size.w, this.size.h) / 2;
+    this.glass = createGlass(this.content, { ...optics(this, { refraction: 26, bezel: 0.6, curvature: 4, chroma: 0.15, specular: 0.5, specularWidth: 2 }), radius: radiusOf(this, r) });
+    this.observer = new ResizeObserver(() => this.goHome(true));
+    this.observer.observe(this);
+    this.goHome(true);
+  }
+
+  detach() {
+    this.glass?.destroy();
+    this.glass = null;
+    this.observer?.disconnect();
+  }
+
+  goHome(immediate = false) {
+    this.xs.set(this.clientWidth * this.rest.x, { immediate });
+    this.ys.set(this.clientHeight * this.rest.y, { immediate });
+  }
+
+  /** Change size and optics at runtime: { width, height, radius, refraction, bezel, … }. */
+  configure(next = {}) {
+    if (next.width) this.size.w = next.width;
+    if (next.height) this.size.h = next.height;
+    if (next.radius !== undefined) this.setAttribute('radius', String(next.radius));
+    const { width, height, radius, ...rest } = next;
+    this.glass?.update(rest);
+    this.render();
+  }
+
+  /** Move the lens programmatically (content coordinates, px). */
+  moveTo(x, y) {
+    this.xs.set(x);
+    this.ys.set(y);
+  }
+
+  render() {
+    if (!this.glass) return;
+    const w = this.size.w * (1 + 0.08 * this.press);
+    const h = this.size.h * (1 - 0.05 * this.press);
+    const x = clamp(this.pos.x - w / 2, 0, this.clientWidth - w);
+    const y = clamp(this.pos.y - h / 2, 0, this.clientHeight - h);
+    const r = Math.min(radiusOf(this, Math.min(this.size.w, this.size.h) / 2), w / 2, h / 2);
+    this.glass.update({ x, y, width: w, height: h, radius: r });
+    place(this.shadow, x, y, w, h, r);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+
+const ELEMENTS = {
+  'lg-switch': LgSwitch,
+  'lg-slider': LgSlider,
+  'lg-segmented': LgSegmented,
+  'lg-button': LgButton,
+  'lg-panel': LgPanel,
+  'lg-navbar': LgNavbar,
+  'lg-menubar': LgMenubar,
+  'lg-menu': LgMenu,
+  'lg-toast': LgToast,
+  'lg-dock': LgDock,
+  'lg-lens': LgLens,
+};
+if (typeof customElements !== 'undefined') {
+  for (const [name, ctor] of Object.entries(ELEMENTS)) if (!customElements.get(name)) customElements.define(name, ctor);
+}
+
+
+
+window.V3LiquidGlass={Surface,injectStyles,engine:LGEngine.engine};})();</script><script>function applyNavbarSettings(opt={}){const root=document.documentElement;const mode=['standard','liquid','optical'].includes(opt.navbarStyle)?opt.navbarStyle:'optical';const frost=typeof opt.navbarFrost==='number'&&Number.isFinite(opt.navbarFrost)?Math.max(0,Math.min(100,opt.navbarFrost)):10;root.dataset.navbarStyle=mode;root.dataset.animatedCursor=String(opt.animatedCursor!==false);root.dataset.navbarFrost=String(frost);root.style.setProperty('--optical-frost-px',(frost<=10?frost*2:20+(frost-10)*.2)+'px')};applyNavbarSettings();window.portfolioReady=(async()=>{try{const preview=document.getElementById('portfolio-preview-data');const d=preview?JSON.parse(preview.textContent):await fetch('/index.html',{cache:'no-cache',signal:AbortSignal.timeout(7000)}).then(r=>{if(!r.ok)throw Error('Content unavailable');return r.text()}).then(s=>JSON.parse(new DOMParser().parseFromString(s,'text/html').getElementById('portfolio-data').textContent));if(typeof d.name==='string'&&Array.isArray(d.sections)&&Array.isArray(d.links)){(function renderV3(d){
  const root=document.documentElement;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const url=(value,image=false)=>{const s=String(value||'').trim();if(image&&/^data:image\/(jpeg|png|webp);base64,[a-z\d+/=]+$/i.test(s))return s;try{const u=new URL(s);return (image?['https:']:['https:','http:','mailto:','tel:']).includes(u.protocol)?u.href:''}catch{return ''}};
@@ -79,7 +2158,7 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
  const family=f=>f==='System'?'system-ui,sans-serif':f==='Georgia'?'Georgia,serif':`"${f}",system-ui,sans-serif`;
  root.style.setProperty('--v3-body-font',family(body));root.style.setProperty('--v3-heading-font',family(heading));
  const families=[...new Set([body,heading])].filter(f=>!['System','Georgia'].includes(f));if(families.length){const font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?'+families.map(f=>'family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;500;600;700;800').join('&')+'&display=swap';if(families.some(f=>f!=='Plus Jakarta Sans'))document.head.append(font)}
- const opt=d.v3Style||{};try{if(!localStorage.getItem('portfolio-v3-theme')&&['dark','light'].includes(opt.theme))root.dataset.theme=opt.theme;if(!localStorage.getItem('portfolio-v3-accent')&&['lilac','green','blue','ruby','mono'].includes(opt.accent))root.dataset.accent=opt.accent}catch{if(['dark','light'].includes(opt.theme))root.dataset.theme=opt.theme;if(['lilac','green','blue','ruby','mono'].includes(opt.accent))root.dataset.accent=opt.accent}
+ const opt=d.v3Style||{};applyNavbarSettings(opt);try{if(!localStorage.getItem('portfolio-v3-theme')&&['dark','light'].includes(opt.theme))root.dataset.theme=opt.theme;if(!localStorage.getItem('portfolio-v3-accent')&&['lilac','green','blue','ruby','mono'].includes(opt.accent))root.dataset.accent=opt.accent}catch{if(['dark','light'].includes(opt.theme))root.dataset.theme=opt.theme;if(['lilac','green','blue','ruby','mono'].includes(opt.accent))root.dataset.accent=opt.accent}
  if(['compact','comfortable'].includes(opt.spacing))root.dataset.spacing=opt.spacing;if(['rounded','soft','circle'].includes(opt.portrait))root.dataset.portrait=opt.portrait;if(opt.featureProject===false)root.dataset.featureProject='false';
  const nav=document.getElementById('navlinks');const navLabels=sections.map(s=>`<a href="#${esc(s.id)}">${esc(s.label)}</a>`);const preferred=new Set(['about','research','projects','experience']);let primary=sections.filter(s=>preferred.has(s.id));if(!primary.length)primary=sections.slice(0,4);const primaryIds=new Set(primary.map(s=>s.id));const more=nav.querySelector('details.more');more.querySelector('.more-menu').innerHTML=sections.filter(s=>!primaryIds.has(s.id)).map(s=>`<a href="#${esc(s.id)}">${esc(s.label)}</a>`).join('')+'<a href="#contact">Connect</a>';nav.querySelectorAll(':scope > a:not([href="#home"])').forEach(a=>a.remove());more.insertAdjacentHTML('beforebegin',primary.map(s=>`<a href="#${esc(s.id)}">${esc(s.label)}</a>`).join(''));
  const head=s=>`<div class="section-head"><div><span class="label">${esc(s.label)}</span><h2>${esc(s.title)}</h2></div>${s.description?`<p>${esc(s.description)}</p>`:''}</div>`;
@@ -109,8 +2188,12 @@ paletteBtn.onclick=()=>palette(paletteMenu.hidden);paletteMenu.onclick=e=>{let b
 function toggleMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');menu.textContent=open?'×':'☰'}
 menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));nav.addEventListener('click',e=>{if(e.target.closest('a')){toggleMenu(false);more.open=false}});
 document.addEventListener('click',e=>{if(!e.target.closest('.palette'))palette(false);if(!e.target.closest('details.more'))more.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){palette(false);toggleMenu(false);more.open=false}});
+const primaryLinks=[...nav.querySelectorAll(':scope > a')];const opticalBar=document.createElement('lg-navbar');opticalBar.setAttribute('role','group');opticalBar.setAttribute('aria-label','Primary sections');let opticalSurface=null;
+if(window.V3LiquidGlass&&root.dataset.animatedCursor!=='false'&&primaryLinks.length){try{opticalBar.append(...primaryLinks);nav.insertBefore(opticalBar,more);}catch(error){console.warn('Animated cursor fallback',error);primaryLinks.forEach(a=>nav.insertBefore(a,more));opticalBar.remove();}}
+if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
+let previousOpticalIndex=-2;function syncOptical(selected){if(!opticalBar.isConnected)return;const index=primaryLinks.findIndex(a=>a.getAttribute('href')==='#'+selected.id);opticalBar.classList.toggle('no-primary',index<0);more.classList.toggle('is-current',index<0);if(index>=0&&index!==previousOpticalIndex)opticalBar.setCurrent(index);previousOpticalIndex=index;}
 const links=[...nav.querySelectorAll('a')];const targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);const topBtn=document.querySelector('.backtop');
-const floatingHeader=document.querySelector('.top');let isFloating=false;function syncFloating(){const y=window.scrollY;const next=isFloating?y>12:y>26;if(next!==isFloating){isFloating=next;floatingHeader.classList.toggle('is-floating',next)}};let scheduled=false;function sync(){scheduled=false;syncFloating();let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});topBtn.classList.toggle('visible',window.scrollY>600)}
+const floatingHeader=document.querySelector('.top');let isFloating=false;function syncFloating(){const y=window.scrollY;const next=isFloating?y>12:y>26;if(next!==isFloating){isFloating=next;floatingHeader.classList.toggle('is-floating',next)}};let scheduled=false;function sync(){scheduled=false;syncFloating();let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected);topBtn.classList.toggle('visible',window.scrollY>600)}
 window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});window.addEventListener('pageshow',sync);sync();
 });
 </script><div class="copy-toast" id="emailToast" role="status" aria-live="polite"><span class="toast-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span id="emailToastText"></span></div><script>
