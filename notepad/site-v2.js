@@ -1,6 +1,10 @@
 document.documentElement.classList.add('js');
 const root=document.documentElement,themeBtn=document.getElementById('theme'),header=document.getElementById('header'),menuBtn=document.getElementById('menu-btn'),menu=document.getElementById('nav-menu');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Narrow rendering workaround for Firefox/Gecko on touch devices; Chromium keeps its existing path.
+const mobileGecko=typeof CSS!=='undefined'&&CSS.supports('-moz-appearance','none')&&
+ (matchMedia('(pointer:coarse)').matches||/Android/i.test(navigator.userAgent));
+if(mobileGecko)root.classList.add('gecko-touch');
 function applyTheme(theme,save=false){root.dataset.theme=theme;themeBtn.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#171611':'#fbfaf5';if(save)try{localStorage.setItem('theme',theme)}catch(e){}}
 applyTheme(root.dataset.theme);
 window.addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark'))applyTheme(e.newValue)});
@@ -65,7 +69,19 @@ function updateScroll(){
 }
 function scheduleScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll)}
 function invalidateGeometry(){geometryDirty=true;scheduleScroll()}
-window.addEventListener('scroll',scheduleScroll,{passive:true});
+let settleTimer=0,ambientPaused=false;
+function onScroll(){
+ scheduleScroll();
+ // Keep the animated ticker and sync dots responsive at rest; yield their
+ // compositor work while Gecko is handling direct touch/inertial scrolling.
+ if(!mobileGecko||reducedMotion||!root.classList.contains('managed-motion'))return;
+ if(!ambientPaused){root.classList.add('gecko-scrolling');ambientPaused=true}
+ clearTimeout(settleTimer);
+ settleTimer=setTimeout(()=>{
+  root.classList.remove('gecko-scrolling');ambientPaused=false;settleTimer=0;
+ },140);
+}
+window.addEventListener('scroll',onScroll,{passive:true});
 window.addEventListener('resize',()=>{
  // Mobile browser chrome can resize the viewport height while the user scrolls.
  // Re-measure only for a width/layout change; the height-based threshold is always current.
