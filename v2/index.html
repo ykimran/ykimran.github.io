@@ -576,11 +576,6 @@ body{font-size:16px;line-height:1.7}
  #site .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:761px) and (max-width:1000px){
- #site header nav{flex-wrap:wrap;justify-content:space-between;padding-block:12px}
- #site header .links{order:3;width:100%;margin:0;justify-content:flex-start}
- #site header .nav-actions{margin-left:auto}
- #site header .nav-links{gap:5px}
- html{scroll-padding-top:145px}
  #site .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:30px}
  #site h1{font-size:clamp(46px,7vw,76px)}
  #site .awards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -659,6 +654,32 @@ body{font-size:16px;line-height:1.7}
 #site .nav-more-panel>a{border-radius:12px}
 @media(max-width:1160px){#site .nav-more-toggle{padding:8px 8px;font-size:12px}}
 @media(max-width:760px){#site header .nav-more-toggle{padding:9px 12px;font-size:14px}}
+</style>
+<style>
+/* V2: keep one desktop row; switch to the mobile disclosure if the actual links cannot fit. */
+@media(min-width:761px){
+ #site header nav{flex-wrap:nowrap}
+ #site header nav:not(.nav-fit-collapsed) .links{flex:none;flex-wrap:nowrap;width:max-content}
+ #site header nav:not(.nav-fit-collapsed) .nav-links{flex-wrap:nowrap;width:max-content}
+ #site header nav:not(.nav-fit-collapsed) .nav-actions{flex:none}
+ #site header nav.nav-fit-collapsed{flex-wrap:wrap;row-gap:0;min-height:76px;padding-block:12px!important}
+ #site header.is-compact nav.nav-fit-collapsed{min-height:64px;padding-block:6px!important}
+ #site header nav.nav-fit-collapsed .nav-actions{order:2;margin-left:auto}
+ #site header nav.nav-fit-collapsed .menu-toggle{display:inline-flex}
+ #site header nav.nav-fit-collapsed .links{order:3;display:grid;grid-template-rows:0fr;gap:0;width:100%;padding:0;margin:0;border-top:1px solid transparent;opacity:0;visibility:hidden;transition:grid-template-rows 300ms cubic-bezier(.2,.8,.2,1),opacity 220ms ease,visibility 300ms,border-color 220ms ease,margin-top 300ms cubic-bezier(.2,.8,.2,1)}
+ #site header nav.nav-fit-collapsed .links.open{grid-template-rows:1fr;opacity:1;visibility:visible;border-top-color:var(--line);margin-top:12px}
+ #site header nav.nav-fit-collapsed .nav-links{display:grid;width:100%;min-height:0;overflow:hidden;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #site header nav.nav-fit-collapsed .nav-links>a{white-space:normal;font-size:14px;padding:9px 12px;text-align:left;opacity:0;transform:translateY(-8px);transition:opacity 150ms ease,transform 150ms ease}
+ #site header nav.nav-fit-collapsed .links.open .nav-links>a{opacity:1;transform:translateY(0);transition-duration:240ms;transition-delay:calc(var(--menu-index,0)*24ms)}
+ #site header nav.nav-fit-collapsed .nav-more{grid-column:1/-1;align-self:stretch}
+ #site header nav.nav-fit-collapsed .nav-more-toggle{width:100%;padding:9px 12px;font-size:14px;justify-content:space-between;text-align:left}
+ #site header nav.nav-fit-collapsed .nav-more-panel{position:static;width:100%;max-width:none;min-width:0;box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;margin-bottom:5px}
+ #site header nav.nav-fit-collapsed .nav-more-panel[hidden]{display:none}
+ #site header nav.nav-fit-collapsed .nav-more-panel>a{white-space:normal;min-width:0;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+ #site header nav.nav-fit-collapsed .links,#site header nav.nav-fit-collapsed .nav-links>a{transition:none!important;transform:none!important}
+}
 </style>
 </head><body>
 <div id="site"></div><div id="editor-root"></div>
@@ -805,8 +826,40 @@ function setupMotion(){
  cleanupMotion();
  const controller=new AbortController(), options={passive:true,signal:controller.signal};
  const navbarHeader=site.querySelector('header'),menuPanel=site.querySelector('.links');
- const syncMenuAccess=()=>{menuPanel.inert=window.matchMedia('(max-width:760px)').matches&&!menuPanel.classList.contains('open');};
- window.addEventListener('resize',syncMenuAccess,{passive:true,signal:controller.signal});syncMenuAccess();
+ const fitNav=navbarHeader.querySelector('nav'),fitActions=fitNav.querySelector('.nav-actions'),fitBrand=fitNav.querySelector('.brand'),fitToggle=fitNav.querySelector('.menu-toggle');
+ const mobileQuery=window.matchMedia('(max-width:760px)');
+ let fitCollapsed=null,fitFrame=0;
+ const syncMenuAccess=()=>{
+  fitFrame=0;
+  let collapsed=mobileQuery.matches;
+  if(!collapsed){
+   // Measure the unwrapped desktop row synchronously, even while the mobile menu is shown.
+   fitNav.classList.remove('nav-fit-collapsed');
+   const style=getComputedStyle(fitNav);
+   const available=fitNav.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+   const required=fitBrand.offsetWidth+fitActions.offsetWidth+menuPanel.offsetWidth+2*(parseFloat(style.columnGap)||0)+4;
+   collapsed=required>available;
+  }
+  fitNav.classList.toggle('nav-fit-collapsed',collapsed);
+  if(fitCollapsed!==null&&fitCollapsed!==collapsed){
+   const focusWasInPanel=menuPanel.contains(document.activeElement),focusWasOnToggle=document.activeElement===fitToggle;
+   menuPanel.classList.remove('open');
+   fitToggle.setAttribute('aria-expanded','false');fitToggle.setAttribute('aria-label','Open navigation menu');
+   const morePanel=menuPanel.querySelector('.nav-more-panel'),moreButton=menuPanel.querySelector('.nav-more-toggle');
+   if(morePanel){morePanel.hidden=true;moreButton.setAttribute('aria-expanded','false');}
+   menuPanel.inert=collapsed;
+   if(collapsed&&focusWasInPanel)fitToggle.focus({preventScroll:true});
+   if(!collapsed&&focusWasOnToggle)menuPanel.querySelector('a')?.focus({preventScroll:true});
+  }
+  fitCollapsed=collapsed;
+  menuPanel.inert=collapsed&&!menuPanel.classList.contains('open');
+ };
+ const scheduleFit=()=>{if(!fitFrame&&!controller.signal.aborted)fitFrame=requestAnimationFrame(syncMenuAccess);};
+ window.addEventListener('resize',scheduleFit,{passive:true,signal:controller.signal});
+ const fitObserver=typeof ResizeObserver==='function'?new ResizeObserver(scheduleFit):null;
+ fitObserver?.observe(fitActions);
+ document.fonts?.ready.then(scheduleFit);
+ syncMenuAccess();
 
  setupButtonRipples(controller.signal);
  const nav=site.querySelector('.nav-links'), links=[...nav.querySelectorAll('a[href^="#"]')];
@@ -928,7 +981,7 @@ function setupMotion(){
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;observer?.observe(site);
  document.fonts?.ready.then(()=>{if(!controller.signal.aborted)schedule();});
  update();
- cleanupMotion=()=>{++toastSequence;toastAnimation?.cancel();clearTimeout(emailToastTimer);emailToast.remove();clearTouchedCard();controller.abort();observer?.disconnect();topButton.remove();if(frame)cancelAnimationFrame(frame);};
+ cleanupMotion=()=>{++toastSequence;toastAnimation?.cancel();clearTimeout(emailToastTimer);emailToast.remove();clearTouchedCard();controller.abort();observer?.disconnect();fitObserver?.disconnect();if(fitFrame)cancelAnimationFrame(fitFrame);topButton.remove();if(frame)cancelAnimationFrame(frame);};
 }
 
 function render(){
@@ -974,13 +1027,13 @@ function render(){
  function setMenu(open){
   nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));
   menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');
-  nav.inert=window.matchMedia('(max-width:760px)').matches&&!open;
+  nav.inert=(window.matchMedia('(max-width:760px)').matches||nav.closest('nav').classList.contains('nav-fit-collapsed'))&&!open;
   if(!open){const panel=nav.querySelector('.nav-more-panel'),toggle=nav.querySelector('.nav-more-toggle');if(panel){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}}
  }
  nav.querySelectorAll('.nav-links>a').forEach((a,i)=>a.style.setProperty('--menu-index',i));
  menu.onclick=()=>setMenu(menu.getAttribute('aria-expanded')!=='true');
  menu.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
- nav.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);menu.focus();}});
+ nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.closest('nav').classList.contains('nav-fit-collapsed')){setMenu(false);menu.focus();}});
  nav.querySelectorAll('a').forEach(a=>a.onclick=()=>setMenu(false));
  setMenu(false);
  setupMotion();
