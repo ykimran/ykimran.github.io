@@ -73,6 +73,7 @@ html.managed-motion .ticker.motion-visible .ticker-track{will-change:transform}
  html.managed-motion .ticker.motion-visible .ticker-track{will-change:auto}
 }
 
-/* Outlined Lora Bold Italic wordmark — no runtime font or network dependency. */
-.brand .brand-wordmark{display:block;width:auto;height:25px;flex:0 0 auto;color:inherit}
-@media(max-width:620px){.brand .brand-wordmark{height:23px}}
+/* Outlined Inter Bold wordmark — no runtime font or network dependency.
+   The 1px optical adjustment centers the visible letterforms, not just their box. */
+.brand .brand-wordmark{display:block;width:auto;height:23px;flex:0 0 auto;color:inherit;transform:translateY(1px)}
+@media(max-width:620px){.brand .brand-wordmark{height:22px}}
