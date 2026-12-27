@@ -1,4 +1,4 @@
-/* Shared, on-demand certificate lightbox for the portfolio. */
+/* Shared certificate lightbox with post-load proximity warming and image reuse. */
 (() => {
   'use strict';
   if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
@@ -19,7 +19,127 @@
   let scale = 1, offsetX = 0, offsetY = 0, fitWidth = 0, fitHeight = 0;
   const pointers = new Map();
   let outside = false;
-  let resizeObserver;
+  let resizeObserver, previewGeneration = 0;
+
+  // Retain the original Image objects, not new requests or duplicate decoded images.
+  // The browser can still reclaim decoded pixels under memory pressure.
+  const imageCache = new Map();
+  const maxCachedImages = 5;
+  function cachedImage(url, foreground = false) {
+    let record = imageCache.get(url);
+    if (record) {
+      // Refresh LRU order and promote a queued/background request on explicit interaction.
+      imageCache.delete(url); imageCache.set(url, record);
+      if (foreground) record.img.fetchPriority = 'high';
+      return record;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = foreground ? 'high' : 'low';
+    record = { img, state: 'loading', ready: null, decoded: null };
+    imageCache.set(url, record);
+    record.ready = new Promise(resolve => {
+      function finish(ok) {
+        if (record.state !== 'loading') return;
+        img.removeEventListener('load', onLoad);
+        img.removeEventListener('error', onError);
+        record.state = ok ? 'loaded' : 'error';
+        if (!ok && imageCache.get(url) === record) imageCache.delete(url);
+        resolve(ok);
+      }
+      const onLoad = () => finish(!!img.naturalWidth);
+      const onError = () => finish(false);
+      img.addEventListener('load', onLoad);
+      img.addEventListener('error', onError);
+      img.src = url;
+      // Cached resources can complete before an asynchronous load event is delivered.
+      if (img.complete && img.naturalWidth) finish(true);
+    });
+    record.decoded = record.ready.then(async ok => {
+      if (!ok) return false;
+      if (typeof img.decode !== 'function') return true;
+      try { await img.decode(); return true; }
+      catch { return false; } // A successful load remains usable even if decode() rejects.
+    });
+    for (const [key, old] of imageCache) {
+      if (imageCache.size <= maxCachedImages) break;
+      if (old !== record && old.img !== image && old.state !== 'loading') imageCache.delete(key);
+    }
+    return record;
+  }
+
+  // No speculative requests before window.load and an idle turn. Observe the
+  // certificate cards themselves, so scrolling near a section warms just nearby images.
+  const nearby = new Map();
+  let warmingStarted = false, initialLoadFinished = false, idlePending = false, backgroundBusy = false;
+  function canWarm() {
+    const connection = navigator.connection;
+    return initialLoadFinished && !document.hidden && !connection?.saveData &&
+      connection?.effectiveType !== 'slow-2g' && connection?.effectiveType !== '2g';
+  }
+  function idle(task) {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(task, { timeout: 1800 });
+    else window.setTimeout(task, 120);
+  }
+  function distanceToViewport(element) {
+    const r = element.getBoundingClientRect();
+    return Math.max(0, r.top - window.innerHeight, -r.bottom);
+  }
+  function warmNearby() {
+    if (!canWarm() || dialog?.open || backgroundBusy || idlePending) return;
+    if (![...nearby.values()].some(url => !imageCache.has(url))) return;
+    idlePending = true;
+    idle(() => {
+      idlePending = false;
+      if (!canWarm() || dialog?.open || backgroundBusy) return;
+      const candidates = [...nearby].filter(([, url]) => !imageCache.has(url));
+      candidates.sort(([a], [b]) => distanceToViewport(a) - distanceToViewport(b));
+      if (!candidates.length) return;
+      const [element, url] = candidates[0];
+      backgroundBusy = true;
+      const record = cachedImage(url);
+      // Do not endlessly retry broken assets in the speculative queue, and do
+      // not let a stalled off-DOM decode block all subsequent requests.
+      let timer;
+      Promise.race([record.decoded, new Promise(resolve => {
+        timer = window.setTimeout(() => resolve(false), 12000);
+      })]).then(() => {
+        clearTimeout(timer);
+        if (record.state === 'error') nearby.delete(element);
+        backgroundBusy = false;
+        warmNearby();
+      });
+    });
+  }
+  function startWarming() {
+    if (warmingStarted) return;
+    warmingStarted = true;
+    initialLoadFinished = true;
+    if ('IntersectionObserver' in window) {
+      const targets = new Map();
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const url = targets.get(entry.target);
+          if (!url) continue;
+          if (entry.isIntersecting) nearby.set(entry.target, url);
+          else nearby.delete(entry.target);
+        }
+        warmNearby();
+      }, { rootMargin: '600px 0px', threshold: 0 });
+      document.querySelectorAll('a[href]').forEach(link => {
+        const url = certificateURL(link);
+        if (!url) return;
+        const target = link.closest('article') || link;
+        targets.set(target, url.href); observer.observe(target);
+      });
+    }
+  }
+  function warmIntent(e) {
+    if (!canWarm() || dialog?.open || (e.type === 'pointerover' && e.pointerType === 'touch')) return;
+    const url = certificateURL(e.target.closest?.('a[href]'));
+    if (url) cachedImage(url.href, e.type === 'pointerdown');
+  }
+
 
   function build() {
     dialog = document.createElement('dialog');
@@ -157,7 +277,9 @@
     root.style.overflow = previousOverflow ?? ''; root.style.scrollbarGutter = previousGutter ?? '';
     pointers.clear(); stage.classList.remove('is-dragging');
     isClosing = false; dialog.classList.remove('is-visible');
+    previewGeneration++;
     image?.remove(); image = null;
+    warmNearby();
     const link = activeLink; activeLink = null;
     link?.focus({ preventScroll: true });
   }
@@ -177,18 +299,20 @@
     original.href = url.href;
     activeLink = link; fitWidth = fitHeight = 0; scale = 1; offsetX = offsetY = 0;
     status.textContent = 'Loading certificate…'; status.hidden = false;
-    const nextImage = new Image();
+    const generation = ++previewGeneration;
+    const record = cachedImage(url.href, true);
+    const nextImage = record.img;
     nextImage.className = 'cp-image'; nextImage.alt = title.textContent + (meta.textContent ? ' — ' + meta.textContent : '');
-    nextImage.draggable = false; nextImage.hidden = true; nextImage.decoding = 'async';
+    nextImage.draggable = false; nextImage.hidden = true;
     image = nextImage; stage.append(nextImage);
-    nextImage.addEventListener('load', () => {
-      if (image !== nextImage || !dialog.open) return;
-      fit(); nextImage.hidden = false; status.hidden = true;
-    }, { once: true });
-    nextImage.addEventListener('error', () => {
-      if (image !== nextImage || !dialog.open) return;
-      status.textContent = 'Unable to load the certificate. Try opening the original image.';
-    }, { once: true });
+    function settle(ok) {
+      if (generation !== previewGeneration || image !== nextImage || !dialog.open || isClosing) return;
+      if (ok && nextImage.naturalWidth) {
+        fit(); nextImage.hidden = false; status.hidden = true;
+      } else {
+        status.textContent = 'Unable to load the certificate. Try opening the original image.';
+      }
+    }
     dialog.showModal(); lockScroll(); render();
     closeButton.focus({ preventScroll: true });
     // Allow the closed state to paint before starting its transition.
@@ -197,7 +321,11 @@
         if (dialog.open && !isClosing) dialog.classList.add('is-visible');
       });
     });
-    nextImage.src = url.href;
+    // A warmed image is already loaded and is shown before the popup's first paint.
+    // For a cold or in-flight image, share its existing load promise.
+    if (record.state === 'loaded') settle(true);
+    else if (record.state === 'error') settle(false);
+    else record.ready.then(settle);
   }
   function certificateURL(link) {
     if (!link || link.closest('#certificate-preview') || link.hasAttribute('download')) return null;
@@ -209,6 +337,13 @@
   document.querySelectorAll('a[href]').forEach(link => {
     if (certificateURL(link)) link.setAttribute('aria-haspopup', 'dialog');
   });
+  // Defer background activity until the initial document and its resources finish.
+  if (document.readyState === 'complete') idle(startWarming);
+  else window.addEventListener('load', () => idle(startWarming), { once: true });
+  document.addEventListener('visibilitychange', warmNearby);
+  document.addEventListener('pointerover', warmIntent, { passive: true });
+  document.addEventListener('pointerdown', warmIntent, { passive: true });
+  document.addEventListener('focusin', warmIntent);
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest?.('a[href]');
