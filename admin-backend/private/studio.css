@@ -222,3 +222,15 @@ body{font-family:var(--body-font,"Plus Jakarta Sans",sans-serif);line-height:1.8
 .studio .navbar-frost output{color:var(--ink);font-variant-numeric:tabular-nums}
 .studio input[type=range]#navbar-frost-range{width:100%;padding:0;margin:10px 0 0;accent-color:#a68af1;background:none;border:0;cursor:pointer}
 .studio .navbar-frost-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+
+/* Studio form spacing and theme-aware native file controls. */
+.studio .studio-field{margin-bottom:12px}
+.studio .studio-field:last-child{margin-bottom:0}
+.studio .pair>.studio-field{margin-bottom:12px}
+.studio .image-actions{margin-top:12px;margin-bottom:12px;gap:10px}
+.studio .studio-panel>button,.studio .item-card>button{margin-top:10px;margin-right:8px}
+.studio input[type=file]{display:block;min-height:48px;padding:6px 10px;color:var(--muted);font-size:13px;cursor:pointer}
+.studio input[type=file]::file-selector-button{appearance:none;border:1px solid var(--line);border-radius:100px;padding:8px 14px;margin-inline-end:10px;background:var(--green);color:var(--accent-ink);font:inherit;font-weight:750;cursor:pointer;transition:filter .18s}
+.studio input[type=file]::file-selector-button:hover{filter:brightness(.94)}
+.studio input[type=file]::-webkit-file-upload-button{border:1px solid var(--line);border-radius:100px;padding:8px 14px;margin-inline-end:10px;background:var(--green);color:var(--accent-ink);font:inherit;font-weight:750;cursor:pointer}
+.studio fieldset.item-card{min-inline-size:0}
