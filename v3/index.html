@@ -162,6 +162,7 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 @media(max-width:800px){@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav:has(.navlinks.open):not(.has-optical-glass){background:var(--header)}}}
 .contact-box .btn{gap:9px}.contact-box .contact-icon{display:block;width:18px;height:18px;flex:0 0 18px}
 /* Mobile card disclosure: the same configurable glass material as the floating navbar. */
+html.mobile-card-collapsing{overflow-anchor:none;scroll-behavior:auto!important}
 @media(max-width:800px){
  .mobile-card-extra{grid-column:1/-1;min-width:0;overflow-anchor:none}
  .mobile-card-extra[hidden]{display:none}
@@ -2346,7 +2347,8 @@ function contactIcon(value){
 /* Set up after shared dashboard content has rendered, before initial navbar/anchor sync. */
 window.portfolioReady.then(()=>{
  const mobile=matchMedia('(max-width:800px)'), reduced=matchMedia('(prefers-reduced-motion:reduce)'), root=document.documentElement;
- const groups=[...document.querySelectorAll('main section .grid, main section .timeline')].map((host,index)=>({host,index,cards:[...host.children].filter(el=>el.matches('.card,.entry'))})).filter(g=>g.cards.length>3);
+ let activeCollapse=null;
+ const groups=[...document.querySelectorAll('main section:not(#experience) .grid, main section:not(#experience) .timeline')].map((host,index)=>({host,index,cards:[...host.children].filter(el=>el.matches('.card,.entry'))})).filter(g=>g.cards.length>3);
  function mount(g){
   if(g.control)return;
   const {host,cards,index}=g, extra=document.createElement('div'), inner=document.createElement('div'), control=document.createElement('div'), button=document.createElement('button');
@@ -2361,17 +2363,47 @@ window.portfolioReady.then(()=>{
    catch(error){g.surface?.detach();g.surface?.root?.remove();g.surface=null;console.warn('Card glass fallback',error)}
   }
   button.addEventListener('click',()=>{
-   if(g.animation)return;
+   if(g.animation||activeCollapse)return;
    const opening=button.getAttribute('aria-expanded')!=='true';
    button.setAttribute('aria-expanded',String(opening));button.setAttribute('aria-label',opening?'See less':'See more');
-   if(opening){extra.hidden=false;extra.inert=false}else{extra.inert=true}
-   const finish=()=>{g.animation=null;extra.style.overflow='';if(!opening){extra.hidden=true;const rect=button.getBoundingClientRect();if(rect.bottom<90||rect.top>innerHeight-50)button.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})}window.dispatchEvent(new Event('scroll'))};
-   if(reduced.matches||!extra.animate){finish();return}
-   const height=extra.getBoundingClientRect().height;
-   extra.style.overflow='hidden';
-   const collapsed={height:'0px',opacity:0,marginTop:host.classList.contains('grid')?'-12px':'0px'},expanded={height:height+'px',opacity:1,marginTop:'0px'};
-   const animation=extra.animate(opening?[collapsed,expanded]:[expanded,collapsed],{duration:360,easing:'cubic-bezier(.18,.8,.2,1)'});
-   g.animation=animation;animation.onfinish=finish;
+   if(opening){
+    extra.hidden=false;extra.inert=false;
+    if(reduced.matches||!extra.animate){window.dispatchEvent(new Event('scroll'));return}
+    const height=extra.getBoundingClientRect().height,gap=host.classList.contains('grid')?(parseFloat(getComputedStyle(host).rowGap)||0):0;
+    extra.style.overflow='hidden';
+    const animation=extra.animate([{height:'0px',opacity:0,marginTop:-gap+'px'},{height:height+'px',opacity:1,marginTop:'0px'}],{duration:360,easing:'cubic-bezier(.18,.8,.2,1)'});
+    g.animation=animation;animation.onfinish=()=>{g.animation=null;extra.style.overflow='';window.dispatchEvent(new Event('scroll'))};
+    return;
+   }
+   // Keep the tapped control visually anchored while the list shrinks. Drive the
+   // scroll correction and layout from one clock instead of starting another
+   // smooth scroll after the height animation finishes.
+   extra.inert=true;
+   const height=extra.getBoundingClientRect().height,gap=host.classList.contains('grid')?(parseFloat(getComputedStyle(host).rowGap)||0):0;
+   const startScroll=window.scrollY, distance=height+gap;
+   root.classList.add('mobile-card-collapsing');
+   activeCollapse=g;
+   extra.style.overflow='hidden';extra.style.height=height+'px';
+   let frame=0,started=null;
+   const cleanup=()=>{
+    cancelAnimationFrame(frame);extra.style.removeProperty('height');extra.style.removeProperty('opacity');extra.style.removeProperty('margin-top');extra.style.removeProperty('overflow');
+    root.classList.remove('mobile-card-collapsing');activeCollapse=null;g.animation=null;
+   };
+   const setScroll=progress=>window.scrollTo({top:Math.max(0,startScroll-distance*progress),behavior:'instant'});
+   const finish=()=>{extra.hidden=true;setScroll(1);cleanup();window.dispatchEvent(new Event('scroll'))};
+   g.animation={cancel:cleanup};
+   if(reduced.matches){finish();return}
+   const step=now=>{
+    if(started===null)started=now;
+    const t=Math.min(1,(now-started)/420),p=t*t*(3-2*t);
+    if(t===1){finish();return}
+    extra.style.height=(height*(1-p))+'px';
+    extra.style.marginTop=(-gap*p)+'px';
+    extra.style.opacity=String(1-p);
+    setScroll(p);
+    frame=requestAnimationFrame(step);
+   };
+   frame=requestAnimationFrame(step);
   });
  }
  function unmount(g){
