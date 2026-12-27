@@ -1,45 +1,101 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en" data-theme="dark"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="How Notepad handles local notes, Google Drive app data, Dropbox sync, credentials, retention and deletion.">
 <title>Privacy policy | Notepad</title>
+<link rel="canonical" href="https://ykimran.github.io/notepad/privacy.html">
 <link rel="icon" type="image/webp" href="icon.webp?v=20261223">
-<meta name="theme-color" content="#191815">
-<script src="theme.js?v=1"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<meta name="theme-color" content="#171611">
+<script>
+try { const saved=localStorage.getItem('theme'); document.documentElement.dataset.theme=saved==='light'||saved==='dark'?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') } catch(e) { document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light' }
+</script>
+<link rel="stylesheet" href="site-v2.css?v=20261227">
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="./"><span class="mark" aria-hidden="true"><img src="icon.webp?v=20261223" alt="" width="32" height="32"></span>Notepad</a><div class="nav-controls"><nav class="nav-links" aria-label="Site navigation"><a href="./">Home</a><a href="privacy.html" aria-current="page">Privacy policy</a><a href="terms.html">Terms</a></nav><button type="button" class="theme-toggle" aria-label="Switch color theme" hidden></button></div></div></header>
-<main class="wrap policy">
-<h1>Privacy policy</h1>
-<p class="updated">Effective 23 December 2026</p>
-<p>Notepad is developed by Imran Yakub. This policy explains how the application and its website access, use, store, and share information, including data received through Google APIs.</p>
-<h2>1. Information handled by Notepad</h2>
+<a class="skip-link" href="#policy">Skip to content</a>
+<!-- Bootstrap Icons v1.13.1: https://github.com/twbs/icons
+The MIT License (MIT)
+Copyright (c) 2019–2024 The Bootstrap Authors
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<div style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="android" viewBox="0 0 16 16"><path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/></symbol>
+<symbol id="windows" viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zm1 13.5a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0m2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0M9.5 1a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM9 3.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1h-5a.5.5 0 0 0-.5.5M1.5 2A1.5 1.5 0 0 0 0 3.5v7A1.5 1.5 0 0 0 1.5 12H6v2h-.5a.5.5 0 0 0 0 1H7v-4H1.5a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5H7V2z"/></symbol>
+<symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8M14 10l6-6 2 2-6 6-4 2z"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 13.8-5.5L21 9M21 3v6h-6M20 13a8 8 0 0 1-13.8 5.5L3 15m0 6v-6h6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 18a5 5 0 1 1 1-9 6 6 0 0 1 11 2 3.5 3.5 0 0 1-.5 7z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7M8 15h8m-8 3h6"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+</defs></svg></div>
+<header class="site-header" id="header">
+  <div class="nav">
+    <a class="brand" href="./"><img src="icon.webp?v=20261223" alt="">Notepad</a>
+    <nav class="nav-links" id="nav-menu" aria-label="Main navigation"><a href="./">Home</a><a href="./#features">Features</a><a href="./#explore">Explore</a><a href="https://github.com/ykimran/Notepad/releases">Updates ↗</a></nav>
+    <div class="nav-actions"><button class="theme" aria-label="Switch to light theme" id="theme"><svg class="sun icon"><use href="#sun"/></svg><svg class="moon icon"><use href="#moon"/></svg></button><a class="btn small" href="./#download">Download <svg class="arrow"><use href="#arrow"/></svg></a><button class="menu-btn" id="menu-btn" aria-expanded="false" aria-label="Open menu"><svg class="icon"><use href="#menu"/></svg></button></div>
+  </div>
+</header>
+<main class="wrap legal-main" id="policy">
+  <div class="legal-heading"><div class="eyebrow">Notepad · Legal</div><h1>Privacy policy</h1><p class="updated">Effective 23 December 2026</p></div>
+  <div class="legal-layout">
+    <aside class="legal-aside"><nav class="legal-pages" aria-label="Legal documents"><a href="privacy.html" aria-current="page">Privacy policy</a><a href="terms.html">Terms of service</a></nav><div class="legal-toc"><h2>On this page</h2><nav aria-label="Contents"><a href="#section-1">1. Information handled by Notepad</a><a href="#section-2">2. Google user data and permissions</a><a href="#section-3">3. Use and sharing of data</a><a href="#section-4">4. Storage and security</a><a href="#section-5">5. Retention, export and deletion</a><a href="#section-6">6. Website and updates</a><a href="#section-7">7. Changes to this policy and contact</a></nav></div></aside>
+    <article class="legal-article"><p class="intro">Notepad is developed by Imran Yakub. This policy explains how the application and its website access, use, store, and share information, including data received through Google APIs.</p>
+<section id="section-1"><h2>1. Information handled by Notepad</h2>
 <p>Notepad stores your notes, folders, rich text, attachments, note metadata, preferences and internal identifiers on the device where you use the app. The app does not require a separate Notepad account. Offline use does not require connecting a cloud account.</p>
 <p>When you optionally connect a cloud provider, the app receives authorization tokens and uses the connected account to read and write its own sync data. It does not ask for your Google or Dropbox password. If you contact the developer, your email address and any information you choose to provide are used to respond to your request. Please do not send private notes, backup files, credentials or recovery keys unless necessary and you are comfortable sharing them.</p>
-<h2>2. Google user data and permissions</h2>
+</section>
+<section id="section-2"><h2>2. Google user data and permissions</h2>
 <p>Notepad requests the Google Drive scope <code>https://www.googleapis.com/auth/drive.appdata</code> only for the optional Google Drive synchronization feature. This scope permits access to Notepad's own application data folder in the authorized Google account, not to the user's general Drive documents, Gmail, contacts or photos.</p>
 <p>Notepad reads, creates and updates its own notebook snapshot files in that folder. These files can include note content, titles, folders, attachments, timestamps, device and revision identifiers, deletion markers, and encrypted protected-note records. When supported protected-note recovery is enabled by syncing, the app can also read and write separate recovery-key files in the same cloud account. This information is used to merge notebook changes, restore notes and recover supported protected notes across authorized devices.</p>
 <p>Google authorization is optional. Notepad uses access tokens to call Google Drive and, where supported, renews authorization so synchronization can continue without repeated prompts.</p>
-<h2>3. Use and sharing of data</h2>
+</section>
+<section id="section-3"><h2>3. Use and sharing of data</h2>
 <p>Your notebook data is processed locally and, if you enable synchronization, transferred directly between the app and your chosen cloud provider. Dropbox synchronization similarly uses the configured Dropbox application's folder permissions for reading and writing note snapshots and related recovery data. Notepad does not operate a developer-hosted notebook database or server that receives this content.</p>
 <p>Google user data is used solely to provide the user-facing synchronization and recovery functions described above. Notepad does not sell this data, use it for advertising, transfer it to data brokers, use it to train artificial intelligence or machine-learning models, or make it available to the developer for routine human review. The developer receives information only if you choose to send it as part of a support request or where disclosure is required by applicable law. Cloud providers process data under their own privacy policies: <a href="https://policies.google.com/privacy">Google</a> and <a href="https://www.dropbox.com/privacy">Dropbox</a>.</p>
 <p>Notepad's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
-<h2>4. Storage and security</h2>
+</section>
+<section id="section-4"><h2>4. Storage and security</h2>
 <p>The mobile and web versions use local application storage; the Windows version uses a local database. Cloud transfers use HTTPS. Android uses Google Play services for Google authorization and Android Keystore protection for supported saved credentials and note keys. Installed and current portable Windows versions store refresh credentials in Windows Credential Manager. Portable authorization is tied to the notebook's directory and the Windows user, not files beside the executable. Older portable versions held credentials only in memory. Web sessions can hold short-lived authorization information in session storage.</p>
 <p>Individual protected notes can encrypt their text and attachments. Note titles and ordinary unlocked notes are not encrypted by Notepad. Folder and app locks provide access protection rather than encryption of the notebook. Current versions synchronize the folder's lock status, not fingerprint credentials; older versions may not honor synchronized folder locks. Windows cannot open fingerprint-protected folders until they are unlocked on Android. When separate protected-note recovery keys are synchronized, access to the connected cloud account can permit recovery. This is not end-to-end encryption against the cloud provider or account holder. Security cannot be guaranteed against every compromise, and users should protect their device and cloud account.</p>
-<h2>5. Retention, export and deletion</h2>
+</section>
+<section id="section-5"><h2>5. Retention, export and deletion</h2>
 <p>Local data is retained in your app storage until removed or the app's data is cleared. Cloud data remains in the selected cloud account until it is removed there. Individual notes can be moved to Recently Deleted, restored, or marked permanently deleted in Notepad. Revision snapshots, deletion records, recovery files, previous device copies and backups can retain earlier information; deleting a note in the app does not guarantee that all historical copies are erased. Exported files are under your control.</p>
 <ul><li>To export your notebook, use JSON backup or Markdown ZIP export in Settings.</li><li>To stop synchronization, disconnect the provider or choose local storage in Settings. Disconnecting does not delete local notes or cloud snapshots.</li><li>To revoke Google access, visit <a href="https://myaccount.google.com/connections">Google Account connections</a> and remove Notepad's access. To revoke Dropbox access, use your Dropbox account's connected-app settings.</li><li>To remove all notebook data from a cloud provider, first disconnect synchronization on all devices, then remove Notepad's application data in the cloud provider's account settings (for Google Drive, the Manage apps settings may offer deletion of hidden app data). Remove any remaining local application data and exported backups separately if you also want those gone. Back up anything you want to retain before deleting it; removing recovery keys can make protected notes unrecoverable.</li></ul>
 <p>The developer does not hold a copy of your synchronized notebook on a separate server and cannot delete files in your device or cloud account on your behalf. For help with data access or deletion, contact the developer at the address below.</p>
-<h2>6. Website and updates</h2>
+</section>
+<section id="section-6"><h2>6. Website and updates</h2>
 <p>This website is hosted by GitHub Pages. It does not include analytics scripts or advertising trackers. GitHub may process ordinary web request information as part of providing hosting; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. The app can contact GitHub when you manually check for updates or download releases. External links are subject to their destination's policies.</p>
-<h2>7. Changes to this policy and contact</h2>
+</section>
+<section id="section-7"><h2>7. Changes to this policy and contact</h2>
 <p>Updates to this policy will be published on this page. If Notepad changes its use of Google user data in a way that requires consent, the affected users will be asked to authorize the new use before it occurs.</p>
 <p>Contact: Imran Yakub, <a href="mailto:notepad.support@gmail.com">notepad.support@gmail.com</a>.</p>
+</section>
+</article>
+  </div>
 </main>
-<footer><div class="wrap footer"><span>Notepad · Developed by Imran Yakub</span><span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></span></div></footer>
-</body>
-</html>
+<footer class="footer"><div class="wrap"><div class="footer-grid"><div><a class="brand" href="./"><img src="icon.webp?v=20261223" alt="">Notepad</a><p>A free, open-source, offline-first home for your thoughts.</p><a href="https://github.com/ykimran/Notepad" aria-label="Notepad on GitHub"><svg class="icon" fill="currentColor"><use href="#github"/></svg></a></div><div><h3>Product</h3><div class="footer-links"><a href="./#features">Features</a><a href="./#download">Download</a><a href="https://github.com/ykimran/Notepad/releases">Updates</a></div></div><div><h3>Support</h3><div class="footer-links"><a href="https://github.com/ykimran/Notepad">Source code</a><a href="https://github.com/ykimran/Notepad/issues">Report an issue</a><a href="mailto:notepad.support@gmail.com">Contact</a></div></div><div><h3>Legal</h3><div class="footer-links"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="https://github.com/ykimran/Notepad/blob/main/LICENSE">MIT License</a></div></div></div><div class="bottom"><span>© 2026 Notepad · Developed by <a href="https://ykimran.github.io/">Imran Yakub</a></span><span>Made for Android &amp; Windows.</span></div></div></footer>
+<script defer src="site-v2.js?v=20261227"></script>
+</body></html>
