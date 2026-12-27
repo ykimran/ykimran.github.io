@@ -28,7 +28,8 @@ export async function session(request,env=process.env){
  return token?.githubId===OWNER_ID&&typeof token.githubToken==='string'&&token.githubToken?token:null;
 }
 export async function githubContent(token,method='GET',body,version='main'){
- const path=method==='GET'&&['v2','v3'].includes(version)?`${version}/index.html`:'index.html';
+ const previewPaths={'v0.1':'v0.1/index.html','v0.2':'v0.2/index.html',v2:'v0.2/index.html',v3:'index.html'};
+ const path=method==='GET'?(previewPaths[version]||'index.html'):'index.html';
  const response=await fetch(CONTENT_URL+path+(method==='GET'?'?ref=main':''),{method,headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${token.githubToken}`,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'ykimran-portfolio-admin',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
  if(!response.ok){const e=Error(response.status===409?'The repository changed. Export a backup and refresh.':response.status===401||response.status===403?'GitHub access expired or was denied. Sign out and sign in again.':'GitHub is unavailable. Your draft is safe.');e.status=response.status===409?409:502;throw e;}
  return response.json();
@@ -61,7 +62,7 @@ export async function handle(request,{env=process.env,loadStudio}={}){
   const extra=`<script id="public-template" type="application/json">${JSON.stringify(source).replace(/</g,'\\u003c')}</script><style>${css}</style><script>${js}</script>`;
   return reply(source.replace('</body>',extra+'</body>'));
  }
- if(request.method==='GET'){const version=url.searchParams.get('version')||'main';if(!['main','v2','v3'].includes(version))return json({error:'Unknown preview version.'},400);return json(await githubContent(token,'GET',undefined,version));}
+ if(request.method==='GET'){const version=url.searchParams.get('version')||'main';if(!['main','v0.1','v0.2','v2','v3'].includes(version))return json({error:'Unknown preview version.'},400);return json(await githubContent(token,'GET',undefined,version));}
  if(request.method!=='PUT')return json({error:'Method not allowed'},405);
  if(request.headers.get('origin')!==allowedOrigin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid publishing request origin.'},403);
  let body;try{const raw=await request.text();if(raw.length>1500000)return json({error:'Website is too large.'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}
