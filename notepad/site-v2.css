@@ -59,16 +59,6 @@ html.managed-motion .ticker.motion-visible .ticker-track{will-change:transform}
  @keyframes travel-composited{0%{transform:translateX(0);opacity:0}18%,80%{opacity:1}100%{transform:translateX(100cqw);opacity:0}}
 }
 
-/* A near-opaque themed surface avoids continuously re-blurring content as it scrolls
-   behind the sticky header on touch devices. Keep the same inset, shape and motion. */
-@media (hover:none) and (pointer:coarse){
- .site-header{transition:top .35s var(--ease)}
- .site-header.scrolled{padding-top:18px;top:-8px}
- .site-header.scrolled .nav{background:var(--bg);background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
-}
-@media (max-width:620px) and (hover:none) and (pointer:coarse){
- .site-header.scrolled{padding-top:7px;top:3px}
-}
 @media(prefers-reduced-motion:reduce){
  html.managed-motion .ticker.motion-visible .ticker-track{will-change:auto}
 }
@@ -78,17 +68,41 @@ html.managed-motion .ticker.motion-visible .ticker-track{will-change:transform}
 .brand .brand-wordmark{display:block;width:auto;height:23px;flex:0 0 auto;color:inherit;transform:translateY(.5px)}
 @media(max-width:620px){.brand .brand-wordmark{height:22px}}
 
-/* Gecko touch rendering path: preserve the geometry and appearance of the
-   sticky header while avoiding live blending and layout-driven position motion. */
-html.gecko-touch .site-header{top:0;transition:transform .35s var(--ease);transform:translate3d(0,0,0);will-change:transform}
-html.gecko-touch .site-header.scrolled{padding-top:18px;top:0;transform:translate3d(0,-8px,0)}
-html.gecko-touch .site-header.scrolled .nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
-@media(max-width:620px){html.gecko-touch .site-header.scrolled{padding-top:7px;top:0;transform:translate3d(0,3px,0)}}
-@supports(overflow:clip){html.gecko-touch body{overflow-x:clip}}
 
-/* Pause only ambient looping decorations during a Firefox touch scroll.
-   All entrance/reveal, theme and interaction animations are left unchanged. */
-html.gecko-touch.gecko-scrolling .ticker-track,
-html.gecko-touch.gecko-scrolling .flow-connector::before,
-html.gecko-touch.gecko-scrolling .flow-connector::after{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){html.gecko-touch .site-header{will-change:auto}}
+/* Touch performance: use native sticky positioning and opaque paint rather than
+   scrolling translucent layers. Geometry stays constant in both header states. */
+html.touch-lite .site-header{top:0;transition:none;transform:none;will-change:auto}
+html.touch-lite .site-header.scrolled{padding-top:18px}
+html.touch-lite .nav{transition:none;padding:0 16px}
+html.touch-lite .site-header.scrolled .nav{padding:0 16px;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+@media(max-width:620px){
+ html.touch-lite .site-header.scrolled{padding-top:7px}
+ html.touch-lite .nav,html.touch-lite .site-header.scrolled .nav{padding:0 8px}
+}
+@supports(overflow:clip){html.touch-lite body{overflow-x:clip}}
+
+/* No autonomous animation or scroll-triggered entrance layers on phones.
+   The highlights remain accessible through a native horizontal swipe. */
+html.touch-lite.js .reveal{opacity:1;transform:none;transition:none}
+html.touch-lite .desktop,html.touch-lite .phone{animation:none;opacity:1}
+html.touch-lite .ticker{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:auto}
+html.touch-lite .ticker::-webkit-scrollbar{display:none}
+html.touch-lite .ticker-track{animation:none;transform:none;will-change:auto;padding-inline:16px}
+html.touch-lite .ticker-group[aria-hidden=true]{display:none}
+html.touch-lite .flow-connector::before{animation:none;left:50%;transform:translateX(-50%);opacity:1}
+html.touch-lite .flow-connector::after{display:none}
+html.touch-lite .flow-connector{container-type:normal}
+
+/* Fixed-size illustrations can skip descendant painting when offscreen.
+   Reduce, rather than remove, the large soft shadows on small GPUs. */
+html.touch-lite{--shadow:0 10px 24px rgba(0,0,0,.20)}
+html.touch-lite[data-theme=light]{--shadow:0 10px 24px rgba(70,58,30,.10)}
+html.touch-lite .stage,html.touch-lite .preview-panel{content-visibility:auto}
+html.touch-lite .desktop{box-shadow:0 12px 21px rgba(89,61,13,.26),0 2px 4px rgba(52,35,4,.20)}
+html.touch-lite .phone{box-shadow:0 9px 18px rgba(52,31,0,.30),inset 0 0 0 1px #625332}
+html.touch-lite .card:hover{transform:none;border-color:var(--stroke);box-shadow:none}
+html.touch-lite .card-rich:hover .rich-demo{transform:rotate(-2deg)}
+html.touch-lite .card:hover .mini-folder{transform:rotate(-8deg)}
+html.touch-lite .card:hover .mini-folder.raised{transform:rotate(6deg) translateY(-5px)}
+html.touch-lite .btn:hover,html.touch-lite .download-option:hover{transform:none;box-shadow:none}
+html.touch-lite .scroll-sentinel{position:absolute;top:40px;left:0;width:1px;height:1px;pointer-events:none}

@@ -1,10 +1,8 @@
 document.documentElement.classList.add('js');
 const root=document.documentElement,themeBtn=document.getElementById('theme'),header=document.getElementById('header'),menuBtn=document.getElementById('menu-btn'),menu=document.getElementById('nav-menu');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Narrow rendering workaround for Firefox/Gecko on touch devices; Chromium keeps its existing path.
-const mobileGecko=typeof CSS!=='undefined'&&CSS.supports('-moz-appearance','none')&&
- (matchMedia('(pointer:coarse)').matches||/Android/i.test(navigator.userAgent));
-if(mobileGecko)root.classList.add('gecko-touch');
+const touchLite=root.classList.contains('touch-lite')||matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+if(touchLite)root.classList.add('touch-lite');
 function applyTheme(theme,save=false){root.dataset.theme=theme;themeBtn.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#171611':'#fbfaf5';if(save)try{localStorage.setItem('theme',theme)}catch(e){}}
 applyTheme(root.dataset.theme);
 window.addEventListener('storage',e=>{if(e.key==='theme'&&(e.newValue==='light'||e.newValue==='dark'))applyTheme(e.newValue)});
@@ -31,14 +29,65 @@ themeBtn.addEventListener('click',async e=>{
  finally{root.classList.remove('theme-ripple');root.style.removeProperty('--rx');root.style.removeProperty('--ry');themeBtn.disabled=false}
 });
 function closeMenu(){menu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.setAttribute('aria-label','Open menu')}
-menuBtn.addEventListener('click',()=>{const opened=menu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));menuBtn.setAttribute('aria-label',opened?'Close menu':'Open menu')});
+menuBtn.addEventListener('click',()=>{const opened=menu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));menuBtn.setAttribute('aria-label',opened?'Close menu':'Open menu');if(touchLite&&opened)updateTouchNav()});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('click',e=>{if(!header.contains(e.target))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 const reveals=document.querySelectorAll('.reveal');
-if('IntersectionObserver' in window&&!reducedMotion){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});reveals.forEach(el=>observer.observe(el))}else reveals.forEach(el=>el.classList.add('visible'));
+if('IntersectionObserver' in window&&!reducedMotion&&!touchLite){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});reveals.forEach(el=>observer.observe(el))}else reveals.forEach(el=>el.classList.add('visible'));
 // Use one passive scroll listener and at most one update per frame.
 // Section geometry is refreshed only when the layout changes, never on an ordinary scroll.
 const localLinks=[...menu.querySelectorAll('a[href^="#"]')];
 const sections=[document.querySelector('.hero'),document.getElementById('features'),document.getElementById('explore'),document.getElementById('download')].filter(Boolean);
+// On touch screens use the browser's native intersection tracking for the
+// sticky header, with no per-scroll JavaScript or forced layout reads.
+// Active navigation is updated only on section intersections, not every scroll frame.
+let lastTouchActive=-1;
+function updateTouchNav(){
+ if(!sections.length)return;
+ let current=0;
+ const threshold=innerHeight-Math.round(innerHeight*.65)+1;
+ for(let i=0;i<sections.length;i++)if(sections[i].getBoundingClientRect().top<=threshold)current=i;
+ if(current===lastTouchActive)return;
+ lastTouchActive=current;
+ localLinks.forEach((link,i)=>{
+  const active=i===current;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+ });
+}
+if(touchLite){
+ const setHeader=()=>header.classList.toggle('scrolled',window.scrollY>40);
+ setHeader();
+ if('IntersectionObserver' in window){
+  const sentinel=document.createElement('span');
+  sentinel.className='scroll-sentinel';sentinel.setAttribute('aria-hidden','true');
+  document.body.append(sentinel);
+  const headerObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries)header.classList.toggle('scrolled',entry.boundingClientRect.bottom<=0);
+  },{threshold:0});
+  headerObserver.observe(sentinel);
+  // Observe a viewport band ending at the same 35% activation threshold
+  // used on desktop. Only intersection changes require layout reads.
+  if(sections.length){
+   let sectionObserver,observedWidth=innerWidth;
+   const observeSections=()=>{
+    if(sectionObserver)sectionObserver.disconnect();
+    sectionObserver=new IntersectionObserver(updateTouchNav,{rootMargin:'0px 0px -'+Math.round(innerHeight*.65)+'px 0px',threshold:0});
+    sections.forEach(section=>sectionObserver.observe(section));
+    updateTouchNav();
+   };
+   observeSections();
+   window.addEventListener('resize',()=>{
+    if(innerWidth!==observedWidth){observedWidth=innerWidth;observeSections()}
+   },{passive:true});
+  }
+ }else{
+  let frame=0;
+  window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{setHeader();updateTouchNav();frame=0})},{passive:true});
+ }
+ window.addEventListener('pageshow',setHeader);
+ const ticker=document.querySelector('.ticker');
+ if(ticker){ticker.tabIndex=0;ticker.setAttribute('role','region');ticker.setAttribute('aria-label','App highlights — swipe or scroll horizontally')}
+}else{
 const sectionTops=[];
 let scrollFrame=0,geometryDirty=true,layoutWidth=innerWidth,lastHeaderState=null,lastActive=-1;
 function updateScroll(){
@@ -69,19 +118,7 @@ function updateScroll(){
 }
 function scheduleScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll)}
 function invalidateGeometry(){geometryDirty=true;scheduleScroll()}
-let settleTimer=0,ambientPaused=false;
-function onScroll(){
- scheduleScroll();
- // Keep the animated ticker and sync dots responsive at rest; yield their
- // compositor work while Gecko is handling direct touch/inertial scrolling.
- if(!mobileGecko||reducedMotion||!root.classList.contains('managed-motion'))return;
- if(!ambientPaused){root.classList.add('gecko-scrolling');ambientPaused=true}
- clearTimeout(settleTimer);
- settleTimer=setTimeout(()=>{
-  root.classList.remove('gecko-scrolling');ambientPaused=false;settleTimer=0;
- },140);
-}
-window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('scroll',scheduleScroll,{passive:true});
 window.addEventListener('resize',()=>{
  // Mobile browser chrome can resize the viewport height while the user scrolls.
  // Re-measure only for a width/layout change; the height-based threshold is always current.
@@ -97,11 +134,12 @@ document.querySelectorAll('details').forEach(details=>details.addEventListener('
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidateGeometry);
 window.addEventListener('pageshow',invalidateGeometry);
 updateScroll();
+}
 
 // Continuous decorative motion is paused outside the viewport, not removed.
 // A small pre-roll margin resumes each animation smoothly as it approaches the screen.
 const motionSurfaces=document.querySelectorAll('.ticker,.flow-illustration');
-if('IntersectionObserver' in window&&motionSurfaces.length){
+if(!touchLite&&'IntersectionObserver' in window&&motionSurfaces.length){
  root.classList.add('managed-motion');
  const motionObserver=new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.classList.toggle('motion-visible',entry.isIntersecting);
