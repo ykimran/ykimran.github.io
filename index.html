@@ -108,6 +108,8 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 :root[data-navbar-style=optical] .top .nav .more>.more-menu::before{display:none}
 :root[data-navbar-style=optical] .top .nav .more>.more-menu.has-optical-glass{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .top .nav .more>.more-menu.has-optical-glass>.lg-surface{pointer-events:none}
+/* A quick first opening still has frosted glass while its optical map finishes decoding. */
+.top .nav .more>.more-menu.has-optical-glass>.lg-surface>.lg-surface__glass{backdrop-filter:var(--lg-fallback);-webkit-backdrop-filter:var(--lg-fallback)}
 /* The More panel drops from its trigger and retracts along the same path. */
 @supports selector(details::details-content) and (transition-behavior:allow-discrete){
  @media(min-width:801px) and (prefers-reduced-motion:no-preference){
@@ -820,6 +822,7 @@ function createGlass(target, options = {}) {
     /** Apply pending changes now (e.g. before measuring or taking a screenshot). */
     flush() {
       if (frame) cancelAnimationFrame(frame);
+      box = { width: target.offsetWidth, height: target.offsetHeight };
       flush();
     },
     get params() {
@@ -918,7 +921,8 @@ function createSpring(initial, onUpdate, { stiffness = 520, damping = 38, mass =
   };
 }
 
-return {createGlass,createSpring,engine,reducedMotion,renderLensMap,DEFAULTS};})();
+function prewarmGlassMap(options){const p={...DEFAULTS,...pick(options)};const scale=p.mapScale>0?p.mapScale:Math.min(window.devicePixelRatio||1,2);return lensMap(p,scale,mapKeyOf(p,scale)).ready;}
+return {createGlass,createSpring,engine,reducedMotion,renderLensMap,DEFAULTS,prewarmGlassMap};})();
 /**
  * components.js v1.0.0 — Liquid Glass web components.
  *
@@ -1348,6 +1352,18 @@ class Surface {
     this.mode = null;
     this.lastKey = this.alignKey = null;
     this.setEdge(null);
+  }
+
+  // Keep the initialized filter but exclude a parked surface from scroll/resize batches.
+  suspend() {
+    unobserveHost(this);
+    surfaces.delete(this);
+  }
+
+  resume() {
+    if (!surfaces.has(this)) { observeHost(this); surfaces.add(this); }
+    this.update();
+    this.glass?.flush();
   }
 
   /** Grow/shift the glass relative to the host box (press squish, open animations). */
@@ -2335,7 +2351,7 @@ if (typeof customElements !== 'undefined') {
 
 
 
-window.V3LiquidGlass={Surface,injectStyles,createGlass,createSpring,place,engine:LGEngine.engine};})();</script><script>function applyNavbarSettings(opt={}){const root=document.documentElement;const mode=['standard','liquid','optical'].includes(opt.navbarStyle)?opt.navbarStyle:'optical';const frost=typeof opt.navbarFrost==='number'&&Number.isFinite(opt.navbarFrost)?Math.max(0,Math.min(100,opt.navbarFrost)):10;root.dataset.navbarStyle=mode;root.dataset.animatedCursor=String(opt.animatedCursor!==false);root.dataset.navbarFrost=String(frost);root.style.setProperty('--optical-frost-px',(frost<=10?frost*2:20+(frost-10)*.2)+'px')};applyNavbarSettings();window.portfolioReady=(async()=>{try{const preview=document.getElementById('portfolio-preview-data');const d=JSON.parse((preview||document.getElementById('portfolio-data')).textContent);if(typeof d.name==='string'&&Array.isArray(d.sections)&&Array.isArray(d.links)){(function renderV3(d){
+window.V3LiquidGlass={Surface,injectStyles,createGlass,createSpring,place,engine:LGEngine.engine,prewarmGlassMap:LGEngine.prewarmGlassMap};})();</script><script>function applyNavbarSettings(opt={}){const root=document.documentElement;const mode=['standard','liquid','optical'].includes(opt.navbarStyle)?opt.navbarStyle:'optical';const frost=typeof opt.navbarFrost==='number'&&Number.isFinite(opt.navbarFrost)?Math.max(0,Math.min(100,opt.navbarFrost)):10;root.dataset.navbarStyle=mode;root.dataset.animatedCursor=String(opt.animatedCursor!==false);root.dataset.navbarFrost=String(frost);root.style.setProperty('--optical-frost-px',(frost<=10?frost*2:20+(frost-10)*.2)+'px')};applyNavbarSettings();window.portfolioReady=(async()=>{try{const preview=document.getElementById('portfolio-preview-data');const d=JSON.parse((preview||document.getElementById('portfolio-data')).textContent);if(typeof d.name==='string'&&Array.isArray(d.sections)&&Array.isArray(d.links)){(function renderV3(d){
  const root=document.documentElement;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const url=(value,image=false)=>{const s=String(value||'').trim();if(image&&/^data:image\/(jpeg|png|webp);base64,[a-z\d+/=]+$/i.test(s))return s;try{const u=new URL(s);return (image?['https:']:['https:','http:','mailto:','tel:']).includes(u.protocol)?u.href:''}catch{return ''}};
@@ -2539,24 +2555,62 @@ more.addEventListener('toggle',()=>navCursor?.refresh());
 mobileNavbar.addEventListener('change',()=>navCursor?.reset());
 if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
 mobileNavbar.addEventListener('change',()=>{if(!mobileNavbar.matches&&nav.classList.contains('open'))toggleMenu(false);if(mobileNavbar.matches)more.open=false;if(opticalSurface?.mode){opticalSurface.radius=mobileNavbar.matches?28:Infinity;opticalSurface.update()}});
-// Mount the same optical surface as the navbar only while the dropdown is open.
-const morePanel=more.querySelector('.more-menu');let moreSurface=null,moreGlassCloseTimer=0;
+// Prepare the dropdown optical surface in idle time, then reuse it between openings.
+const morePanel=more.querySelector('.more-menu');let moreSurface=null,moreGlassCloseTimer=0,moreWarmPending=false;
 const moreMotion=matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)');
+const canUseMoreGlass=()=>!mobileNavbar.matches&&root.dataset.navbarStyle==='optical'&&Boolean(window.V3LiquidGlass);
+const moreOptics=()=>({refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*(Number(root.dataset.navbarFrost)||0)/100,specular:.85,specularWidth:2});
+function discardMoreGlass(){
+ moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');
+}
+function prepareMoreSurface(){
+ if(moreSurface)return;
+ const api=window.V3LiquidGlass;api.injectStyles();
+ moreSurface=new api.Surface(morePanel,{radius:18,bleed:8,optics:moreOptics()});
+ moreSurface.attach();morePanel.classList.add('has-optical-glass');
+ if(!more.open)moreSurface.suspend();
+}
+function warmMoreGlass(){
+ moreWarmPending=false;
+ if(!canUseMoreGlass()||more.open||moreSurface)return;
+ // Native closed details do not expose layout. Measure an invisible, inert copy
+ // briefly, without opening the real menu, changing focus or touching the cursor.
+ const probe=more.cloneNode(false),panel=morePanel.cloneNode(true);
+ probe.open=true;probe.inert=true;probe.setAttribute('aria-hidden','true');
+ probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;transition:none;';
+ panel.querySelectorAll('.lg-surface,.more-cursor-pill').forEach(n=>n.remove());
+ panel.style.cssText='transform:none;transition:none;opacity:0;';
+ probe.append(panel);nav.append(probe);
+ const w=panel.offsetWidth,h=panel.offsetHeight;probe.remove();
+ try{
+  if(w&&h&&window.V3LiquidGlass.engine==='blink')window.V3LiquidGlass.prewarmGlassMap({...moreOptics(),width:w,height:h,radius:Math.min(18,w/2,h/2)});
+  prepareMoreSurface();
+ }catch(error){console.warn('Dropdown optical glass warmup fallback',error);discardMoreGlass();}
+}
+function queueMoreWarmup(){
+ if(moreWarmPending||moreSurface||!canUseMoreGlass())return;
+ moreWarmPending=true;
+ const idle=()=>{if('requestIdleCallback' in window)requestIdleCallback(warmMoreGlass,{timeout:1800});else setTimeout(warmMoreGlass,200);};
+ Promise.resolve(document.fonts?.ready).then(()=>{if(document.readyState==='complete')idle();else window.addEventListener('load',idle,{once:true});});
+}
 function syncMoreGlass(){
  clearTimeout(moreGlassCloseTimer);moreGlassCloseTimer=0;
  morePanel.inert=!more.open;
- if(!mobileNavbar.matches&&more.open&&root.dataset.navbarStyle==='optical'&&window.V3LiquidGlass){
-  if(moreSurface)return;
-  try{window.V3LiquidGlass.injectStyles();const frost=Number(root.dataset.navbarFrost)||0;moreSurface=new window.V3LiquidGlass.Surface(morePanel,{radius:18,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});moreSurface.attach();morePanel.classList.add('has-optical-glass');}
-  catch(error){console.warn('Dropdown optical glass fallback',error);moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');}
+ if(!canUseMoreGlass()){discardMoreGlass();return;}
+ if(more.open){
+  try{prepareMoreSurface();moreSurface.resume();}
+  catch(error){console.warn('Dropdown optical glass fallback',error);discardMoreGlass();}
  }else if(moreSurface){
-  const detach=()=>{if(more.open&&!mobileNavbar.matches)return;moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');};
-  // Keep the optical material intact until the closing transition finishes.
-  if(!more.open&&moreMotion.matches&&CSS.supports('selector(details::details-content)')&&CSS.supports('transition-behavior','allow-discrete'))moreGlassCloseTimer=setTimeout(detach,170);
-  else detach();
- }
+  const park=()=>{if(!more.open)moreSurface?.suspend();};
+  // Keep optical material intact until the closing transition finishes, then park.
+  if(moreMotion.matches&&CSS.supports('selector(details::details-content)')&&CSS.supports('transition-behavior','allow-discrete'))moreGlassCloseTimer=setTimeout(park,170);
+  else park();
+ }else queueMoreWarmup();
 }
-more.addEventListener('toggle',syncMoreGlass);syncMoreGlass();
+// Deliver the opening surface before paint, instead of waiting for native toggle.
+new MutationObserver(syncMoreGlass).observe(more,{attributes:true,attributeFilter:['open']});
+mobileNavbar.addEventListener('change',syncMoreGlass);
+syncMoreGlass();
 const dropdownItems=[...morePanel.querySelectorAll(':scope > a')];
 const dropdownCursor=navCursorEnabled?createMovingCursor(morePanel,dropdownItems,{axis:'y',pillClass:'more-cursor-pill',enabledClass:'more-cursor-enabled',available:()=>more.open}):null;
 more.addEventListener('toggle',()=>{if(more.open)dropdownCursor?.refresh();else dropdownCursor?.reset()});
