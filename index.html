@@ -38,7 +38,8 @@
 :root[data-navbar-style=liquid] .backtop{background:var(--glass-tint);border-color:var(--glass-edge);box-shadow:0 7px 26px var(--glass-shade);-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%)}
 :root[data-navbar-style=optical] .backtop{background:var(--lg-tint);border-color:var(--glass-edge);-webkit-backdrop-filter:var(--lg-fallback);backdrop-filter:var(--lg-fallback)}
 :root[data-navbar-style=optical] .backtop.has-optical-glass{opacity:1;transition:none;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.backtop.has-optical-glass>.lg-surface{pointer-events:none}
+/* The absolute glass layer starts inside the 1px button border; align it to the outer circle. */
+.backtop.has-optical-glass>.lg-surface{pointer-events:none;inset:calc(var(--lg-edge-t,0px) - var(--lg-bleed,16px) - 1px) calc(var(--lg-edge-r,0px) - var(--lg-bleed,16px) - 1px) calc(var(--lg-edge-b,0px) - var(--lg-bleed,16px) - 1px) calc(var(--lg-edge-l,0px) - var(--lg-bleed,16px) - 1px)}
 .backtop.has-optical-glass>.lg-surface>.lg-surface__glass{-webkit-backdrop-filter:var(--lg-fallback);backdrop-filter:var(--lg-fallback)}
 .backtop.has-optical-glass>svg,.backtop.has-optical-glass>.lg-surface>span{opacity:0;transition:opacity .2s}
 .backtop.has-optical-glass.visible>svg,.backtop.has-optical-glass.visible>.lg-surface>span{opacity:1}
