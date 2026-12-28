@@ -2821,11 +2821,11 @@ const desktopLinks=[...nav.querySelectorAll('a')];
 const targets=[...new Set(desktopLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean))].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 for(const target of targets){const original=desktopLinks.find(a=>a.getAttribute('href')==='#'+target.id);const item=original.cloneNode(true);item.className='mobile-nav-link';nav.append(item)}
 const links=[...nav.querySelectorAll('a')];const topBtn=document.querySelector('.backtop');
-let backtopSurface=null,backtopShown=false,backtopHover=false,backtopFocus=false,backtopSpring=null,backtopTouchHold=false,resetBacktopFill=()=>{};
-if(navCursorEnabled){
+let backtopSurface=null,backtopShown=false,backtopHover=false,backtopFocus=false,backtopSpring=null,resetBacktopFill=()=>{};
+if(navCursorEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches){
  const api=window.V3LiquidGlass,pill=document.createElement('span');pill.className='backtop-cursor';pill.setAttribute('aria-hidden','true');topBtn.prepend(pill);topBtn.classList.add('has-backtop-cursor');
  const clamp01=v=>Math.max(0,Math.min(1,v)),mix=(a,b,t)=>a+(b-a)*t;
- let progress=0,x=0,y=0,goal=0,fromP=0,fromX=0,fromY=0,toX=0,toY=0,touchReleased=false,touchPointer=null,touchTimer=0;
+ let progress=0,x=0,y=0,goal=0,fromP=0,fromX=0,fromY=0,toX=0,toY=0;
  // A small circle anchored at the entry/exit rim. Interpolate from the current
  // position on a quick reversal, avoiding jumps when the pointer changes sides.
  function rim(e){
@@ -2833,29 +2833,22 @@ if(navCursorEnabled){
   const r=topBtn.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/Math.max(1,r.width/2),dy=(e.clientY-r.top-r.height/2)/Math.max(1,r.height/2),len=Math.hypot(dx,dy);
   return len>0?{x:dx/len*topBtn.clientWidth*.325,y:dy/len*topBtn.clientHeight*.325}:{x:0,y:0};
  }
- function finishTouchHold(){
-  if(!backtopTouchHold||!touchReleased||touchTimer||progress<.98)return;
-  touchTimer=setTimeout(()=>{touchTimer=0;backtopTouchHold=false;touchReleased=false;touchPointer=null;refresh();syncBacktopVisibility()},500);
- }
  backtopSpring=api.createSpring(0,value=>{
   progress=clamp01(value);const t=fromP===goal?1:clamp01((progress-fromP)/(goal-fromP));
   x=mix(fromX,toX,t);y=mix(fromY,toY,t);
   pill.style.transform='translate('+x+'px,'+y+'px) scale('+(.35+.65*progress)+')';pill.style.opacity=String(Math.min(1,progress*1.65));
-  finishTouchHold();
  },{stiffness:380,damping:30});
  function refresh(e){
-  const next=backtopShown&&(backtopHover||backtopFocus||backtopTouchHold)?1:0;
+  const next=backtopShown&&(backtopHover||backtopFocus)?1:0;
   if(next===goal)return;
   const origin=rim(e);if(next===1&&progress<=.001){x=origin.x;y=origin.y}
   fromP=progress;fromX=x;fromY=y;goal=next;toX=next?0:origin.x;toY=next?0:origin.y;
   backtopSpring.set(next,{immediate:!backtopShown});
  }
- resetBacktopFill=()=>{clearTimeout(touchTimer);touchTimer=0;touchReleased=backtopTouchHold=false;touchPointer=null;goal=fromP=fromX=fromY=toX=toY=0;backtopSpring.set(0,{immediate:true});};
+ resetBacktopFill=()=>{goal=fromP=fromX=fromY=toX=toY=0;backtopSpring.set(0,{immediate:true});};
  topBtn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){backtopHover=true;refresh(e)}});
  topBtn.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){backtopHover=false;refresh(e)}});
- topBtn.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;clearTimeout(touchTimer);touchTimer=0;touchPointer=e.pointerId;touchReleased=false;backtopTouchHold=true;refresh()});
- topBtn.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||e.pointerId!==touchPointer)return;touchReleased=true;finishTouchHold()});
- topBtn.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);touchTimer=0;touchPointer=null;touchReleased=backtopTouchHold=false;refresh();syncBacktopVisibility()}else{backtopHover=false;refresh(e)}});
+ topBtn.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch'){backtopHover=false;refresh(e)}});
  topBtn.addEventListener('focus',()=>{backtopFocus=topBtn.matches(':focus-visible');refresh()});
  topBtn.addEventListener('blur',()=>{backtopFocus=false;refresh()});
 }
@@ -2867,7 +2860,7 @@ function prepareBacktopGlass(){
  }catch(error){console.warn('Back-to-top optical glass fallback',error);backtopSurface?.detach();backtopSurface?.root?.remove();backtopSurface=null;topBtn.classList.remove('has-optical-glass')}
 }
 function syncBacktopVisibility(){
- const show=window.scrollY>600||backtopTouchHold;
+ const show=window.scrollY>600;
  if(show===backtopShown)return;
  backtopShown=show;topBtn.classList.toggle('visible',show);
  if(show){prepareBacktopGlass();backtopSurface?.resume({reuseFilter:true});}
