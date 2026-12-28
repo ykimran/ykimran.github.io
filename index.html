@@ -2597,7 +2597,15 @@ function applyAccent(){paletteItems.forEach(b=>b.setAttribute('aria-pressed',Str
 function palette(open){if(open===paletteOpen())return;if(!open&&paletteMenu.contains(document.activeElement))paletteBtn.focus({preventScroll:true});paletteMenu.dataset.open=String(open);paletteMenu.inert=!open;paletteBtn.setAttribute('aria-expanded',String(open));syncPaletteGlass();if(open)paletteCursor?.refresh();else paletteCursor?.reset()}
 paletteBtn.onclick=()=>palette(!paletteOpen());paletteMenu.onclick=e=>{let b=e.target.closest('button[data-accent]');if(!b)return;root.dataset.accent=b.dataset.accent;save('portfolio-v3-accent',root.dataset.accent);applyAccent();palette(false);paletteBtn.focus()};
 function toggleMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');if(open)more.open=false}
-menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));nav.addEventListener('click',e=>{if(e.target.closest('a')){toggleMenu(false);more.open=false}});
+menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));nav.addEventListener('click',e=>{
+ const link=e.target.closest('a');if(!link)return;
+ // A More link loses its hover/focus when the dropdown closes. Keep its
+ // navbar target stable until the resulting native smooth scroll settles.
+ const href=link.getAttribute('href');
+ if(!mobileNavbar.matches&&more.contains(link)&&href?.startsWith('#')&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)beginMoreJump(href);
+ else cancelMoreJump();
+ toggleMenu(false);more.open=false;
+});
 document.addEventListener('click',e=>{if(!e.target.closest('.palette'))palette(false);if(!e.target.closest('details.more'))more.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){palette(false);toggleMenu(false);more.open=false}});
 const primaryLinks=[...nav.querySelectorAll(':scope > a')];const moreTrigger=more.querySelector('summary');let opticalSurface=null;const mobileNavbar=matchMedia('(max-width:800px)');
 // Mouse hover opens the native details menu; allow traversing the small gap to its panel.
@@ -2629,7 +2637,27 @@ function createMovingCursor(host,items,{axis='x',pillClass,enabledClass,availabl
  return {setActive(i){active=i;refresh()},refresh,reset(){hover=focus=-1;refresh()}};
 }
 const cursorItems=[...primaryLinks,moreTrigger];
-const navCursor=navCursorEnabled?createMovingCursor(nav,cursorItems,{pillClass:'nav-cursor-pill',enabledClass:'has-unified-cursor',available:()=>!mobileNavbar.matches,forced:()=>more.open?cursorItems.length-1:-1}):null;
+let pendingMoreJump=null,moreJumpTimer=0;
+const navCursor=navCursorEnabled?createMovingCursor(nav,cursorItems,{pillClass:'nav-cursor-pill',enabledClass:'has-unified-cursor',available:()=>!mobileNavbar.matches,forced:()=>(more.open||pendingMoreJump)?cursorItems.length-1:-1}):null;
+function cancelMoreJump(){
+ if(!pendingMoreJump)return;
+ clearTimeout(moreJumpTimer);moreJumpTimer=0;pendingMoreJump=null;navCursor?.refresh();
+}
+function queueMoreJumpSettle(){
+ if(!pendingMoreJump)return;
+ clearTimeout(moreJumpTimer);moreJumpTimer=setTimeout(cancelMoreJump,220);
+}
+function beginMoreJump(href){
+ if(!navCursor)return;
+ pendingMoreJump=href;navCursor.refresh();queueMoreJumpSettle();
+}
+// User-initiated scrolling cancels the navigation hold immediately.
+window.addEventListener('wheel',cancelMoreJump,{passive:true});
+window.addEventListener('touchstart',cancelMoreJump,{passive:true});
+document.addEventListener('keydown',e=>{
+ if(!e.defaultPrevented&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Escape'].includes(e.key)&&!e.target.closest?.('input,textarea,select,[contenteditable]'))cancelMoreJump();
+});
+mobileNavbar.addEventListener('change',cancelMoreJump);
 more.addEventListener('toggle',()=>navCursor?.refresh());
 mobileNavbar.addEventListener('change',()=>navCursor?.reset());
 if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
@@ -2746,7 +2774,7 @@ const floatingHeader=document.querySelector('.top');let lastMorph=-1;function sy
  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)selected=targets.at(-1);
  links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected)}
 function scheduleNavSync(){if(!scheduled){scheduled=true;requestAnimationFrame(sync)}}
-window.addEventListener('scroll',scheduleNavSync,{passive:true});
+window.addEventListener('scroll',()=>{scheduleNavSync();queueMoreJumpSettle()},{passive:true});
 window.addEventListener('resize',scheduleNavSync,{passive:true});
 let initialNavReady=false;
 function restoreInitialNav(){
