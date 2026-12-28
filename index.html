@@ -185,6 +185,26 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 :root[data-navbar-style=optical] .top .nav .palette>.palette-menu.has-optical-glass{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .top .nav .palette>.palette-menu.has-optical-glass>.lg-surface{pointer-events:none}
 .top .nav .palette>.palette-menu.has-optical-glass>.lg-surface>.lg-surface__glass{backdrop-filter:var(--lg-fallback);-webkit-backdrop-filter:var(--lg-fallback)}
+/* Keep the prepared palette filter laid out and fade its leaves, not its backdrop root. */
+:root[data-navbar-style=optical] .top .nav .palette>.palette-menu.has-optical-glass{visibility:visible;opacity:1;pointer-events:none;border-color:transparent}
+:root[data-navbar-style=optical] .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]{pointer-events:auto;border-color:var(--glass-edge)}
+.top .nav .palette>.palette-menu.has-optical-glass>button,
+.top .nav .palette>.palette-menu.has-optical-glass>.lg-surface>span{opacity:0}
+.top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>button,
+.top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>.lg-surface>span{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-navbar-style=optical] .top .nav .palette>.palette-menu.has-optical-glass{transition:transform 160ms cubic-bezier(.4,0,1,1),border-color 160ms ease-in}
+ :root[data-navbar-style=optical] .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]{transition:transform 240ms cubic-bezier(.18,.8,.2,1),border-color 200ms ease-out}
+ .top .nav .palette>.palette-menu.has-optical-glass>button,
+ .top .nav .palette>.palette-menu.has-optical-glass>.lg-surface>span{transition:opacity 160ms ease-in}
+ .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>button,
+ .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>.lg-surface>span{transition:opacity 200ms ease-out}
+ @starting-style{
+  .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>button,
+  .top .nav .palette>.palette-menu.has-optical-glass[data-open=true]>.lg-surface>span{opacity:0}
+ }
+}
+
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav .palette>.palette-menu{background:var(--header)}}
 .top .nav .palette>.palette-menu>button{display:flex;align-items:center;gap:8px;padding:10px 12px;line-height:1.65;font-size:14px;border-radius:10px;position:relative;z-index:auto}
 .top .nav .palette>.palette-menu>button>.swatch{width:13px;height:13px;flex:0 0 13px;margin:0;position:relative;z-index:2}
@@ -2682,7 +2702,7 @@ function syncPaletteGlass(){
  clearTimeout(paletteCloseTimer);paletteCloseTimer=0;
  if(!canUseMoreGlass()){discardPaletteGlass();return}
  if(paletteOpen()){
-  try{preparePaletteSurface();paletteSurface.resume()}catch(error){console.warn('Accent optical glass fallback',error);discardPaletteGlass()}
+  try{preparePaletteSurface();paletteSurface.resume({reuseFilter:true})}catch(error){console.warn('Accent optical glass fallback',error);discardPaletteGlass()}
  }else if(paletteSurface){
   const park=()=>{if(!paletteOpen())paletteSurface?.suspend()};
   if(themeMotion.matches)park();else paletteCloseTimer=setTimeout(park,170);
@@ -2691,9 +2711,8 @@ function syncPaletteGlass(){
 function warmPaletteGlass(){
  if(!canUseMoreGlass()||paletteOpen()||paletteSurface)return;
  try{
-  const w=paletteMenu.offsetWidth,h=paletteMenu.offsetHeight;
-  if(w&&h&&window.V3LiquidGlass.engine==='blink')window.V3LiquidGlass.prewarmGlassMap({...moreOptics(),width:w,height:h,radius:Math.min(18,w/2,h/2)});
-  preparePaletteSurface();paletteSurface.resume();paletteSurface.suspend();
+  // Prepare the real SVG filter on the laid-out palette, then park it until open.
+  preparePaletteSurface();paletteSurface.resume({reuseFilter:true});paletteSurface.suspend();
  }catch(error){console.warn('Accent optical glass warmup fallback',error);discardPaletteGlass()}
 }
 function queuePaletteWarmup(){
