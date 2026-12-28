@@ -108,6 +108,16 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 :root[data-navbar-style=optical] .top .nav .more>.more-menu::before{display:none}
 :root[data-navbar-style=optical] .top .nav .more>.more-menu.has-optical-glass{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .top .nav .more>.more-menu.has-optical-glass>.lg-surface{pointer-events:none}
+/* The More panel drops from its trigger and retracts along the same path. */
+@supports selector(details::details-content) and (transition-behavior:allow-discrete){
+ @media(min-width:801px) and (prefers-reduced-motion:no-preference){
+  .top .nav .more::details-content{transition:content-visibility 160ms allow-discrete}
+  .top .nav .more[open]::details-content{transition-duration:240ms}
+  .top .nav .more>.more-menu{transform:translateY(-16px);opacity:0;pointer-events:none;transition:transform 160ms cubic-bezier(.4,0,1,1),opacity 160ms ease-in}
+  .top .nav .more[open]>.more-menu{transform:translateY(0);opacity:1;pointer-events:auto;transition:transform 240ms cubic-bezier(.18,.8,.2,1),opacity 200ms ease-out}
+  @starting-style{.top .nav .more[open]>.more-menu{transform:translateY(-16px);opacity:0}}
+ }
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav .more>.more-menu{background:var(--header)}}
 @media(max-width:800px){.top .nav .more>.more-menu{position:relative;top:auto;left:auto}}
 /* Animated cursor is independent of the selected navbar material. */
@@ -2530,13 +2540,21 @@ mobileNavbar.addEventListener('change',()=>navCursor?.reset());
 if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
 mobileNavbar.addEventListener('change',()=>{if(!mobileNavbar.matches&&nav.classList.contains('open'))toggleMenu(false);if(mobileNavbar.matches)more.open=false;if(opticalSurface?.mode){opticalSurface.radius=mobileNavbar.matches?28:Infinity;opticalSurface.update()}});
 // Mount the same optical surface as the navbar only while the dropdown is open.
-const morePanel=more.querySelector('.more-menu');let moreSurface=null;
+const morePanel=more.querySelector('.more-menu');let moreSurface=null,moreGlassCloseTimer=0;
+const moreMotion=matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)');
 function syncMoreGlass(){
+ clearTimeout(moreGlassCloseTimer);moreGlassCloseTimer=0;
+ morePanel.inert=!more.open;
  if(!mobileNavbar.matches&&more.open&&root.dataset.navbarStyle==='optical'&&window.V3LiquidGlass){
   if(moreSurface)return;
   try{window.V3LiquidGlass.injectStyles();const frost=Number(root.dataset.navbarFrost)||0;moreSurface=new window.V3LiquidGlass.Surface(morePanel,{radius:18,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});moreSurface.attach();morePanel.classList.add('has-optical-glass');}
   catch(error){console.warn('Dropdown optical glass fallback',error);moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');}
- }else if(moreSurface){moreSurface.detach();moreSurface.root.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');}
+ }else if(moreSurface){
+  const detach=()=>{if(more.open&&!mobileNavbar.matches)return;moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');};
+  // Keep the optical material intact until the closing transition finishes.
+  if(!more.open&&moreMotion.matches&&CSS.supports('selector(details::details-content)')&&CSS.supports('transition-behavior','allow-discrete'))moreGlassCloseTimer=setTimeout(detach,170);
+  else detach();
+ }
 }
 more.addEventListener('toggle',syncMoreGlass);syncMoreGlass();
 const dropdownItems=[...morePanel.querySelectorAll(':scope > a')];
