@@ -2570,8 +2570,13 @@ const floatingHeader=document.querySelector('.top');let lastMorph=-1;function sy
  // Keep the floating header and back-to-top threshold responsive, but defer the
  // section scan and cursor layout until the collapse's final scroll notification.
  if(root.classList.contains('mobile-card-collapsing'))return;
- let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=150)selected=t}links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected)}
-window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});
+ const threshold=window.innerHeight*.5;
+ let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=threshold)selected=t}
+ if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)selected=targets.at(-1);
+ links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected)}
+function scheduleNavSync(){if(!scheduled){scheduled=true;requestAnimationFrame(sync)}}
+window.addEventListener('scroll',scheduleNavSync,{passive:true});
+window.addEventListener('resize',scheduleNavSync,{passive:true});
 let initialNavReady=false;
 function restoreInitialNav(){
  if(initialNavReady)return;initialNavReady=true;
