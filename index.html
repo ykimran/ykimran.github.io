@@ -122,6 +122,32 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav .more>.more-menu{background:var(--header)}}
 @media(max-width:800px){.top .nav .more>.more-menu{position:relative;top:auto;left:auto}}
+/* Optical More stays laid out while closed, so the real SVG filter can finish
+   before hover. Fade only the leaf layers; opacity on the panel or surface
+   would create a backdrop root and cut the glass off from the page. */
+@supports selector(details::details-content){
+ @media(min-width:801px){
+  :root[data-navbar-style=optical] .top .nav .more.optical-prepared::details-content{content-visibility:visible}
+  :root[data-navbar-style=optical] .top .nav .more.optical-prepared>.more-menu.has-optical-glass{opacity:1;pointer-events:none;border-color:transparent}
+  :root[data-navbar-style=optical] .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass{pointer-events:auto;border-color:var(--glass-edge)}
+  .top .nav .more.optical-prepared>.more-menu.has-optical-glass>a,
+  .top .nav .more.optical-prepared>.more-menu.has-optical-glass>.lg-surface>span{opacity:0}
+  .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>a,
+  .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>.lg-surface>span{opacity:1}
+ }
+ @media(min-width:801px) and (prefers-reduced-motion:no-preference){
+  :root[data-navbar-style=optical] .top .nav .more.optical-prepared>.more-menu.has-optical-glass{transition:transform 160ms cubic-bezier(.4,0,1,1),border-color 160ms ease-in}
+  :root[data-navbar-style=optical] .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass{transition:transform 240ms cubic-bezier(.18,.8,.2,1),border-color 200ms ease-out}
+  .top .nav .more.optical-prepared>.more-menu.has-optical-glass>a,
+  .top .nav .more.optical-prepared>.more-menu.has-optical-glass>.lg-surface>span{transition:opacity 160ms ease-in}
+  .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>a,
+  .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>.lg-surface>span{transition:opacity 200ms ease-out}
+  @starting-style{
+   .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>a,
+   .top .nav .more.optical-prepared[open]>.more-menu.has-optical-glass>.lg-surface>span{opacity:0}
+  }
+ }
+}
 /* Animated cursor is independent of the selected navbar material. */
 .top .nav .more>.more-menu.more-cursor-enabled>a:hover,.top .nav .more>.more-menu.more-cursor-enabled>a:focus-visible{background:transparent}
 .more-menu>.more-cursor-pill{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:var(--lg-indicator);box-shadow:var(--lg-shadow-1),inset 0 1px 1px var(--glass-glint);border:1px solid var(--glass-edge)}
@@ -1382,10 +1408,13 @@ class Surface {
     surfaces.delete(this);
   }
 
-  resume() {
+  resume({reuseFilter=false}={}) {
     if (!surfaces.has(this)) { observeHost(this); surfaces.add(this); }
+    const previousKey=this.lastKey;
     this.update();
-    this.glass?.flush();
+    // A laid-out, prewarmed surface already has the right filter. Do not issue a
+    // fresh SVG filter ID just as its opening animation begins.
+    if (!reuseFilter||previousKey!==this.lastKey||!this.glass?.filterId) this.glass?.flush();
   }
 
   /** Grow/shift the glass relative to the host box (press squish, open animations). */
@@ -2585,30 +2614,36 @@ const moreMotion=matchMedia('(min-width:801px) and (prefers-reduced-motion:no-pr
 const canUseMoreGlass=()=>!mobileNavbar.matches&&root.dataset.navbarStyle==='optical'&&Boolean(window.V3LiquidGlass);
 const moreOptics=()=>({refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*(Number(root.dataset.navbarFrost)||0)/100,specular:.85,specularWidth:2});
 function discardMoreGlass(){
- moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');
+ moreSurface?.detach();moreSurface?.root?.remove();moreSurface=null;morePanel.classList.remove('has-optical-glass');more.classList.remove('optical-prepared');
 }
 function prepareMoreSurface(){
  if(moreSurface)return;
  const api=window.V3LiquidGlass;api.injectStyles();
  moreSurface=new api.Surface(morePanel,{radius:18,bleed:8,optics:moreOptics()});
  moreSurface.attach();morePanel.classList.add('has-optical-glass');
- if(!more.open)moreSurface.suspend();
+ if(CSS.supports('selector(details::details-content)'))more.classList.add('optical-prepared');
+ if(!more.open){moreSurface.resume({reuseFilter:true});moreSurface.suspend();}
 }
 function warmMoreGlass(){
  moreWarmPending=false;
  if(!canUseMoreGlass()||more.open||moreSurface)return;
- // Native closed details do not expose layout. Measure an invisible, inert copy
- // briefly, without opening the real menu, changing focus or touching the cursor.
- const probe=more.cloneNode(false),panel=morePanel.cloneNode(true);
- probe.open=true;probe.inert=true;probe.setAttribute('aria-hidden','true');
- probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;transition:none;';
- panel.querySelectorAll('.lg-surface,.more-cursor-pill').forEach(n=>n.remove());
- panel.style.cssText='transform:none;transition:none;opacity:0;';
- probe.append(panel);nav.append(probe);
- const w=panel.offsetWidth,h=panel.offsetHeight;probe.remove();
  try{
-  if(w&&h&&window.V3LiquidGlass.engine==='blink')window.V3LiquidGlass.prewarmGlassMap({...moreOptics(),width:w,height:h,radius:Math.min(18,w/2,h/2)});
-  prepareMoreSurface();
+  if(CSS.supports('selector(details::details-content)')){
+   // Prepare the actual layer, not just a measurement copy. Its closed state
+   // stays transparent and inert while the real SVG filter decodes.
+   prepareMoreSurface();
+  }else{
+   // Legacy details engines cannot lay out closed content; retain map prewarming.
+   const probe=more.cloneNode(false),panel=morePanel.cloneNode(true);
+   probe.open=true;probe.inert=true;probe.setAttribute('aria-hidden','true');
+   probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;transition:none;';
+   panel.querySelectorAll('.lg-surface,.more-cursor-pill').forEach(n=>n.remove());
+   panel.style.cssText='transform:none;transition:none;opacity:0;';
+   probe.append(panel);nav.append(probe);
+   const w=panel.offsetWidth,h=panel.offsetHeight;probe.remove();
+   if(w&&h&&window.V3LiquidGlass.engine==='blink')window.V3LiquidGlass.prewarmGlassMap({...moreOptics(),width:w,height:h,radius:Math.min(18,w/2,h/2)});
+   prepareMoreSurface();
+  }
  }catch(error){console.warn('Dropdown optical glass warmup fallback',error);discardMoreGlass();}
 }
 function queueMoreWarmup(){
@@ -2622,7 +2657,7 @@ function syncMoreGlass(){
  morePanel.inert=!more.open;
  if(!canUseMoreGlass()){discardMoreGlass();return;}
  if(more.open){
-  try{prepareMoreSurface();moreSurface.resume();}
+  try{prepareMoreSurface();moreSurface.resume({reuseFilter:true});}
   catch(error){console.warn('Dropdown optical glass fallback',error);discardMoreGlass();}
  }else if(moreSurface){
   const park=()=>{if(!more.open)moreSurface?.suspend();};
