@@ -32,6 +32,19 @@
 [data-theme=light] .hero .label{background:var(--accent);color:var(--accent-ink)}
 .mark svg{display:block;width:19px;height:23px}
 .more>summary{display:flex;align-items:center;justify-content:center;gap:5px}.more-chevron,.backtop svg{display:block;flex-shrink:0}.backtop{padding:0;place-items:center}
+/* Back to top follows the navbar material, with its own spring hover cursor. */
+.backtop{isolation:isolate}
+.backtop>svg{position:relative;z-index:2;pointer-events:none}
+:root[data-navbar-style=liquid] .backtop{background:var(--glass-tint);border-color:var(--glass-edge);box-shadow:0 7px 26px var(--glass-shade);-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%)}
+:root[data-navbar-style=optical] .backtop{background:var(--lg-tint);border-color:var(--glass-edge);-webkit-backdrop-filter:var(--lg-fallback);backdrop-filter:var(--lg-fallback)}
+:root[data-navbar-style=optical] .backtop.has-optical-glass{opacity:1;transition:none;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.backtop.has-optical-glass>.lg-surface{pointer-events:none}
+.backtop.has-optical-glass>.lg-surface>.lg-surface__glass{-webkit-backdrop-filter:var(--lg-fallback);backdrop-filter:var(--lg-fallback)}
+.backtop.has-optical-glass>svg,.backtop.has-optical-glass>.lg-surface>span{opacity:0;transition:opacity .2s}
+.backtop.has-optical-glass.visible>svg,.backtop.has-optical-glass.visible>.lg-surface>span{opacity:1}
+.backtop>.backtop-cursor{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:50%;opacity:0;transform:scale(.35);background:var(--lg-indicator);border:1px solid var(--glass-edge);box-shadow:var(--lg-shadow-1),inset 0 1px 1px var(--glass-glint);-webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25)}
+:root[data-theme=dark] .backtop.has-backtop-cursor>svg{color:#fff;mix-blend-mode:difference}
+
 .email-copy{border:0;font-family:inherit}.copy-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,18px);z-index:40;display:flex;align-items:center;gap:11px;max-width:calc(100% - 32px);padding:12px 18px 12px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:100px;box-shadow:0 8px 30px #0003;font-size:14px;font-weight:700;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s,visibility .25s}.copy-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.copy-toast .toast-icon{width:26px;height:26px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#2d9b57;color:white}.copy-toast.error .toast-icon{background:#b55151}.copy-toast .toast-icon svg{display:block}@media(prefers-reduced-motion:reduce){.copy-toast{transition:none}}
 .nav-actions .icon-btn{padding:0;flex:0 0 40px;box-sizing:border-box;appearance:none;align-self:center}.nav-actions .icon-btn svg{display:block;width:20px;height:20px;margin:0}.nav-actions .palette{display:flex;align-items:center;flex:0 0 40px}
 body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1,h2,h3{font-family:var(--v3-heading-font,"Plus Jakarta Sans",system-ui,sans-serif)}.hero.no-photo{grid-template-columns:1fr}.about-item+.about-item{margin-top:24px}.project-image{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin:8px 0 12px}.v3-title-link:hover{text-decoration:underline;text-underline-offset:4px}.v3-title-link span{font-size:.65em}.research-status{display:block}.research-status h3{font-size:17px;letter-spacing:-.02em}.research-status .action{margin-top:12px}.metric{font-size:26px;display:block}.extra:first-of-type{padding-top:76px}.paper.extra{padding-top:52px}[data-spacing=compact] section{padding-block:44px}[data-spacing=compact] .hero{padding-bottom:42px}[data-spacing=compact] .card{padding:20px}[data-portrait=soft] .portrait img{border-radius:24px}[data-portrait=circle] .portrait img{border-radius:50%;aspect-ratio:1;flex:0 1 auto;height:auto;margin:auto}[data-feature-project=false] .grid>.project-card:first-child{grid-column:auto;background:var(--panel);color:var(--ink);--muted:var(--paper-muted);--line:var(--paper-line)}[data-feature-project=false] .grid>.project-card:first-child h3{font-size:clamp(21px,2vw,27px)}[data-feature-project=false] .grid>.project-card:first-child .action span{background:var(--accent);color:var(--accent-ink)}
@@ -2772,7 +2785,38 @@ const desktopLinks=[...nav.querySelectorAll('a')];
 const targets=[...new Set(desktopLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean))].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 for(const target of targets){const original=desktopLinks.find(a=>a.getAttribute('href')==='#'+target.id);const item=original.cloneNode(true);item.className='mobile-nav-link';nav.append(item)}
 const links=[...nav.querySelectorAll('a')];const topBtn=document.querySelector('.backtop');
-const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();topBtn.classList.toggle('visible',window.scrollY>600);
+let backtopSurface=null,backtopShown=false,backtopHover=false,backtopFocus=false,backtopSpring=null;
+if(navCursorEnabled){
+ const api=window.V3LiquidGlass,pill=document.createElement('span');pill.className='backtop-cursor';pill.setAttribute('aria-hidden','true');topBtn.prepend(pill);topBtn.classList.add('has-backtop-cursor');
+ backtopSpring=api.createSpring(0,value=>{
+  const p=Math.max(0,value);pill.style.transform='scale('+(.35+.65*p)+')';pill.style.opacity=String(Math.min(1,p*1.65));
+ },{stiffness:380,damping:30});
+ const refresh=()=>backtopSpring.set(backtopShown&&(backtopHover||backtopFocus)?1:0,{immediate:!backtopShown});
+ topBtn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){backtopHover=true;refresh()}});
+ topBtn.addEventListener('pointerleave',()=>{backtopHover=false;refresh()});
+ topBtn.addEventListener('pointercancel',()=>{backtopHover=false;refresh()});
+ topBtn.addEventListener('focus',()=>{backtopFocus=topBtn.matches(':focus-visible');refresh()});
+ topBtn.addEventListener('blur',()=>{backtopFocus=false;refresh()});
+}
+function prepareBacktopGlass(){
+ if(backtopSurface||root.dataset.navbarStyle!=='optical'||!window.V3LiquidGlass)return;
+ try{
+  const api=window.V3LiquidGlass;api.injectStyles();backtopSurface=new api.Surface(topBtn,{radius:Infinity,bleed:8,optics:moreOptics()});
+  backtopSurface.attach();topBtn.classList.add('has-optical-glass');backtopSurface.resume({reuseFilter:true});if(!backtopShown)backtopSurface.suspend();
+ }catch(error){console.warn('Back-to-top optical glass fallback',error);backtopSurface?.detach();backtopSurface?.root?.remove();backtopSurface=null;topBtn.classList.remove('has-optical-glass')}
+}
+function syncBacktopVisibility(){
+ const show=window.scrollY>600;
+ if(show===backtopShown)return;
+ backtopShown=show;topBtn.classList.toggle('visible',show);
+ if(show){prepareBacktopGlass();backtopSurface?.resume({reuseFilter:true});}
+ else{backtopHover=backtopFocus=false;backtopSpring?.set(0,{immediate:true});backtopSurface?.suspend();}
+}
+// Prepare only after load so the hidden button adds no startup/scroll overhead.
+const warmBacktop=()=>{if('requestIdleCallback' in window)requestIdleCallback(prepareBacktopGlass,{timeout:2500});else setTimeout(prepareBacktopGlass,500)};
+if(document.readyState==='complete')warmBacktop();else window.addEventListener('load',warmBacktop,{once:true});
+
+const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();syncBacktopVisibility();
  // Keep the floating header and back-to-top threshold responsive, but defer the
  // section scan and cursor layout until the collapse's final scroll notification.
  if(root.classList.contains('mobile-card-collapsing'))return;
