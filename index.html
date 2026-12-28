@@ -264,6 +264,7 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 @media(prefers-reduced-motion:reduce){.top .nav .menu-glyph>span{transition:none}}
 @media(min-width:801px){.top .nav .navlinks>a.mobile-nav-link{display:none}}
 /* Mobile navigation: keep glass geometry aligned with the expanded rounded rectangle. */
+@property --mobile-nav-link-offset{syntax:"<length>";inherits:true;initial-value:0px}
 @media(max-width:800px){
  /* Preserve the collapsed header's flow height so the dropdown overlays the page. */
  .top{height:78px}
@@ -272,12 +273,21 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
  :root[data-navbar-style=standard] .top .nav:has(.navlinks.open){border-radius:20px;background:var(--header);border-color:var(--line);box-shadow:0 7px 24px #00000018;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
  .top .nav.has-optical-glass:has(.navlinks.open){background:transparent;border-color:var(--glass-edge);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  .top .nav .navlinks.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:4px 8px;padding:10px 0 2px;max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}
- .top .nav .navlinks.mobile-menu-animating{overflow:hidden;align-content:start;transform-origin:top center}
+ .top .nav .navlinks.mobile-menu-animating{overflow:hidden;align-content:start}
+ /* The menu's clipping boundary stays beneath the icon row. Only the content
+    slides inside that boundary, never the grid or its selected highlight. */
+ .top .nav .navlinks.mobile-menu-animating>a.mobile-nav-link{transform:translateY(var(--mobile-nav-link-offset,0px))}
  .top .nav .navlinks.mobile-menu-closing{pointer-events:none}
  .top .nav .navlinks>lg-navbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;width:100%}
  .top .nav .navlinks>a,.top .nav .navlinks>lg-navbar>a,.top .nav .navlinks>.more>summary{display:flex;min-width:0;min-height:44px;height:auto;align-items:center;justify-content:flex-start;line-height:1.3;padding:10px 12px;font-size:13px;border-radius:14px}
  .top .nav .navlinks>a:not(.mobile-nav-link),.top .nav .navlinks>.more{display:none}
  .top .nav .navlinks>a.mobile-nav-link{white-space:normal;overflow-wrap:anywhere}
+ /* Mobile uses one static glass selection, not the desktop moving cursor.
+    Override synthesized touch hover so it cannot leave a second highlight. */
+ .top .nav .navlinks>a.mobile-nav-link:hover{background:transparent;color:var(--muted)}
+ .top .nav .navlinks>a.mobile-nav-link:is([aria-current=location],:active,:focus-visible,.mobile-menu-selected){background:var(--lg-indicator);color:var(--lg-text);box-shadow:var(--lg-shadow-1),inset 0 0 0 1px var(--glass-edge),inset 0 1px 1px var(--glass-glint)}
+ .top .nav .navlinks:has(>a.mobile-nav-link:active)>a.mobile-nav-link[aria-current=location]:not(:active),
+ .top .nav .navlinks.mobile-menu-closing:has(>a.mobile-menu-selected)>a.mobile-nav-link:not(.mobile-menu-selected){background:transparent;color:var(--muted);box-shadow:none}
 }
 @media(max-width:800px){@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top .nav:has(.navlinks.open):not(.has-optical-glass){background:var(--header)}}}
 .contact-box .btn{gap:9px}.contact-box .contact-icon{display:block;width:18px;height:18px;flex:0 0 18px}
@@ -2625,23 +2635,23 @@ function toggleMenu(open){
  const wasOpen=menu.getAttribute('aria-expanded')==='true';
  if(wasOpen===open&&!mobileMenuAnimation)return;
  menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');
- if(open)more.open=false;
+ if(open){more.open=false;nav.querySelector('.mobile-menu-selected')?.classList.remove('mobile-menu-selected')}
  const mobile=mobileNavbar.matches;
  if(!open&&mobile&&nav.contains(document.activeElement))menu.focus({preventScroll:true});
  nav.inert=mobile&&!open;
- const finish=()=>{mobileMenuAnimation=null;nav.classList.remove('mobile-menu-animating','mobile-menu-closing');nav.classList.toggle('open',open)};
+ const finish=()=>{mobileMenuAnimation=null;nav.classList.remove('mobile-menu-animating','mobile-menu-closing');nav.classList.toggle('open',open);nav.querySelector('.mobile-menu-selected')?.classList.remove('mobile-menu-selected')};
  if(!mobile||themeMotion.matches||!nav.animate){
   if(mobileMenuAnimation){mobileMenuAnimation.onfinish=null;mobileMenuAnimation.cancel()}
   finish();return;
  }
  const laidOut=nav.classList.contains('open');
  const styles=getComputedStyle(nav),gap=getComputedStyle(nav.parentElement).rowGap;
- const collapsed={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',marginTop:'-'+(parseFloat(gap)||0)+'px',opacity:0,transform:'translateY(-16px)'};
- const current=laidOut?{height:styles.height,paddingTop:styles.paddingTop,paddingBottom:styles.paddingBottom,borderTopWidth:styles.borderTopWidth,marginTop:styles.marginTop,opacity:styles.opacity,transform:styles.transform}:collapsed;
+ const collapsed={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',marginTop:'-'+(parseFloat(gap)||0)+'px',opacity:0,'--mobile-nav-link-offset':'-16px'};
+ const current=laidOut?{height:styles.height,paddingTop:styles.paddingTop,paddingBottom:styles.paddingBottom,borderTopWidth:styles.borderTopWidth,marginTop:styles.marginTop,opacity:styles.opacity,'--mobile-nav-link-offset':styles.getPropertyValue('--mobile-nav-link-offset').trim()||'0px'}:collapsed;
  if(mobileMenuAnimation){mobileMenuAnimation.onfinish=null;mobileMenuAnimation.cancel();mobileMenuAnimation=null}
  nav.classList.add('open','mobile-menu-animating');nav.classList.toggle('mobile-menu-closing',!open);
  const full=getComputedStyle(nav);
- const expanded={height:full.height,paddingTop:full.paddingTop,paddingBottom:full.paddingBottom,borderTopWidth:full.borderTopWidth,marginTop:full.marginTop,opacity:1,transform:'translateY(0)'};
+ const expanded={height:full.height,paddingTop:full.paddingTop,paddingBottom:full.paddingBottom,borderTopWidth:full.borderTopWidth,marginTop:full.marginTop,opacity:1,'--mobile-nav-link-offset':'0px'};
  const rootStyles=getComputedStyle(root),ease=rootStyles.getPropertyValue('--dropdown-open-ease').trim()||'cubic-bezier(.16,1,.3,1)';
  const duration=open?parseFloat(rootStyles.getPropertyValue('--dropdown-open-duration'))||250:160;
  // Animate the visible menu's height, so the existing glass surface follows
@@ -2659,6 +2669,9 @@ menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true');nav.add
  const href=link.getAttribute('href');
  if(!mobileNavbar.matches&&more.contains(link)&&href?.startsWith('#')&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)beginMoreJump(href);
  else cancelMoreJump();
+ if(mobileNavbar.matches&&link.classList.contains('mobile-nav-link')&&!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  nav.querySelector('.mobile-menu-selected')?.classList.remove('mobile-menu-selected');link.classList.add('mobile-menu-selected');
+ }
  toggleMenu(false);more.open=false;
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.palette'))palette(false);if(!e.target.closest('details.more'))more.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){palette(false);toggleMenu(false);more.open=false}});
