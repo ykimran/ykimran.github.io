@@ -254,8 +254,8 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top.is-floating .nav:not(.has-optical-glass){background:color-mix(in srgb,var(--header) var(--morph-percent),transparent)}}
 /* Mobile hamburger morph matches the main portfolio. */
 .top .nav .menu-btn{padding:0;flex-shrink:0;place-items:center}
-.top .nav .menu-glyph{display:grid;position:relative;width:20px;height:18px;flex-shrink:0}
-.top .nav .menu-glyph>span{position:absolute;left:0;width:20px;height:2px;top:8px;background:currentColor;border-radius:2px;transition:transform 240ms ease,opacity 160ms ease}
+.top .nav .menu-glyph{display:grid;position:relative;width:18px;height:18px;flex-shrink:0}
+.top .nav .menu-glyph>span{position:absolute;left:0;width:18px;height:2px;top:8px;background:currentColor;border-radius:2px;transition:transform 240ms ease,opacity 160ms ease}
 .top .nav .menu-glyph>span:first-child{transform:translateY(-6px)}
 .top .nav .menu-glyph>span:last-child{transform:translateY(6px)}
 .top .nav .menu-btn[aria-expanded="true"] .menu-glyph>span:first-child{transform:rotate(45deg)}
@@ -265,11 +265,15 @@ body{font-family:var(--v3-body-font,"Plus Jakarta Sans",system-ui,sans-serif)}h1
 @media(min-width:801px){.top .nav .navlinks>a.mobile-nav-link{display:none}}
 /* Mobile navigation: keep glass geometry aligned with the expanded rounded rectangle. */
 @media(max-width:800px){
+ /* Preserve the collapsed header's flow height so the dropdown overlays the page. */
+ .top{height:78px}
  .top .nav:has(.navlinks.open){border-radius:28px;background:var(--glass-tint);border-color:var(--glass-edge);box-shadow:0 10px 32px var(--glass-shade);-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%)}
  .top .nav:has(.navlinks.open)::before{opacity:.85}
  :root[data-navbar-style=standard] .top .nav:has(.navlinks.open){border-radius:20px;background:var(--header);border-color:var(--line);box-shadow:0 7px 24px #00000018;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
  .top .nav.has-optical-glass:has(.navlinks.open){background:transparent;border-color:var(--glass-edge);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  .top .nav .navlinks.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:4px 8px;padding:10px 0 2px;max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}
+ .top .nav .navlinks.mobile-menu-animating{overflow:hidden;align-content:start;transform-origin:top center}
+ .top .nav .navlinks.mobile-menu-closing{pointer-events:none}
  .top .nav .navlinks>lg-navbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;width:100%}
  .top .nav .navlinks>a,.top .nav .navlinks>lg-navbar>a,.top .nav .navlinks>.more>summary{display:flex;min-width:0;min-height:44px;height:auto;align-items:center;justify-content:flex-start;line-height:1.3;padding:10px 12px;font-size:13px;border-radius:14px}
  .top .nav .navlinks>a:not(.mobile-nav-link),.top .nav .navlinks>.more{display:none}
@@ -2616,8 +2620,39 @@ const paletteOpen=()=>paletteMenu.dataset.open==='true';
 function applyAccent(){paletteItems.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===(root.dataset.accent||'lilac'))));paletteCursor?.setActive(paletteItems.findIndex(b=>b.getAttribute('aria-pressed')==='true'));syncThemeColor()}applyAccent();
 function palette(open){if(open===paletteOpen())return;if(!open&&paletteMenu.contains(document.activeElement))paletteBtn.focus({preventScroll:true});paletteMenu.dataset.open=String(open);paletteMenu.inert=!open;paletteBtn.setAttribute('aria-expanded',String(open));syncPaletteGlass();if(open)paletteCursor?.refresh();else paletteCursor?.reset()}
 paletteBtn.onclick=()=>palette(!paletteOpen());paletteMenu.onclick=e=>{let b=e.target.closest('button[data-accent]');if(!b)return;root.dataset.accent=b.dataset.accent;save('portfolio-v3-accent',root.dataset.accent);applyAccent();palette(false);paletteBtn.focus()};
-function toggleMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');if(open)more.open=false}
-menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));nav.addEventListener('click',e=>{
+let mobileMenuAnimation=null;
+function toggleMenu(open){
+ const wasOpen=menu.getAttribute('aria-expanded')==='true';
+ if(wasOpen===open&&!mobileMenuAnimation)return;
+ menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+ if(open)more.open=false;
+ const mobile=mobileNavbar.matches;
+ if(!open&&mobile&&nav.contains(document.activeElement))menu.focus({preventScroll:true});
+ nav.inert=mobile&&!open;
+ const finish=()=>{mobileMenuAnimation=null;nav.classList.remove('mobile-menu-animating','mobile-menu-closing');nav.classList.toggle('open',open)};
+ if(!mobile||themeMotion.matches||!nav.animate){
+  if(mobileMenuAnimation){mobileMenuAnimation.onfinish=null;mobileMenuAnimation.cancel()}
+  finish();return;
+ }
+ const laidOut=nav.classList.contains('open');
+ const styles=getComputedStyle(nav),gap=getComputedStyle(nav.parentElement).rowGap;
+ const collapsed={height:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',marginTop:'-'+(parseFloat(gap)||0)+'px',opacity:0,transform:'translateY(-16px)'};
+ const current=laidOut?{height:styles.height,paddingTop:styles.paddingTop,paddingBottom:styles.paddingBottom,borderTopWidth:styles.borderTopWidth,marginTop:styles.marginTop,opacity:styles.opacity,transform:styles.transform}:collapsed;
+ if(mobileMenuAnimation){mobileMenuAnimation.onfinish=null;mobileMenuAnimation.cancel();mobileMenuAnimation=null}
+ nav.classList.add('open','mobile-menu-animating');nav.classList.toggle('mobile-menu-closing',!open);
+ const full=getComputedStyle(nav);
+ const expanded={height:full.height,paddingTop:full.paddingTop,paddingBottom:full.paddingBottom,borderTopWidth:full.borderTopWidth,marginTop:full.marginTop,opacity:1,transform:'translateY(0)'};
+ const rootStyles=getComputedStyle(root),ease=rootStyles.getPropertyValue('--dropdown-open-ease').trim()||'cubic-bezier(.16,1,.3,1)';
+ const duration=open?parseFloat(rootStyles.getPropertyValue('--dropdown-open-duration'))||250:160;
+ // Animate the visible menu's height, so the existing glass surface follows
+ // its outline, instead of fading the glass-bearing navbar as a whole.
+ try{
+  const animation=nav.animate([current,open?expanded:collapsed],{duration,easing:open?ease:'cubic-bezier(.4,0,1,1)',fill:'both'});
+  mobileMenuAnimation=animation;
+  animation.onfinish=()=>{if(mobileMenuAnimation!==animation)return;finish();animation.cancel()};
+ }catch(error){finish()}
+}
+menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true');nav.addEventListener('click',e=>{
  const link=e.target.closest('a');if(!link)return;
  // A More link loses its hover/focus when the dropdown closes. Keep its
  // navbar target stable until the resulting native smooth scroll settles.
@@ -2681,7 +2716,8 @@ mobileNavbar.addEventListener('change',cancelMoreJump);
 more.addEventListener('toggle',()=>navCursor?.refresh());
 mobileNavbar.addEventListener('change',()=>navCursor?.reset());
 if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
-mobileNavbar.addEventListener('change',()=>{if(!mobileNavbar.matches&&nav.classList.contains('open'))toggleMenu(false);if(mobileNavbar.matches)more.open=false;if(opticalSurface?.mode){opticalSurface.radius=mobileNavbar.matches?28:Infinity;opticalSurface.update()}});
+mobileNavbar.addEventListener('change',()=>{if(!mobileNavbar.matches){toggleMenu(false);nav.inert=false}else{more.open=false;nav.inert=menu.getAttribute('aria-expanded')!=='true'}if(opticalSurface?.mode){opticalSurface.radius=mobileNavbar.matches?28:Infinity;opticalSurface.update()}});
+nav.inert=mobileNavbar.matches&&menu.getAttribute('aria-expanded')!=='true';
 // Prepare the dropdown optical surface in idle time, then reuse it between openings.
 const morePanel=more.querySelector('.more-menu');let moreSurface=null,moreGlassCloseTimer=0,moreWarmPending=false;
 const moreMotion=matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)');
