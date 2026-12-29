@@ -548,6 +548,7 @@ function renderLensMap(options = {}, scale = 1) {
   const hw = p.width / 2;
   const hh = p.height / 2;
   const r = Math.max(0, Math.min(p.radius, hw, hh));
+  const normalBlendLimit = Math.min(hw, hh) - r;
   const bezel = Math.max(0.5, p.bezel * Math.min(hw, hh));
   const table = profileTable(p.curvature, p.ior);
   const N = table.length - 1;
@@ -577,10 +578,26 @@ function renderLensMap(options = {}, scale = 1) {
       const alpha = Math.min(1, Math.max(0, 0.5 - dist / aa));
       if (alpha <= 0) continue; // transparent: composited over neutral grey in the filter
 
-      // Outward normal on |p| (points away from the centre).
+      const inset = Math.max(0, -dist);
+
+      // The exact SDF normal jumps at the interior bisector of two straight
+      // sides, even though the glass still bends light there. Regularize the
+      // positive components inside the lens; the smoothing vanishes at the
+      // actual perimeter, so its radius and rim optics remain unchanged.
+      // Full-radius pills/circles already have a continuous curved normal.
+      const blend = Math.min(inset * 0.65, normalBlendLimit);
+      const softness = blend + Math.max(0, -Math.max(qx, qy));
       let nx;
       let ny;
-      if (qx > 0 && qy > 0) {
+      if (blend > 0 && Math.min(qx, qy) > -softness && Math.min(qx, qy) < softness) {
+        // Quadratic positive-part smoothing is C1 at both ends. Normalizing
+        // keeps the original bend magnitude instead of blurring the map.
+        const smoothX = qx >= softness ? qx : (qx + softness) ** 2 / (4 * softness);
+        const smoothY = qy >= softness ? qy : (qy + softness) ** 2 / (4 * softness);
+        const length = Math.hypot(smoothX, smoothY);
+        nx = smoothX / length;
+        ny = smoothY / length;
+      } else if (qx > 0 && qy > 0) {
         nx = ox / corner;
         ny = oy / corner;
       } else if (qx > qy) {
@@ -591,7 +608,6 @@ function renderLensMap(options = {}, scale = 1) {
         ny = 1;
       }
 
-      const inset = Math.max(0, -dist);
       const s = inset / bezel;
       const m = s >= 1 ? 0 : table[Math.min(N, Math.round(s * N))];
       // Convex glass samples from further inside (towards the centre) near the rim.
