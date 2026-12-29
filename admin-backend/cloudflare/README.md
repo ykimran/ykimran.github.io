@@ -20,7 +20,10 @@ The editor's existing baseline check and GitHub blob SHA protect against stale w
    origin, with no path. Do not commit these values or copy Vercel session secrets.
 5. Verify owner login, non-owner rejection, editor loading, and session sign-out.
 6. Put the verified `/admin` URL in `/edit/hosts.json` under `cloudflare`, then merge
-   the prepared branch. `https://ykimran.github.io/?edit` opens the host chooser.
+   the prepared branch. After verification, set the Cloudflare production branch to
+   `main` so Cloudflare and Vercel deploy the same shared editor. A push to `main`
+   triggers the next production build. `https://ykimran.github.io/?edit` opens the
+   host chooser.
 
 Vercel deployment protection does not transfer to Cloudflare. The Worker itself
 requires GitHub owner ID `85554274` for every editor/content request. An optional
