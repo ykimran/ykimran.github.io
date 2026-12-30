@@ -77,10 +77,10 @@ function render(){
 }
 function portfolioSEO(d){
  const web='https://ykimran.github.io/', name=String(d.name||'').trim()||'Imran Yakub Ali';
- const siteName=name==='Imran Yakub Ali'?'Imran Yakub':name;
+ const siteName=name, alternateName=name==='Imran Yakub Ali'?'Imran Yakub':'';
  const intro=String(d.intro||'').trim().replace(/\s+/g,' ');
  const lead=(intro.match(/^.*?[.!?](?=\s|$)/)?.[0]||intro).trim();
- const description=[name+(siteName!==name?' ('+siteName+')':''),lead].filter(Boolean).join(' — ');
+ const description=[name+(alternateName?' ('+alternateName+')':''),lead].filter(Boolean).join(' — ');
  const sameAs=[...new Set((Array.isArray(d.links)?d.links:[]).map(link=>{
   try{
    const u=new URL(link.url), host=u.hostname.toLowerCase();
@@ -90,8 +90,8 @@ function portfolioSEO(d){
   }catch{}
   return '';
  }).filter(Boolean))];
- const person={'@type':'Person','@id':web+'#person',name,url:web,...(siteName!==name?{alternateName:siteName}:{}),...(intro?{description:intro}:{}),...(sameAs.length?{sameAs}:{}),mainEntityOfPage:{'@id':web+'#profile'}};
- const website={'@context':'https://schema.org','@type':'WebSite','@id':web+'#website',name:siteName,...(siteName!==name?{alternateName:name}:{}),url:web,description,publisher:{'@id':web+'#person'}};
+ const person={'@type':'Person','@id':web+'#person',name,url:web,...(alternateName?{alternateName}:{}),...(intro?{description:intro}:{}),...(sameAs.length?{sameAs}:{}),mainEntityOfPage:{'@id':web+'#profile'}};
+ const website={'@context':'https://schema.org','@type':'WebSite','@id':web+'#website',name:siteName,...(alternateName?{alternateName}:{}),url:web,description,publisher:{'@id':web+'#person'}};
  const profile={'@context':'https://schema.org','@type':'ProfilePage','@id':web+'#profile',name,url:web,description,isPartOf:{'@id':web+'#website'},mainEntity:person};
  return {name,siteName,description,web,website,profile};
 }

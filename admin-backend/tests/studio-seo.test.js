@@ -14,7 +14,9 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 
 test('the homepage statically identifies the same person under both names',()=>{
  assert.equal(seo.name,'Imran Yakub Ali');
- assert.equal(seo.siteName,'Imran Yakub');
+ assert.equal(seo.siteName,'Imran Yakub Ali');
+ assert.equal(seo.website.alternateName,'Imran Yakub');
+ assert.match(html,/<meta property="og:site_name" content="Imran Yakub Ali">/);
  assert.match(seo.description,/^Imran Yakub Ali \(Imran Yakub\)/);
  assert.deepEqual(renderSchema('website-schema'),plain(seo.website));
  assert.deepEqual(renderSchema('profile-schema'),plain(seo.profile));
@@ -52,6 +54,7 @@ test('publishing preserves metadata and reuses legacy schema without duplicate e
  context.writePortfolioSEO(doc,data);
  context.writePortfolioSEO(doc,data);
  assert.equal(doc.title,'Imran Yakub Ali');
+ assert.equal(doc.head.querySelector('meta[property="og:site_name"]').attrs.content,'Imran Yakub Ali');
  assert.equal(nodes.filter(n=>n.tag==='script').length,2);
  assert.equal(nodes.filter(n=>n.tag==='meta').length,9);
  assert.equal(legacy.id,'website-schema');
@@ -64,4 +67,17 @@ test('user-entered text cannot terminate the JSON-LD script',()=>{
  const text=doc.getElementById('profile-schema').textContent;
  assert.doesNotMatch(text,/<\/script>/);
  assert.equal(JSON.parse(text).mainEntity.description,'<script>alert(1)</script>');
+});
+
+test('Notepad search metadata identifies the same site and author without changing app branding',()=>{
+ const page=readFileSync(new URL('../../notepad/index.html',import.meta.url),'utf8');
+ assert.match(page,/<title>Notepad by Imran<\/title>/);
+ assert.match(page,/<meta property="og:site_name" content="Imran Yakub Ali">/);
+ assert.match(page,/<meta property="og:title" content="Notepad by Imran">/);
+ assert.match(page,/<meta name="twitter:title" content="Notepad by Imran">/);
+ const app=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(app.name,'Notepad');
+ assert.ok(app.alternateName.includes('Notepad by Imran'));
+ assert.equal(app.author['@id'],seo.profile.mainEntity['@id']);
+ assert.equal(app.author.name,seo.name);
 });
