@@ -35,7 +35,16 @@ export async function githubContent(token,method='GET',body,version='main'){
  if(!response.ok){const e=Error(response.status===409?'The repository changed. Export a backup and refresh.':response.status===401||response.status===403?'GitHub access expired or was denied. Sign out and sign in again.':'GitHub is unavailable. Your draft is safe.');e.status=response.status===409?409:502;throw e;}
  return response.json();
 }
-function page(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Portfolio Studio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#1b1c20;color:#f8f8fa;font:16px/1.8 'Plus Jakarta Sans',sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(560px,calc(100% - 44px));padding:48px 0}small{color:#c8b9ff;letter-spacing:3px;font-size:11px}h1{font-size:clamp(38px,9vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600}p{color:#b6b5c0}a,button{display:inline-block;background:#c8b9ff;color:#25203b;border:0;border-radius:100px;padding:14px 22px;text-decoration:none;font:600 14px 'Plus Jakarta Sans',sans-serif}code{overflow-wrap:anywhere;color:#c8b9ff}li{margin-bottom:10px}.secondary{background:none;color:#c8b9ff;padding-left:0}</style></head><body><main><small>YK / PRIVATE CONTENT STUDIO</small>${body}</main></body></html>`;}
+// The editor runs on a different hostname than the public portfolio.
+const DASHBOARD_ICONS='<link rel="icon" href="https://ykimran.github.io/favicon.ico?v=5-rounded" sizes="any"><link rel="icon" type="image/png" sizes="64x64" href="https://ykimran.github.io/favicon.png?v=4-rounded">';
+function dashboardShell(source){
+ return source.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,head=>{
+  const cleaned=head.replace(/<link\b[^>]*>/gi,tag=>/\brel\s*=\s*(?:"(?:shortcut\s+)?icon"|'(?:shortcut\s+)?icon'|icon(?=\s|>))/i.test(tag)?'':tag)
+   .replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,'');
+  return cleaned.replace(/<\/head>/i,'<title>Portfolio Studio</title>'+DASHBOARD_ICONS+'</head>');
+ });
+}
+function page(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Portfolio Studio</title>${DASHBOARD_ICONS}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#1b1c20;color:#f8f8fa;font:16px/1.8 'Plus Jakarta Sans',sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(560px,calc(100% - 44px));padding:48px 0}small{color:#c8b9ff;letter-spacing:3px;font-size:11px}h1{font-size:clamp(38px,9vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600}p{color:#b6b5c0}a,button{display:inline-block;background:#c8b9ff;color:#25203b;border:0;border-radius:100px;padding:14px 22px;text-decoration:none;font:600 14px 'Plus Jakarta Sans',sans-serif}code{overflow-wrap:anywhere;color:#c8b9ff}li{margin-bottom:10px}.secondary{background:none;color:#c8b9ff;padding-left:0}</style></head><body><main><small>YK / PRIVATE CONTENT STUDIO</small>${body}</main></body></html>`;}
 function reply(body,status=200,type='text/html; charset=utf-8'){return new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"}});}
 const json=(value,status=200)=>reply(JSON.stringify(value),status,'application/json; charset=utf-8');
 export async function handle(request,{env=process.env,loadStudio}={}){
@@ -68,7 +77,7 @@ export async function handle(request,{env=process.env,loadStudio}={}){
   const file=await githubContent(token),source=Buffer.from(file.content,'base64').toString('utf8');
   const {js,css}=loadStudio?await loadStudio():{js:await readFile(new URL('../private/studio.js',import.meta.url),'utf8'),css:await readFile(new URL('../private/studio.css',import.meta.url),'utf8')};
   const extra=`<script id="public-template" type="application/json">${JSON.stringify(source).replace(/</g,'\\u003c')}</script><style>${css}</style><script>${js}</script>`;
-  return reply(source.replace('</body>',extra+'</body>'));
+  return reply(dashboardShell(source).replace('</body>',extra+'</body>'));
  }
  if(request.method==='GET'){const version=url.searchParams.get('version')||'main';if(!['main','v0.1','v0.2','v2','v3'].includes(version))return json({error:'Unknown preview version.'},400);return json(await githubContent(token,'GET',undefined,version));}
  if(request.method!=='PUT')return json({error:'Method not allowed'},405);

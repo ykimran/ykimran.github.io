@@ -57,3 +57,20 @@ test('analytics requests require the owner session and valid ranges; missing cre
  const res=await handle(new Request(origin+'/api/analytics',{headers}),{env:{AUTH_SECRET:process.env.AUTH_SECRET,AUTH_GITHUB_ID:process.env.AUTH_GITHUB_ID,AUTH_GITHUB_SECRET:process.env.AUTH_GITHUB_SECRET,APP_ORIGIN:origin}});
  assert.equal(res.status,503);assert.equal(res.headers.get('cache-control'),'no-store, private');
 });
+test('dashboard shell uses portfolio-hosted favicons and title without changing the public export template',async()=>{
+ const publicSource='<html><head><title>Public name</title><link rel="icon" href="/favicon.ico"><link rel="icon" href="/favicon.png"></head><body><script id="portfolio-data" type="application/json">{}</script></body></html>';
+ const oldFetch=global.fetch;
+ global.fetch=async()=>Response.json({content:Buffer.from(publicSource).toString('base64'),sha:'a'.repeat(40)});
+ try{
+  const response=await handle(new Request(origin+'/admin',{headers:{cookie:await cookie()}}),{loadStudio:async()=>({js:'',css:''})});
+  const body=await response.text(),head=body.match(/<head>[\s\S]*?<\/head>/)[0];
+  assert.match(head,/<title>Portfolio Studio<\/title>/);
+  assert.match(head,/https:\/\/ykimran\.github\.io\/favicon\.ico/);
+  assert.match(head,/https:\/\/ykimran\.github\.io\/favicon\.png/);
+  assert.doesNotMatch(head,/href="\/favicon/);
+  const embedded=JSON.parse(body.match(/<script id="public-template" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(embedded,publicSource);
+  const login=await(await handle(new Request(origin+'/login'))).text();
+  assert.match(login,/https:\/\/ykimran\.github\.io\/favicon\.ico/);
+ }finally{global.fetch=oldFetch;}
+});
