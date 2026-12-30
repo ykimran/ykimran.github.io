@@ -75,11 +75,58 @@ function render(){
  menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));};
  nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');});
 }
+function portfolioSEO(d){
+ const web='https://ykimran.github.io/', name=String(d.name||'').trim()||'Imran Yakub Ali';
+ const siteName=name==='Imran Yakub Ali'?'Imran Yakub':name;
+ const intro=String(d.intro||'').trim().replace(/\s+/g,' ');
+ const lead=(intro.match(/^.*?[.!?](?=\s|$)/)?.[0]||intro).trim();
+ const description=[name+(siteName!==name?' ('+siteName+')':''),lead].filter(Boolean).join(' — ');
+ const sameAs=[...new Set((Array.isArray(d.links)?d.links:[]).map(link=>{
+  try{
+   const u=new URL(link.url), host=u.hostname.toLowerCase();
+   if(u.protocol!=='https:'||u.username||u.password)return '';
+   if((host==='www.linkedin.com'||host==='linkedin.com')&&/^\/in\/[^/]+\/?$/.test(u.pathname))return u.origin+u.pathname;
+   if(host==='github.com'&&/^\/[a-z0-9-]+\/?$/i.test(u.pathname))return u.origin+u.pathname;
+  }catch{}
+  return '';
+ }).filter(Boolean))];
+ const person={'@type':'Person','@id':web+'#person',name,url:web,...(siteName!==name?{alternateName:siteName}:{}),...(intro?{description:intro}:{}),...(sameAs.length?{sameAs}:{}),mainEntityOfPage:{'@id':web+'#profile'}};
+ const website={'@context':'https://schema.org','@type':'WebSite','@id':web+'#website',name:siteName,...(siteName!==name?{alternateName:name}:{}),url:web,description,publisher:{'@id':web+'#person'}};
+ const profile={'@context':'https://schema.org','@type':'ProfilePage','@id':web+'#profile',name,url:web,description,isPartOf:{'@id':web+'#website'},mainEntity:person};
+ return {name,siteName,description,web,website,profile};
+}
+function writePortfolioSEO(doc,d){
+ const seo=portfolioSEO(d);
+ doc.title=seo.name;
+ function meta(attribute,key,value){
+  let node=doc.head.querySelector('meta['+attribute+'="'+key+'"]');
+  if(!node){node=doc.createElement('meta');node.setAttribute(attribute,key);doc.head.append(node);}
+  node.setAttribute('content',value);
+ }
+ function schema(id,value){
+  let node=doc.getElementById(id);
+  if(!node)node=Array.from(doc.head.querySelectorAll('script[type="application/ld+json"]')).find(script=>{try{return JSON.parse(script.textContent)['@type']===value['@type'];}catch{return false;}});
+  if(!node){node=doc.createElement('script');node.type='application/ld+json';doc.head.append(node);}
+  node.id=id;
+  node.textContent=JSON.stringify(value,null,2).replace(/</g,'\\u003c');
+ }
+ meta('name','description',seo.description);
+ meta('property','og:site_name',seo.siteName);
+ meta('property','og:type','website');
+ meta('property','og:title',seo.name);
+ meta('property','og:description',seo.description);
+ meta('property','og:url',seo.web);
+ meta('name','twitter:card','summary');
+ meta('name','twitter:title',seo.name);
+ meta('name','twitter:description',seo.description);
+ schema('website-schema',seo.website);
+ schema('profile-schema',seo.profile);
+}
 function serialize(sourceTemplate=template){
  const doc=new DOMParser().parseFromString(sourceTemplate,'text/html');
  doc.getElementById('portfolio-data').textContent=JSON.stringify(data).replace(/</g,'\\u003c');
  const footer=doc.querySelector('.foot-links');if(footer)footer.innerHTML=footerMarkup(data);
- doc.title=data.name;doc.querySelector('meta[name="description"]').content=data.intro;
+ writePortfolioSEO(doc,data);
  return '<!doctype html>\n'+doc.documentElement.outerHTML;
 }
 render();
