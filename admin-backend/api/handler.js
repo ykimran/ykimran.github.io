@@ -34,6 +34,58 @@ export async function githubContent(token,method='GET',body,version='main'){
  if(!response.ok){const e=Error(response.status===409?'The repository changed. Export a backup and refresh.':response.status===401||response.status===403?'GitHub access expired or was denied. Sign out and sign in again.':'GitHub is unavailable. Your draft is safe.');e.status=response.status===409?409:502;throw e;}
  return response.json();
 }
+// Backup operations are confined to media files in this portfolio repository.
+const BACKUP_FILE_LIMIT=3000000, BACKUP_REQUEST_LIMIT=4100000, BACKUP_COUNT_LIMIT=100;
+export function backupAssetPath(path){
+ return typeof path==='string'&&path.length<=240&&/^(?:assets\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*|)(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*)\.(?:jpe?g|png|webp|gif|avif|pdf|ico|bmp)$/i.test(path)&&path.split('/').every(p=>p!=='.'&&p!=='..');
+}
+function mediaMatches(path,a){
+ const tag=(offset,len)=>a.subarray(offset,offset+len).toString('ascii');
+ if(a.length<8)return false;
+ let type='';
+ if(a[0]===255&&a[1]===216&&a[2]===255)type='jpg';
+ else if(a[0]===137&&tag(1,3)==='PNG'&&a[4]===13&&a[5]===10&&a[6]===26&&a[7]===10)type='png';
+ else if(tag(0,4)==='RIFF'&&tag(8,4)==='WEBP')type='webp';
+ else if(['GIF87a','GIF89a'].includes(tag(0,6)))type='gif';
+ else if(tag(0,5)==='%PDF-')type='pdf';
+ else if(tag(4,4)==='ftyp'&&['avif','avis'].includes(tag(8,4)))type='avif';
+ else if(a[0]===0&&a[1]===0&&a[2]===1&&a[3]===0)type='ico';
+ else if(tag(0,2)==='BM')type='bmp';
+ return !!type&&path.toLowerCase().replace(/\.jpeg$/,'.jpg').endsWith('.'+type);
+}
+const backupSHA=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
+const gitRoot='https://api.github.com/repos/'+REPO+'/';
+const backupGitPath=path=>path.split('/').map(encodeURIComponent).join('/');
+async function backupGit(token,path,{method='GET',body,raw=false}={}){
+ const response=await fetch(gitRoot+path,{method,headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+token.githubToken,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'ykimran-portfolio-admin',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+ if(!response.ok){
+  const conflict=[409,422].includes(response.status);
+  const e=Error(conflict?'The repository changed. Refresh the dashboard before publishing.':response.status===404?'A referenced backup file was not found.':response.status===401||response.status===403?'GitHub access expired or was denied. Sign out and sign in again.':'GitHub is unavailable. Your draft is safe.');
+  e.status=conflict?409:response.status===404?404:502;throw e;
+ }
+ if(raw){
+  if(Number(response.headers.get('content-length'))>BACKUP_FILE_LIMIT){const e=Error('Referenced file exceeds 3 MB.');e.status=413;throw e;}
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(bytes.length>BACKUP_FILE_LIMIT){const e=Error('Referenced file exceeds 3 MB.');e.status=413;throw e;}
+  return bytes;
+ }
+ return response.json();
+}
+async function publishWithAssets(token,body,content){
+ // Only an explicit Publish request stages the media blobs and advances main. The
+ // final tree update is atomic, and force=false prevents overwriting a newer commit.
+ const head=(await backupGit(token,'git/ref/heads/main')).object.sha;
+ if(!backupSHA(head))throw Error('Invalid repository reference.');
+ const current=await backupGit(token,'contents/index.html?ref='+head);
+ if(current.sha!==body.sha){const e=Error('The repository changed. Refresh the dashboard before publishing.');e.status=409;throw e;}
+ const base=(await backupGit(token,'git/commits/'+head)).tree.sha;
+ const tree=[{path:'index.html',mode:'100644',type:'blob',content},...body.assets.map(a=>({path:a.path,mode:'100644',type:'blob',sha:a.sha}))];
+ const next=await backupGit(token,'git/trees',{method:'POST',body:{base_tree:base,tree}});
+ const commit=await backupGit(token,'git/commits',{method:'POST',body:{message:'Restore portfolio content and backup files',tree:next.sha,parents:[head]}});
+ await backupGit(token,'git/refs/heads/main',{method:'PATCH',body:{sha:commit.sha,force:false}});
+ return commit.sha;
+}
+
 function page(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Portfolio Studio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#1b1c20;color:#f8f8fa;font:16px/1.8 'Plus Jakarta Sans',sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(560px,calc(100% - 44px));padding:48px 0}small{color:#c8b9ff;letter-spacing:3px;font-size:11px}h1{font-size:clamp(38px,9vw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600}p{color:#b6b5c0}a,button{display:inline-block;background:#c8b9ff;color:#25203b;border:0;border-radius:100px;padding:14px 22px;text-decoration:none;font:600 14px 'Plus Jakarta Sans',sans-serif}code{overflow-wrap:anywhere;color:#c8b9ff}li{margin-bottom:10px}.secondary{background:none;color:#c8b9ff;padding-left:0}</style></head><body><main><small>YK / PRIVATE CONTENT STUDIO</small>${body}</main></body></html>`;}
 function reply(body,status=200,type='text/html; charset=utf-8'){return new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"}});}
 const json=(value,status=200)=>reply(JSON.stringify(value),status,'application/json; charset=utf-8');
@@ -62,13 +114,33 @@ export async function handle(request,{env=process.env,loadStudio}={}){
   const extra=`<script id="public-template" type="application/json">${JSON.stringify(source).replace(/</g,'\\u003c')}</script><style>${css}</style><script>${js}</script>`;
   return reply(source.replace('</body>',extra+'</body>'));
  }
+ if(request.method==='GET'&&url.searchParams.has('asset')){
+  const asset=url.searchParams.get('asset');
+  if(!backupAssetPath(asset))return json({error:'Invalid backup file path.'},400);
+  const bytes=await backupGit(token,'contents/'+backupGitPath(asset)+'?ref=main',{raw:true});
+  if(!mediaMatches(asset,Buffer.from(bytes)))return json({error:'Referenced file is not supported media.'},400);
+  return reply(bytes,200,'application/octet-stream');
+ }
  if(request.method==='GET'){const version=url.searchParams.get('version')||'main';if(!['main','v0.1','v0.2','v2','v3'].includes(version))return json({error:'Unknown preview version.'},400);return json(await githubContent(token,'GET',undefined,version));}
+ if(request.method==='POST'){
+  if(request.headers.get('origin')!==allowedOrigin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid backup publishing request origin.'},403);
+  let asset;try{const raw=await request.text();if(raw.length>BACKUP_REQUEST_LIMIT)return json({error:'Backup file is too large.'},413);asset=JSON.parse(raw);}catch{return json({error:'Invalid backup file request.'},400);}
+  if(!asset||!backupAssetPath(asset.path)||typeof asset.content!=='string'||asset.content.length>4000000||asset.content.length%4!==0||!(/^[A-Za-z0-9+/]+={0,2}$/).test(asset.content))return json({error:'Invalid backup file.'},400);
+  const bytes=Buffer.from(asset.content,'base64');
+  if(bytes.length>BACKUP_FILE_LIMIT||!mediaMatches(asset.path,bytes))return json({error:'Invalid or oversized backup media.'},400);
+  const blob=await backupGit(token,'git/blobs',{method:'POST',body:{content:asset.content,encoding:'base64'}});
+  return json({sha:blob.sha});
+ }
  if(request.method!=='PUT')return json({error:'Method not allowed'},405);
  if(request.headers.get('origin')!==allowedOrigin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid publishing request origin.'},403);
  let body;try{const raw=await request.text();if(raw.length>1500000)return json({error:'Website is too large.'},413);body=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}
- if(typeof body.content!=='string'||typeof body.sha!=='string'||!/^[a-f0-9]{40}$/.test(body.sha)||!/^[A-Za-z0-9+/=]+$/.test(body.content))return json({error:'Invalid website content.'},400);
+ if(!body||typeof body.content!=='string'||typeof body.sha!=='string'||!/^[a-f0-9]{40}$/.test(body.sha)||!/^[A-Za-z0-9+/=]+$/.test(body.content))return json({error:'Invalid website content.'},400);
  const content=Buffer.from(body.content,'base64').toString('utf8');
  if(Buffer.byteLength(content)>1000000||!content.includes('id="portfolio-data"'))return json({error:'Invalid or oversized portfolio file.'},400);
+ if(body.assets!==undefined){
+  if(!Array.isArray(body.assets)||!body.assets.length||body.assets.length>BACKUP_COUNT_LIMIT||body.assets.some(a=>!a||!backupAssetPath(a.path)||!backupSHA(a.sha))||new Set(body.assets.map(a=>a.path)).size!==body.assets.length)return json({error:'Invalid restored asset list.'},400);
+  return json({commit_sha:await publishWithAssets(token,body,content)});
+ }
  const saved=await githubContent(token,'PUT',{message:'Update portfolio from authenticated content studio',content:body.content,sha:body.sha,branch:'main'});
  return json({commit_sha:saved.commit.sha});
 }
@@ -84,7 +156,7 @@ export default async function handler(req,res){
   let body;
   if(req.method!=='GET'&&req.method!=='HEAD'){
    if(req.body!==undefined)body=typeof req.body==='string'||Buffer.isBuffer(req.body)?req.body:headers.get('content-type')?.includes('application/x-www-form-urlencoded')?new URLSearchParams(req.body).toString():JSON.stringify(req.body);
-   else{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>1500000){res.statusCode=413;res.end('Request too large');return;}chunks.push(chunk);}body=Buffer.concat(chunks);}
+   else{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>(req.method==='POST'?BACKUP_REQUEST_LIMIT:1500000)){res.statusCode=413;res.end('Request too large');return;}chunks.push(chunk);}body=Buffer.concat(chunks);}
   }
   const response=await handle(new Request(target,{method:req.method,headers,body}));
   res.statusCode=response.status;for(const [key,value]of response.headers)if(key!=='set-cookie')res.setHeader(key,value);
@@ -92,4 +164,5 @@ export default async function handler(req,res){
   res.end(Buffer.from(await response.arrayBuffer()));
  }catch(error){console.error('Dashboard request failed:',error.status||'internal');res.statusCode=error.status||500;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:error.status?error.message:'The dashboard could not complete the request. Your draft is safe.'}));}
 }
+
 
