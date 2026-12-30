@@ -153,42 +153,70 @@ const analyticsMetrics=[
  {key:'ctr',label:'Average CTR',format:v=>v.toFixed(1)+'%',color:'#37a988'},
  {key:'position',label:'Average position',format:v=>v.toFixed(1),color:'#d78b48'}
 ];
-let analyticsDays=30,analyticsMetric='clicks',analyticsDemo=true;
-function analyticsExample(days){
- const end=new Date();end.setUTCHours(0,0,0,0);end.setUTCDate(end.getUTCDate()-3);
- const rows=Array.from({length:days*2},(_,i)=>{
-  const offset=i-days*2+1,date=new Date(end);date.setUTCDate(date.getUTCDate()+offset);
-  const clicks=Math.max(3,Math.round(25+(offset+180)*.25+18*Math.sin(offset*.45)+10*Math.cos(offset*1.1)));
-  const impressions=Math.round(clicks*(21+4*Math.sin(offset*.21))+120);
-  return {date,clicks,impressions,ctr:clicks/impressions*100,position:Math.max(1,9-offset*.02+1.5*Math.sin(offset*.22))};
- });
- return {current:rows.slice(days),previous:rows.slice(0,days)};
-}
-function analyticsSummary(rows){
- const clicks=rows.reduce((n,r)=>n+r.clicks,0),impressions=rows.reduce((n,r)=>n+r.impressions,0);
- return {clicks,impressions,ctr:impressions?clicks/impressions*100:0,position:impressions?rows.reduce((n,r)=>n+r.position*r.impressions,0)/impressions:0};
+let analyticsDays=30,analyticsMetric='clicks';
+const analyticsEntries=new Map(),analyticsPending=new Set(),analyticsErrors=new Map();
+const analyticsFormat=(m,v)=>Number.isFinite(v)?m.format(v):'—';
+const analyticsDate=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+async function loadAnalytics(force=false){
+ const days=analyticsDays,entry=analyticsEntries.get(days);
+ if(analyticsPending.has(days)||(!force&&entry&&Date.now()-entry.loadedAt<300000))return;
+ analyticsPending.add(days);analyticsErrors.delete(days);if(tab==='analytics'&&analyticsDays===days)showFields();
+ try{
+  const response=await fetch('/api/analytics?days='+days+(force?'&refresh=1':''),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(27000)});
+  const result=await response.json().catch(()=>null);
+  if(!response.ok)throw Error(response.status===401?'Your dashboard session expired. Sign out and sign in again.':result?.error||'Could not retrieve Search Console data.');
+  if(!result||result.days!==days||!Array.isArray(result.daily)||!result.summary||!result.comparison||!result.range?.current||!result.breakdowns)throw Error('Invalid Search Console response.');
+  analyticsEntries.set(days,{data:result,loadedAt:Date.now()});
+ }catch(error){analyticsErrors.set(days,error.name==='TimeoutError'?'Search Console took too long to respond. Try refreshing.':error.message||'Could not retrieve Search Console data.');}
+ finally{analyticsPending.delete(days);if(tab==='analytics'&&analyticsDays===days)showFields();}
 }
 function analyticsChart(rows,metric){
  const definition=analyticsMetrics.find(m=>m.key===metric);
- const max=Math.max(1,...rows.map(r=>r[metric])),step=Math.pow(10,Math.floor(Math.log10(max/4)));
+ const values=rows.map(r=>r[metric]).filter(Number.isFinite);
+ if(!values.length)return '<div class="analytics-empty">No reported data for this metric in the selected period.</div>';
+ const max=Math.max(...values,metric==='clicks'||metric==='impressions'?4:1),step=Math.pow(10,Math.floor(Math.log10(max/4)));
  const top=Math.ceil(max/(step*4))*step*4;
- const points=rows.map((r,i)=>[i/(rows.length-1)*1000,300-r[metric]/top*300]);
- const path=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+ const points=rows.map((r,i)=>Number.isFinite(r[metric])?[i/Math.max(1,rows.length-1)*1000,300-r[metric]/top*300]:null);
+ const path=points.map((p,i)=>p?((i&&points[i-1])?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2):'').join(' ');
  const ticks=Array.from({length:5},(_,i)=>definition.format(top*(4-i)/4));
- const dateLabel=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
- return `<div class="analytics-chart" style="--chart-color:${definition.color}"><div class="analytics-axis">${ticks.map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="analytics-plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="${esc(definition.label)} trend for the last ${rows.length} days, example data"><title>${esc(definition.label)} over time (example data)</title>${[0,75,150,225,300].map(y=>`<line x1="0" y1="${y}" x2="1000" y2="${y}" class="analytics-gridline" vector-effect="non-scaling-stroke"/>`).join('')}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor"><title>${dateLabel(rows[i].date)}: ${definition.format(rows[i][metric])}</title></circle>`).join('')}</svg><div class="analytics-dates">${[0,.25,.5,.75,1].map(f=>`<span>${dateLabel(rows[Math.round(f*(rows.length-1))].date)}</span>`).join('')}</div></div></div>`;
+ return `<div class="analytics-chart" style="--chart-color:${definition.color}"><div class="analytics-axis">${ticks.map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="analytics-plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="${esc(definition.label)} trend over ${rows.length} days"><title>${esc(definition.label)} over time</title>${[0,75,150,225,300].map(y=>`<line x1="0" y1="${y}" x2="1000" y2="${y}" class="analytics-gridline" vector-effect="non-scaling-stroke"/>`).join('')}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>${points.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="currentColor"><title>${analyticsDate(rows[i].date)}: ${definition.format(rows[i][metric])}</title></circle>`:'').join('')}</svg><div class="analytics-dates">${[0,.25,.5,.75,1].map(f=>`<span>${analyticsDate(rows[Math.round(f*(rows.length-1))].date)}</span>`).join('')}</div></div></div>`;
+}
+function analyticsChange(m,summary,comparison){
+ const current=summary[m.key],previous=comparison[m.key];
+ if(!Number.isFinite(current)||!Number.isFinite(previous))return '<span class="analytics-change">No comparable data</span>';
+ const delta=current-previous;
+ if(delta===0)return '<span class="analytics-change">No change</span>';
+ if(!previous&&m.key!=='ctr')return '<span class="analytics-change positive">New activity</span>';
+ const better=m.key==='position'?delta<0:delta>0;
+ const amount=m.key==='position'?Math.abs(delta).toFixed(1)+' places '+(better?'better':'worse'):m.key==='ctr'?Math.abs(delta).toFixed(1)+' pp':(Math.abs(delta/previous)*100).toFixed(1)+'%';
+ return `<span class="analytics-change ${better?'positive':'negative'}">${delta>0?'↑':'↓'} ${amount}</span>`;
+}
+const analyticsCountryCodes={"ABW":"AW","AFG":"AF","AGO":"AO","AIA":"AI","ALA":"AX","ALB":"AL","AND":"AD","ARE":"AE","ARG":"AR","ARM":"AM","ASM":"AS","ATA":"AQ","ATF":"TF","ATG":"AG","AUS":"AU","AUT":"AT","AZE":"AZ","BDI":"BI","BEL":"BE","BEN":"BJ","BES":"BQ","BFA":"BF","BGD":"BD","BGR":"BG","BHR":"BH","BHS":"BS","BIH":"BA","BLM":"BL","BLR":"BY","BLZ":"BZ","BMU":"BM","BOL":"BO","BRA":"BR","BRB":"BB","BRN":"BN","BTN":"BT","BVT":"BV","BWA":"BW","CAF":"CF","CAN":"CA","CCK":"CC","CHE":"CH","CHL":"CL","CHN":"CN","CIV":"CI","CMR":"CM","COD":"CD","COG":"CG","COK":"CK","COL":"CO","COM":"KM","CPV":"CV","CRI":"CR","CUB":"CU","CUW":"CW","CXR":"CX","CYM":"KY","CYP":"CY","CZE":"CZ","DEU":"DE","DJI":"DJ","DMA":"DM","DNK":"DK","DOM":"DO","DZA":"DZ","ECU":"EC","EGY":"EG","ERI":"ER","ESH":"EH","ESP":"ES","EST":"EE","ETH":"ET","FIN":"FI","FJI":"FJ","FLK":"FK","FRA":"FR","FRO":"FO","FSM":"FM","GAB":"GA","GBR":"GB","GEO":"GE","GGY":"GG","GHA":"GH","GIB":"GI","GIN":"GN","GLP":"GP","GMB":"GM","GNB":"GW","GNQ":"GQ","GRC":"GR","GRD":"GD","GRL":"GL","GTM":"GT","GUF":"GF","GUM":"GU","GUY":"GY","HKG":"HK","HMD":"HM","HND":"HN","HRV":"HR","HTI":"HT","HUN":"HU","IDN":"ID","IMN":"IM","IND":"IN","IOT":"IO","IRL":"IE","IRN":"IR","IRQ":"IQ","ISL":"IS","ISR":"IL","ITA":"IT","JAM":"JM","JEY":"JE","JOR":"JO","JPN":"JP","KAZ":"KZ","KEN":"KE","KGZ":"KG","KHM":"KH","KIR":"KI","KNA":"KN","KOR":"KR","KWT":"KW","LAO":"LA","LBN":"LB","LBR":"LR","LBY":"LY","LCA":"LC","LIE":"LI","LKA":"LK","LSO":"LS","LTU":"LT","LUX":"LU","LVA":"LV","MAC":"MO","MAF":"MF","MAR":"MA","MCO":"MC","MDA":"MD","MDG":"MG","MDV":"MV","MEX":"MX","MHL":"MH","MKD":"MK","MLI":"ML","MLT":"MT","MMR":"MM","MNE":"ME","MNG":"MN","MNP":"MP","MOZ":"MZ","MRT":"MR","MSR":"MS","MTQ":"MQ","MUS":"MU","MWI":"MW","MYS":"MY","MYT":"YT","NAM":"NA","NCL":"NC","NER":"NE","NFK":"NF","NGA":"NG","NIC":"NI","NIU":"NU","NLD":"NL","NOR":"NO","NPL":"NP","NRU":"NR","NZL":"NZ","OMN":"OM","PAK":"PK","PAN":"PA","PCN":"PN","PER":"PE","PHL":"PH","PLW":"PW","PNG":"PG","POL":"PL","PRI":"PR","PRK":"KP","PRT":"PT","PRY":"PY","PSE":"PS","PYF":"PF","QAT":"QA","REU":"RE","ROU":"RO","RUS":"RU","RWA":"RW","SAU":"SA","SDN":"SD","SEN":"SN","SGP":"SG","SGS":"GS","SHN":"SH","SJM":"SJ","SLB":"SB","SLE":"SL","SLV":"SV","SMR":"SM","SOM":"SO","SPM":"PM","SRB":"RS","SSD":"SS","STP":"ST","SUR":"SR","SVK":"SK","SVN":"SI","SWE":"SE","SWZ":"SZ","SXM":"SX","SYC":"SC","SYR":"SY","TCA":"TC","TCD":"TD","TGO":"TG","THA":"TH","TJK":"TJ","TKL":"TK","TKM":"TM","TLS":"TL","TON":"TO","TTO":"TT","TUN":"TN","TUR":"TR","TUV":"TV","TWN":"TW","TZA":"TZ","UGA":"UG","UKR":"UA","UMI":"UM","URY":"UY","USA":"US","UZB":"UZ","VAT":"VA","VCT":"VC","VEN":"VE","VGB":"VG","VIR":"VI","VNM":"VN","VUT":"VU","WLF":"WF","WSM":"WS","YEM":"YE","ZAF":"ZA","ZMB":"ZM","ZWE":"ZW"};
+function analyticsLabel(name,type){
+ if(type==='countries'){
+  try{const code=analyticsCountryCodes[name.toUpperCase()];if(code)return new Intl.DisplayNames(['en'],{type:'region'}).of(code);}catch{}
+  return name.toUpperCase();
+ }
+ if(type==='devices')return name.charAt(0).toUpperCase()+name.slice(1).toLowerCase();
+ if(type==='pages'){try{const url=new URL(name);if(url.origin==='https://ykimran.github.io')return url.pathname+url.search;}catch{}}
+ return name;
+}
+function analyticsBreakdown(label,items,type){
+ const peak=Math.max(1,...items.map(item=>item.clicks));
+ return `<div class="analytics-breakdown"><h3>${label}</h3>${items.length?items.map(item=>`<div class="analytics-breakdown-row"><div><span title="${esc(item.name)}">${esc(analyticsLabel(item.name,type))}</span><strong>${Math.round(item.clicks).toLocaleString('en-US')}</strong></div><div class="analytics-track"><span style="width:${Math.min(100,Math.max(0,item.clicks/peak*100))}%"></span></div></div>`).join(''):'<p class="analytics-note">No rows reported.</p>'}</div>`;
+}
+function analyticsSitemaps(items){
+ if(items===null)return '<div class="analytics-sitemaps"><h3>Sitemaps</h3><p class="analytics-note">Sitemap status is temporarily unavailable.</p></div>';
+ return `<div class="analytics-sitemaps"><h3>Sitemaps</h3>${items.length?items.map(s=>`<div class="analytics-sitemap-row"><div><strong>${esc(s.path)}</strong><p class="analytics-note">Last read: ${s.lastDownloaded?esc(new Date(s.lastDownloaded).toLocaleDateString()):'Not yet read'} · ${s.warnings} warnings · ${s.errors} errors</p></div><span class="analytics-badge">${s.errors?'Errors':s.isPending?'Pending':s.lastDownloaded?'Read':'Not yet read'}</span></div>`).join(''):'<p class="analytics-note">No submitted sitemaps.</p>'}</div>`;
 }
 function analyticsFields(){
- const {current,previous}=analyticsExample(analyticsDays),summary=analyticsSummary(current),comparison=analyticsSummary(previous);
- const change=(m)=>{
-  const delta=m.key==='position'?comparison.position-summary.position:summary[m.key]-comparison[m.key];
-  const amount=m.key==='position'?Math.abs(delta).toFixed(1)+' places':(Math.abs(delta)/(comparison[m.key]||1)*100).toFixed(1)+'%';
-  return `<span class="analytics-change ${delta>=0?'positive':'negative'}">${delta>=0?'↑':'↓'} ${amount}</span>`;
- };
- const card=(m)=>`<button type="button" class="analytics-metric" data-analytics-metric="${m.key}" aria-pressed="${analyticsMetric===m.key}" ${analyticsDemo?'':'disabled'}><span>${m.label}</span><strong>${analyticsDemo?m.format(summary[m.key]):'—'}</strong>${analyticsDemo?change(m):''}</button>`;
+ const report=analyticsEntries.get(analyticsDays)?.data,loading=analyticsPending.has(analyticsDays),error=analyticsErrors.get(analyticsDays);
+ const summary=report?.summary,comparison=report?.comparison;
+ const card=m=>`<button type="button" class="analytics-metric" data-analytics-metric="${m.key}" aria-pressed="${analyticsMetric===m.key}" ${report?'':'disabled'}><span>${m.label}</span><strong>${analyticsFormat(m,summary?.[m.key])}</strong>${report?analyticsChange(m,summary,comparison):''}</button>`;
  const metric=analyticsMetrics.find(m=>m.key===analyticsMetric);
- const breakdown=(label,items)=>`<div class="analytics-breakdown"><h3>${label}</h3>${items.map(([name,share])=>`<div class="analytics-breakdown-row"><div><span>${esc(name)}</span><strong>${Math.round(summary.clicks*share/100).toLocaleString('en-US')}</strong></div><div class="analytics-track"><span style="width:${share}%"></span></div></div>`).join('')}</div>`;
- return `<div class="analytics-page"><div class="analytics-head"><div><h2>Website Analytics</h2><p>Google Search Console · Google Search performance</p></div><a class="button analytics-external" href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fykimran.github.io%2F" target="_blank" rel="noopener noreferrer">Open Search Console ↗</a></div><div class="analytics-panel"><div class="analytics-toolbar"><div><label for="analytics-range">Date range</label><select id="analytics-range" aria-label="Date range">${[7,30,90].map(d=>`<option value="${d}" ${analyticsDays===d?'selected':''}>Last ${d} days</option>`).join('')}</select></div><span class="analytics-badge">${analyticsDemo?'Demo data':'Not connected'}</span></div><p class="analytics-note">${analyticsDemo?'Illustrative data only · Change compared with the previous '+analyticsDays+' days.':'Connect Search Console to display your actual search performance.'}</p><div class="analytics-metrics">${analyticsMetrics.map(card).join('')}</div><div class="analytics-trend"><h3>${metric.label} over time</h3>${analyticsDemo?analyticsChart(current,analyticsMetric):'<div class="analytics-empty">No search performance data connected yet.</div>'}</div><div class="analytics-details">${analyticsDemo?breakdown('Top pages · clicks',[['/',56],['/notepad/',32],['/v0.1/',8],['/v0.2/',4]])+breakdown('Devices · clicks',[['Mobile',62],['Desktop',35],['Tablet',3]])+breakdown('Top search queries · clicks',[['imran yakub',43],['ykimran notepad',25],['eee portfolio',12],['Other example queries',20]])+breakdown('Countries · clicks',[['Bangladesh',71],['India',13],['United States',9],['Other',7]]):'<div class="analytics-empty">Page, query, country and device breakdowns will appear when connected.</div>'}</div></div><div class="analytics-footer"><p>Search Console measures Google Search activity, not all website visits or on-site clicks. No tracking script is installed on your website.</p><button type="button" id="analytics-demo-toggle">${analyticsDemo?'Hide demo data':'Show demo data'}</button></div></div>`;
+ const note=report?`${analyticsDate(report.range.current.startDate)} – ${analyticsDate(report.range.current.endDate)} · Compared with the previous ${analyticsDays} days · Google Search data may be delayed.`:loading?'Retrieving your Search Console data…':error?'Refresh to try again.':'Open Analytics to load your Search Console data.';
+ const breakdowns=report?.breakdowns;
+ return `<div class="analytics-page"><div class="analytics-head"><div><h2>Website Analytics</h2><p>Google Search Console · Google Search performance</p></div><a class="button analytics-external" href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fykimran.github.io%2F" target="_blank" rel="noopener noreferrer">Open Search Console ↗</a></div><div class="analytics-panel"><div class="analytics-toolbar"><div><label for="analytics-range">Date range</label><select id="analytics-range" aria-label="Date range">${[7,30,90].map(d=>`<option value="${d}" ${analyticsDays===d?'selected':''}>Last ${d} days</option>`).join('')}</select></div><div><span class="analytics-badge" role="status">${loading?'Refreshing…':error?(report?'Cached data':'Unavailable'):report?'Connected':'Not loaded'}</span><button type="button" id="analytics-refresh" ${loading?'disabled':''} aria-label="Refresh Search Console analytics">↻ Refresh</button></div></div><p class="analytics-note">${esc(note)}</p>${error?`<div class="analytics-error" role="alert">${esc(error)}</div>`:''}<div class="analytics-metrics">${analyticsMetrics.map(card).join('')}</div><div class="analytics-trend"><h3>${metric.label} over time</h3>${report?analyticsChart(report.daily,analyticsMetric):`<div class="analytics-empty">${loading?'Loading your search performance…':'No search performance data available.'}</div>`}</div>${report?`<div class="analytics-details">${analyticsBreakdown('Top pages · clicks',breakdowns.pages,'pages')}${analyticsBreakdown('Devices · clicks',breakdowns.devices,'devices')}${analyticsBreakdown('Top search queries · clicks',breakdowns.queries,'queries')}${analyticsBreakdown('Countries · clicks',breakdowns.countries,'countries')}</div><p class="analytics-note">Top rows returned by Google; breakdowns may omit anonymized or lower-volume results. Blank chart days have no reported data.</p>${analyticsSitemaps(report.sitemaps)}`:''}</div><div class="analytics-footer"><p>Search Console measures Google Search activity, not all website visits or on-site clicks. No tracking script is installed on your website.</p>${report?`<p>Last refreshed: ${esc(new Date(report.updatedAt).toLocaleString())}</p>`:''}</div></div>`;
 }
 
 function showFields(){
@@ -206,7 +234,7 @@ function showFields(){
 }
 fields.addEventListener('input',e=>{const input=e.target,path=input.dataset.path;if(!path||(input.type==='radio'&&!input.checked))return;setPath(path,input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value);if(path==='v3Style.navbarStyle'){const frost=fields.querySelector('#navbar-frost');if(frost)frost.hidden=input.value!=='optical';}if(path==='v3Style.navbarFrost'){const value=fields.querySelector('#navbar-frost-value');if(value)value.textContent=input.value+'%';}if(path.startsWith('footerVersionLinks.')||['v3Style.theme','v3Style.navbarStyle','v3Style.animatedCursor','v3Style.navbarFrost','v3Marquee','v3PortraitCaption'].includes(path))useMainPreview();changed();});
 fields.addEventListener('change',async e=>{
- const input=e.target;if(input.id==='analytics-range'){analyticsDays=Number(input.value);showFields();fields.querySelector('#analytics-range')?.focus();return;}if(input.dataset.photo&&input.files[0]){
+ const input=e.target;if(input.id==='analytics-range'){analyticsDays=Number(input.value);showFields();loadAnalytics();fields.querySelector('#analytics-range')?.focus();return;}if(input.dataset.photo&&input.files[0]){
   try{const file=input.files[0];if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15000000)throw Error('Choose a JPG, PNG, or WebP image under 15 MB.');
    const image=await createImageBitmap(file),canvas=document.createElement('canvas');const scale=Math.min(1,720/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close();setPath(input.dataset.photo,canvas.toDataURL('image/jpeg',.82));changed();showFields();}catch(err){message(err.message);}
  }
@@ -231,7 +259,8 @@ function validate(d, allowIncomplete=false){
 fields.addEventListener('click',e=>{
  const b=e.target.closest('button');if(e.target.closest('.section-tools')?.classList?.contains('section-tools'))e.preventDefault();if(!b)return;
  if(b.disabled||'sectionGrip'in b.dataset)return;
- if(b.dataset.analyticsMetric||b.id==='analytics-demo-toggle'){if(b.dataset.analyticsMetric){analyticsMetric=b.dataset.analyticsMetric;showFields();fields.querySelector('[data-analytics-metric="'+analyticsMetric+'"]')?.focus();}else if(b.id==='analytics-demo-toggle'){analyticsDemo=!analyticsDemo;showFields();fields.querySelector('#analytics-demo-toggle')?.focus();}return;}
+ if(b.dataset.analyticsMetric){analyticsMetric=b.dataset.analyticsMetric;showFields();fields.querySelector('[data-analytics-metric="'+analyticsMetric+'"]')?.focus();return;}
+ if(b.id==='analytics-refresh'){loadAnalytics(true);return;}
  let movedItem=null,movedLink=null,movedFooterLink=null,movedSection=null,visibilitySection=null;
  if(b.dataset.clear){setPath(b.dataset.clear,'');}
  else if('addFooterLink'in b.dataset){if(data.footerVersionLinks.length>=50){message('Use up to 50 footer version links.');return;}data.footerVersionLinks.push({label:'',url:''});useMainPreview();}
@@ -296,7 +325,7 @@ fields.addEventListener('click',e=>{
   }
  }
 });
-editor.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;showFields();if(tab==='analytics')studio.scrollTop=0;});
+editor.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;showFields();if(tab==='analytics'){studio.scrollTop=0;loadAnalytics();}});
 // Pointer capture supports mouse, pen and touch without dragging the normal form fields.
 let sectionDrag=null;
 function clearSectionDrag(){

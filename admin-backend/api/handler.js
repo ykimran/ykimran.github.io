@@ -2,6 +2,7 @@ import { Auth } from '@auth/core';
 import GitHub from '@auth/core/providers/github';
 import { getToken } from '@auth/core/jwt';
 import { readFile } from 'node:fs/promises';
+import { searchConsoleAnalytics, ANALYTICS_RANGES } from './search-console.js';
 
 const REPO='ykimran/ykimran.github.io';
 const OWNER_ID='85554274';
@@ -52,9 +53,16 @@ export async function handle(request,{env=process.env,loadStudio}={}){
   const response=await Auth(request,config(env));
   response.headers.set('Cache-Control','no-store, private');return response;
  }
- if(path!=='/admin'&&path!=='/api/content')return json({error:'Not found'},404);
+ if(path!=='/admin'&&path!=='/api/content'&&path!=='/api/analytics')return json({error:'Not found'},404);
  const token=await session(request,env);
  if(!token)return path==='/admin'?Response.redirect(new URL('/',url),303):json({error:'Sign in with the owner GitHub account.'},401);
+ if(path==='/api/analytics'){
+  if(request.method!=='GET')return json({error:'Method not allowed'},405);
+  const days=Number(url.searchParams.get('days')||30);
+  if(!ANALYTICS_RANGES.includes(days))return json({error:'Choose a supported date range.'},400);
+  try{return json(await searchConsoleAnalytics(env,days,{refresh:url.searchParams.get('refresh')==='1'}));}
+  catch(error){return json({error:error.status?error.message:'Could not retrieve Search Console data.'},error.status||502);}
+ }
  if(path==='/admin'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   const file=await githubContent(token),source=Buffer.from(file.content,'base64').toString('utf8');

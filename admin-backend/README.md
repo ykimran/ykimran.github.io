@@ -17,3 +17,20 @@ The OAuth request asks for read:user and public_repo so the owner can publish. A
 ## Development
 
 Run npm ci and npm test. Tests use synthetic credentials only and do not call GitHub. Production secrets are configured only in Vercel.
+
+## Search Console analytics
+
+The owner-only Analytics tab queries Google Search Console via `/api/analytics`.
+Set the following Vercel Production environment variables (never commit their values):
+
+- `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET`: web OAuth client credentials.
+- `GSC_REFRESH_TOKEN`: refresh token from a read-only OAuth grant (`https://www.googleapis.com/auth/webmasters.readonly`).
+- `GSC_SITE_URL`: exact verified Search Console property URL (including the trailing slash for a URL-prefix property).
+
+The backend exchanges the refresh token automatically and caches reports in memory for
+five minutes per range. The dashboard loads analytics only when the tab opens; missing,
+expired or denied credentials display an error rather than simulated data. The report
+uses finalized web search data ending three days before the current Pacific date, with
+equal-length prior-period comparisons. The latest three days are omitted to account for
+Google's reporting delay. It does not track or add scripts to the public site.
+Cloudflare needs the same four GSC bindings separately if analytics is desired there.

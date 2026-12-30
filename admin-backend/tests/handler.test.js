@@ -48,3 +48,12 @@ test('GitHub sign-in starts with CSRF, state, and PKCE protection',async()=>{
  assert.equal(response.status,302);
  const target=new URL(response.headers.get('location'));assert.equal(target.origin,'https://github.com');assert.equal(target.pathname,'/login/oauth/authorize');assert.equal(target.searchParams.get('client_id'),'test-client');assert.ok(target.searchParams.get('state'));assert.ok(target.searchParams.get('code_challenge'));assert.equal(target.searchParams.get('code_challenge_method'),'S256');assert.equal(target.searchParams.get('redirect_uri'),origin+'/api/auth/callback/github');
 });
+test('analytics requests require the owner session and valid ranges; missing credentials fail closed',async()=>{
+ assert.equal((await handle(new Request(origin+'/api/analytics'))).status,401);
+ assert.equal((await handle(new Request(origin+'/api/analytics',{headers:{cookie:await cookie('123')}}))).status,401);
+ const headers={cookie:await cookie()};
+ assert.equal((await handle(new Request(origin+'/api/analytics?days=365',{headers}))).status,400);
+ assert.equal((await handle(new Request(origin+'/api/analytics',{method:'PUT',headers}))).status,405);
+ const res=await handle(new Request(origin+'/api/analytics',{headers}),{env:{AUTH_SECRET:process.env.AUTH_SECRET,AUTH_GITHUB_ID:process.env.AUTH_GITHUB_ID,AUTH_GITHUB_SECRET:process.env.AUTH_GITHUB_SECRET,APP_ORIGIN:origin}});
+ assert.equal(res.status,503);assert.equal(res.headers.get('cache-control'),'no-store, private');
+});
