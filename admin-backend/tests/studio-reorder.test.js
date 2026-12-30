@@ -11,7 +11,7 @@ function setup(){
  const calls={saved:[],preview:[],render:0,focus:0};let click;
  const parent={open:false},sameButton={disabled:false,focus(){calls.focus++}},item={open:false,closest:()=>parent,querySelector:()=>sameButton};
  const data={sections:[{id:'projects',items:[{title:'A',text:'edited description',url:'https://example.com/a'},{title:'B'},{title:'C'}]},{id:'research',items:[{title:'Upcoming paper'},{title:'Second paper'}]}]};
- const context={data,baseline:'baseline',DRAFT:'draft',previewTimer:0,fields:{addEventListener:(_,fn)=>{click=fn},querySelector:()=>item},message(){},localStorage:{setItem:(_,value)=>calls.saved.push(JSON.parse(value))},clearTimeout(){},setTimeout(fn){fn();return 1},updatePreview:()=>calls.preview.push(JSON.parse(JSON.stringify(data))),showFields:()=>calls.render++,esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
+ const context={data,baseline:'baseline',DRAFT:'draft',stagedKey:null,stagedAssets:[],previewTimer:0,fields:{addEventListener:(_,fn)=>{click=fn},querySelector:()=>item},message(){},localStorage:{setItem:(_,value)=>calls.saved.push(JSON.parse(value))},clearTimeout(){},setTimeout(fn){fn();return 1},updatePreview:()=>calls.preview.push(JSON.parse(JSON.stringify(data))),showFields:()=>calls.render++,esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
  vm.createContext(context);vm.runInContext(changed+controls+handler,context);
  return {data,calls,item,parent,context,move(value,disabled=false){click({target:{closest:()=>({dataset:{moveItem:value},disabled})}})}};
 }
@@ -35,3 +35,4 @@ test('controls expose position, escape titles, and disable unavailable direction
  const t=setup();const one=await t.context.itemOrderControls({items:[{}]},1,{title:'<Paper>'},0);assert.equal((one.match(/disabled/g)||[]).length,2);assert(one.includes('&lt;Paper&gt;'));assert(one.includes('1 of 1'));
  const middle=await t.context.itemOrderControls(t.data.sections[0],0,t.data.sections[0].items[1],1);assert(!middle.includes('disabled'));assert(middle.includes('0,1,-1'));assert(middle.includes('0,1,1'));
 });
+

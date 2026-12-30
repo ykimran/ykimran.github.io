@@ -86,6 +86,149 @@ render();
 
 const DRAFT='ykimran-portfolio-draft-v1';let tab='profile',token='',busy=false,previewTimer,publishOpen=false;
 editor.innerHTML=`<div class="studio"><div class="studio-bar"><div class="studio-brand"><small>YK / PORTFOLIO</small>Portfolio studio</div><div class="studio-actions"><button id="dashboard-theme" type="button" aria-label="Switch dashboard theme">Light mode</button><button id="preview-mode">Full preview</button><button id="download">Export website</button><button id="publish-open" class="primary">Publish changes ↗</button><button id="exit-editor">Sign out</button></div><p class="studio-status" role="status" aria-live="polite" id="status">Draft mode · Changes are private until you publish.</p></div><div class="publish-panel studio-panel" id="publish-panel" role="region" aria-label="Confirm publishing" hidden><h3>Publish changes to all three versions?</h3><div class="studio-actions"><button id="cancel-publish">Cancel</button><button id="publish-now" class="primary">Publish</button></div></div><div class="studio-layout"><aside class="studio-tabs" aria-label="Editor categories"><button data-tab="profile">Profile</button><button data-tab="typography">Fonts & style</button><button data-tab="sections">Sections & projects</button><button data-tab="connect">Connect with me</button><button data-tab="drafts">Drafts & backup</button><button data-tab="analytics">Analytics</button></aside><div id="studio-fields"></div><aside class="studio-preview phone" aria-label="Live website preview"><div class="studio-preview-title">Live preview</div><div class="studio-actions" role="group" aria-label="Portfolio design"><button data-preview-version="main" aria-pressed="true">Main</button><button data-preview-version="v0.1" aria-pressed="false">V0.1</button><button data-preview-version="v0.2" aria-pressed="false">V0.2</button></div><div class="studio-actions" role="group" aria-label="Preview screen size"><button id="phone-preview" aria-pressed="true">Phone</button><button id="wide-preview" aria-pressed="false">Desktop</button></div><div class="preview-shell"><iframe id="live-preview" title="Portfolio preview" sandbox="allow-scripts"></iframe></div><p class="help">Changes appear here as you edit. Use Full preview for more room. Publish once to update all three designs.</p></aside></div></div>`;
+// Portable content backups use a bounded, uncompressed ZIP (media is already compressed).
+const BACKUP_ORIGIN='https://ykimran.github.io';
+const BACKUP_MAX_FILE=3000000,BACKUP_MAX_TOTAL=60000000,BACKUP_MAX_COUNT=100;
+const backupEnc=new TextEncoder(),backupDec=new TextDecoder('utf-8',{fatal:true});
+const BACKUP_EXT=/\.(?:jpe?g|png|webp|gif|avif|pdf|ico|bmp)$/i;
+let stagedAssets=[],stagedKey=null,backupBusy=false;
+function backupPath(path){
+ return typeof path==='string'&&path.length<=240&&/^(?:assets\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*|)(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*)\.(?:jpe?g|png|webp|gif|avif|pdf|ico|bmp)$/i.test(path)&&path.split('/').every(p=>p!=='.'&&p!=='..');
+}
+function backupReferences(d){
+ const refs=new Map();
+ function add(target,key,image=false){const value=target?.[key];if(typeof value!=='string'||!value||value.startsWith('data:'))return;let u;try{u=new URL(value,BACKUP_ORIGIN);}catch{return;}
+  if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return;
+  if(!image&&!BACKUP_EXT.test(u.pathname))return;
+  if(!refs.has(value))refs.set(value,{source:value,url:u,image,slots:[]});
+  refs.get(value).image ||= image;refs.get(value).slots.push([target,key]);
+ }
+ add(d,'photo',true);
+ for(const s of d.sections||[])for(const a of s.items||[]){add(a,'image',true);add(a,'url');}
+ for(const l of [...(d.links||[]),...(d.footerVersionLinks||[])])add(l,'url');
+ return refs;
+}
+function backupLocalPath(url){
+ if(url.origin!==BACKUP_ORIGIN)return null;
+ try{const path=decodeURIComponent(url.pathname.slice(1));return backupPath(path)?path:null;}catch{return null;}
+}
+function backupFileType(bytes){
+ const a=bytes,tag=(offset,len)=>String.fromCharCode(...a.subarray(offset,offset+len));
+ if(a.length<8)return '';
+ if(a[0]===255&&a[1]===216&&a[2]===255)return 'jpg';
+ if(a[0]===137&&tag(1,3)==='PNG'&&a[4]===13&&a[5]===10&&a[6]===26&&a[7]===10)return 'png';
+ if(tag(0,4)==='RIFF'&&tag(8,4)==='WEBP')return 'webp';
+ if(['GIF87a','GIF89a'].includes(tag(0,6)))return 'gif';
+ if(tag(0,5)==='%PDF-')return 'pdf';
+ if(tag(4,4)==='ftyp'&&['avif','avis'].includes(tag(8,4)))return 'avif';
+ if(a[0]===0&&a[1]===0&&a[2]===1&&a[3]===0)return 'ico';
+ if(tag(0,2)==='BM')return 'bmp';
+ return '';
+}
+function backupTypeMatches(path,bytes){const type=backupFileType(bytes);return type!==''&&path.toLowerCase().replace(/\.jpeg$/,'.jpg').endsWith('.'+type);}
+async function backupHash(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+const backupCrcTable=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function backupCRC(bytes){let crc=0xffffffff;for(const b of bytes)crc=backupCrcTable[(crc^b)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
+function backupZip(entries){
+ const parts=[],central=[];let offset=0,centralSize=0;
+ for(const [name,bytes] of entries){
+  const n=backupEnc.encode(name),crc=backupCRC(bytes);
+  const h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,0x21,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,n.length,true);h.set(n,30);
+  const c=new Uint8Array(46+n.length),cv=new DataView(c.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint16(14,0x21,true);cv.setUint32(16,crc,true);cv.setUint32(20,bytes.length,true);cv.setUint32(24,bytes.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);c.set(n,46);
+  parts.push(h,bytes);central.push(c);offset+=h.length+bytes.length;centralSize+=c.length;
+ }
+ const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.size,true);ev.setUint16(10,entries.size,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+ return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+function backupUnzip(bytes){
+ if(bytes.length<22||bytes.length>BACKUP_MAX_TOTAL+2000000)throw Error('Invalid or oversized ZIP backup.');
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u16=p=>v.getUint16(p,true),u32=p=>v.getUint32(p,true);
+ const end=bytes.length-22;
+ if(u32(end)!==0x06054b50||u16(end+4)||u16(end+6)||u16(end+20)||u16(end+8)!==u16(end+10))throw Error('Use an original ZIP backup exported by this dashboard.');
+ const count=u16(end+10),start=u32(end+16),size=u32(end+12);
+ if(count<2||count>BACKUP_MAX_COUNT+2||start+size!==end)throw Error('Invalid ZIP directory.');
+ const entries=new Map();let p=start,nextLocal=0,total=0;
+ for(let i=0;i<count;i++){
+  if(p+46>end||u32(p)!==0x02014b50||u16(p+8)!==0x800||u16(p+10)!==0)throw Error('Unsupported ZIP entry.');
+  const crc=u32(p+16),length=u32(p+24),n=u16(p+28),extra=u16(p+30),comment=u16(p+32),local=u32(p+42);
+  if(u32(p+20)!==length||length>BACKUP_MAX_FILE||extra||comment||p+46+n>end||local!==nextLocal||local+30+n+length>start)throw Error('Invalid ZIP file size or layout.');
+  const name=backupDec.decode(bytes.subarray(p+46,p+46+n));
+  if(!['manifest.json','portfolio-content.json'].includes(name)&&!(name.startsWith('files/')&&backupPath(name.slice(6))))throw Error('Unexpected ZIP file path.');
+  if(entries.has(name)||u32(local)!==0x04034b50||u16(local+6)!==0x800||u16(local+8)!==0||u32(local+14)!==crc||u32(local+18)!==length||u32(local+22)!==length||u16(local+26)!==n||u16(local+28)!==0||backupDec.decode(bytes.subarray(local+30,local+30+n))!==name)throw Error('Invalid or duplicate ZIP entry.');
+  const file=bytes.slice(local+30+n,local+30+n+length);
+  if(backupCRC(file)!==crc)throw Error('ZIP file is corrupted: '+name);
+  total+=length;if(total>BACKUP_MAX_TOTAL)throw Error('Backup is too large.');
+  entries.set(name,file);nextLocal=local+30+n+length;p+=46+n;
+ }
+ if(p!==end||nextLocal!==start)throw Error('Invalid ZIP layout.');
+ return entries;
+}
+async function backupFetch(ref,localPath,pending){
+ if(localPath&&pending.has(localPath))return pending.get(localPath);
+ const url=localPath?'/api/content?asset='+encodeURIComponent(localPath):ref.url.href;
+ const r=await fetch(url,{credentials:localPath?'same-origin':'omit',cache:'no-store',signal:AbortSignal.timeout(30000),referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error('Could not download '+ref.source+' (HTTP '+r.status+').');
+ if(Number(r.headers.get('content-length'))>BACKUP_MAX_FILE)throw Error('File exceeds the 3 MB backup limit: '+ref.source);
+ const bytes=new Uint8Array(await r.arrayBuffer());
+ if(bytes.length>BACKUP_MAX_FILE||!backupFileType(bytes))throw Error('Unsupported or oversized media file: '+ref.source);
+ return bytes;
+}
+async function makeCompleteBackup(snapshot,pending,report=()=>{}){
+ const refs=backupReferences(snapshot);
+ if(refs.size>BACKUP_MAX_COUNT)throw Error('A backup can include up to 100 referenced files.');
+ const entries=new Map([['portfolio-content.json',backupEnc.encode(JSON.stringify(snapshot,null,2))]]),assets=[],known=new Map();let total=entries.get('portfolio-content.json').length;
+ for(const ref of refs.values()){
+  report('Downloading backup file '+(assets.length+1)+' of '+refs.size+'…');
+  const localPath=backupLocalPath(ref.url);
+  let bytes;try{bytes=await backupFetch(ref,localPath,pending);}catch(e){throw Error('Complete backup stopped: '+ref.source+'. '+(e.message||'Cannot access file.'));}
+  const hash=await backupHash(bytes),type=backupFileType(bytes);
+  if(!type||(ref.image&&type==='pdf'))throw Error('Unsupported media: '+ref.source);
+  const path=localPath||'assets/backup-imports/'+hash+'.'+type;
+  if(!backupTypeMatches(path,bytes))throw Error('File type does not match its name: '+ref.source);
+  if(known.has(path)&&known.get(path)!==hash)throw Error('Conflicting versions of '+path);
+  if(!known.has(path)){known.set(path,hash);entries.set('files/'+path,bytes);total+=bytes.length;}
+  if(total>BACKUP_MAX_TOTAL-100000)throw Error('Complete backup exceeds 60 MB.');
+  assets.push({source:ref.source,path,sha256:hash});
+ }
+ entries.set('manifest.json',backupEnc.encode(JSON.stringify({format:'portfolio-studio-complete',version:1,assets},null,2)));
+ return backupZip(entries);
+}
+async function readCompleteBackup(bytes,validateContent){
+ const entries=backupUnzip(bytes),manifest=JSON.parse(backupDec.decode(entries.get('manifest.json'))),candidate=JSON.parse(backupDec.decode(entries.get('portfolio-content.json')));
+ validateContent(candidate,true);
+ const refs=backupReferences(candidate);
+ if(manifest?.format!=='portfolio-studio-complete'||manifest.version!==1||!Array.isArray(manifest.assets)||manifest.assets.length!==refs.size||manifest.assets.length>BACKUP_MAX_COUNT)throw Error('Invalid complete backup manifest.');
+ const files=new Map(),seen=new Set();
+ for(const item of manifest.assets){
+  if(!item||!refs.has(item.source)||seen.has(item.source)||!backupPath(item.path)||!/^([a-f0-9]{64})$/.test(item.sha256))throw Error('Invalid backup asset mapping.');
+  const ref=refs.get(item.source),localPath=backupLocalPath(ref.url),file=entries.get('files/'+item.path);
+  if(!file||!backupTypeMatches(item.path,file)||await backupHash(file)!==item.sha256)throw Error('Missing or damaged file: '+item.path);
+  if(ref.image&&backupFileType(file)==='pdf')throw Error('Invalid image file.');
+  if(localPath?item.path!==localPath:item.path!=='assets/backup-imports/'+item.sha256+'.'+backupFileType(file))throw Error('Invalid restore destination.');
+  seen.add(item.source);files.set(item.path,file);
+  if(!localPath)for(const [target,key] of ref.slots)target[key]=BACKUP_ORIGIN+'/'+item.path;
+ }
+ if(entries.size!==files.size+2)throw Error('Backup contains unexpected files.');
+ validateContent(candidate,true);
+ return {candidate,assets:[...files].map(([path,bytes])=>({path,bytes}))};
+}
+function backupStorage(action,key,value){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('portfolio-studio-backup-v1',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('draft-assets');
+  open.onerror=()=>reject(Error('Local backup storage is unavailable.'));
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('draft-assets',action==='get'?'readonly':'readwrite'),store=tx.objectStore('draft-assets');
+   const request=action==='get'?store.get(key):action==='put'?store.put(value,key):store.delete(key);
+   tx.oncomplete=()=>{db.close();resolve(request.result);};tx.onerror=tx.onabort=()=>{db.close();reject(Error('Local backup storage is full or unavailable.'));};
+  };
+ });
+}
+function clearStaged(){const old=stagedKey;stagedAssets=[];stagedKey=null;return old;}
+function removeStaged(key){if(key)backupStorage('delete',key).catch(()=>{});}
+function pendingReferencedAssets(){const paths=new Set([...backupReferences(data).values()].map(r=>backupLocalPath(r.url)));return stagedAssets.filter(a=>paths.has(a.path));}
+function backupBytes64(bytes){let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(binary);}
+
 const studio=editor.querySelector('.studio'), fields=editor.querySelector('#studio-fields'), status=editor.querySelector('#status');
 const $=s=>editor.querySelector(s);
 function message(t){status.textContent=t;}
@@ -108,8 +251,8 @@ function photoField(path,value,label='Image',extraAction=''){
 function setPath(path,value){const parts=path.split('.');let target=data;parts.slice(0,-1).forEach(p=>{if(!target[p]||typeof target[p]!=='object')target[p]={};target=target[p];});target[parts.at(-1)]=value;}
 function getPath(path){return path.split('.').reduce((o,p)=>o[p],data);}
 function changed(){
- try{localStorage.setItem(DRAFT,JSON.stringify({data,baseline,savedAt:new Date().toISOString()}));message('Draft saved on this device · Not published.');}catch{message('Draft could not be stored. Export a backup before closing.');}
- clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,300);
+ let saved=false;try{localStorage.setItem(DRAFT,JSON.stringify({data,baseline,assetKey:stagedKey,savedAt:new Date().toISOString()}));saved=true;message(stagedAssets.length?'Draft and restored files saved on this device · Publish to restore files.':'Draft saved on this device · Not published.');}catch{message('Draft could not be stored. Export a backup before closing.');}
+ clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,300);return saved;
 }
 let previewVersion='main',previewRequest=0;const previewTemplates=new Map();
 function useMainPreview(){if(previewVersion==='main')return;previewVersion='main';editor.querySelectorAll('[data-preview-version]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewVersion==='main')));}
@@ -201,16 +344,22 @@ function showFields(){
  if(tab==='typography')fields.innerHTML=`<h2>Find your type.</h2><p>Choose your fonts and see them in the live preview before publishing.</p><div class="studio-panel"><label for="body-font">Body text & navigation</label><select id="body-font" data-path="bodyFont">${fontChoices.map(f=>`<option ${data.bodyFont===f?'selected':''}>${f}</option>`).join('')}</select><label for="heading-font">Headings</label><select id="heading-font" data-path="headingFont">${[...fontChoices,'Georgia'].map(f=>`<option ${data.headingFont===f?'selected':''}>${f}</option>`).join('')}</select><p class="help">Plus Jakarta Sans: modern and geometric.<br>Manrope: clean and polished.<br>DM Sans: soft and understated.<br>Inter: crisp and practical.<br>System: your device's default font.<br>Georgia: classic serif headings.</p></div><div class="studio-panel"><h3>V3 appearance</h3><p class="help">These defaults affect V3 only. Visitor theme and palette preferences take priority.</p>${choice('Default theme','v3Style.theme',data.v3Style?.theme||'dark',[['system','System'],['dark','Dark'],['light','Light']])}${choice('Default color palette','v3Style.accent',data.v3Style?.accent||'lilac',[['lilac','Lilac'],['green','Green'],['blue','Blue'],['ruby','Ruby'],['mono','Monochrome']])}${choice('Content spacing','v3Style.spacing',data.v3Style?.spacing||'comfortable',[['comfortable','Comfortable'],['compact','Compact']])}${choice('Portrait shape','v3Style.portrait',data.v3Style?.portrait||'rounded',[['rounded','Expressive corners'],['soft','Even rounded corners'],['circle','Circle']])}<label class="check-label"><input type="checkbox" data-path="v3Style.featureProject" ${data.v3Style?.featureProject!==false?'checked':''}> Highlight the first project</label>${navbarStyleControls()}</div>`;
  if(tab==='connect')fields.innerHTML=`<h2>Connect with me.</h2><p>Add contact links and use Move up / Move down to set their website order. Publish changes to apply it.</p><div class="studio-panel">${field('Section heading','contactTitle',data.contactTitle)}${field('Contact introduction','contactText',data.contactText,'textarea')}${data.links.map((l,i)=>`<div class="item-card" data-link-location="${i}">${contactOrderControls(l,i)}${field('Button label',`links.${i}.label`,l.label)}${field('URL (https://, mailto:, or tel:)',`links.${i}.url`,l.url,'url')}<button class="danger" data-remove-link="${i}">Remove link</button></div>`).join('')}<button data-add-link>+ Add contact link</button></div>`;
  if(tab==='sections')fields.innerHTML=`<h2>Shape your story.</h2><p>Drag the six-dot handles to reorder sections, or use the arrow buttons. Publish changes to apply them to your website.</p>${data.sections.map((s,i)=>`<details data-key="${esc(s.id)}" class="studio-panel section-card" ${(previousSections.length?openKeys.has(s.id):i===0)?'open':''}>${sectionHeader(s,i)}<div class="pair">${field('Navigation label',`sections.${i}.label`,s.label)}${field('Section heading',`sections.${i}.title`,s.title)}</div>${field('Introduction',`sections.${i}.description`,s.description,'textarea')}<label for="layout-${i}">Layout</label><select id="layout-${i}" data-path="sections.${i}.layout">${['text','projects','timeline','cards'].map(l=>`<option value="${l}" ${s.layout===l?'selected':''}>${{text:'Text',projects:'Projects with images',timeline:'Timeline',cards:'Cards'}[l]}</option>`).join('')}</select>${s.items.map((a,j)=>`<details class="item-card" data-item-location="${i},${j}"><summary>${esc(a.title||'Text block '+(j+1))}</summary>${itemOrderControls(s,i,a,j)}<div class="pair">${field('Title',`sections.${i}.items.${j}.title`,a.title)}${field('Date / subtitle',`sections.${i}.items.${j}.meta`,a.meta)}</div>${field('Description',`sections.${i}.items.${j}.text`,a.text,'textarea')}<div class="pair">${field('Tags (separate with commas)',`sections.${i}.items.${j}.tags`,a.tags)}${field('Highlight / GPA (optional)',`sections.${i}.items.${j}.metric`,a.metric||'')}</div>${itemLinkFields(a,s,`sections.${i}.items.${j}`)}${photoField(`sections.${i}.items.${j}.image`,a.image||'','item image',`<button type="button" class="danger" data-remove-item="${i},${j}">Remove item</button>`)}</details>`).join('')}<button data-add-item="${i}">+ Add ${s.layout==='projects'?'project':'item'}</button></details>`).join('')}<button class="primary" data-add-section>+ Add new section</button>`;
- if(tab==='drafts')fields.innerHTML=`<h2>Your work, saved.</h2><p>Drafts stay on this device. Export a backup to move between devices.</p><div class="studio-panel"><h3>Local draft</h3><p>A saved draft is never loaded over the live site automatically. Restore it here when you want to continue editing.</p><div class="studio-actions"><button id="restore-draft">Restore saved draft</button><button id="discard-draft" class="danger">Discard draft & reset</button></div></div><div class="studio-panel"><h3>Backup & restore</h3><button id="backup-json">Download content backup</button><label for="import-json">Restore a content backup (.json)</label><input id="import-json" type="file" accept="application/json,.json"><p class="help">Restoring changes only this draft until you publish.</p></div>`;
+ if(tab==='drafts')fields.innerHTML=`<h2>Your work, saved.</h2><p>Drafts stay on this device. Export a backup to move between devices.</p><div class="studio-panel"><h3>Local draft</h3><p>A saved draft is never loaded over the live site automatically. Restore it here when you want to continue editing.</p><div class="studio-actions"><button id="restore-draft">Restore saved draft</button><button id="discard-draft" class="danger">Discard draft & reset</button></div></div><div class="studio-panel"><h3>Content backup</h3><p class="help">Editable content, settings, embedded images and file links. Does not include linked files.</p><button id="backup-json">Download content backup (.json)</button><label for="import-json">Restore content backup (.json)</label><input id="import-json" type="file" accept="application/json,.json"></div><div class="studio-panel"><h3>Complete backup</h3><p class="help">Content plus referenced images, certificates and PDFs. Ordinary website links remain links. External files must allow downloading; each file can be up to 3 MB (60 MB total).</p><button id="backup-zip">Download complete backup (.zip)</button><label for="import-zip">Restore complete backup (.zip)</label><input id="import-zip" type="file" accept=".zip,application/zip,application/x-zip-compressed">${stagedAssets.length?`<p class="help">${pendingReferencedAssets().length} restored file(s) ready to publish. Files remain private until you publish; the preview may show the currently published files.</p>`:''}<p class="help">Restoring either backup only changes your draft. Publish to apply changes to the live site.</p></div>`;
  fields.querySelectorAll('details[data-key]').forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
 }
 fields.addEventListener('input',e=>{const input=e.target,path=input.dataset.path;if(!path||(input.type==='radio'&&!input.checked))return;setPath(path,input.type==='checkbox'?input.checked:input.type==='range'?input.valueAsNumber:input.value);if(path==='v3Style.navbarStyle'){const frost=fields.querySelector('#navbar-frost');if(frost)frost.hidden=input.value!=='optical';}if(path==='v3Style.navbarFrost'){const value=fields.querySelector('#navbar-frost-value');if(value)value.textContent=input.value+'%';}if(path.startsWith('footerVersionLinks.')||['v3Style.theme','v3Style.navbarStyle','v3Style.animatedCursor','v3Style.navbarFrost','v3Marquee','v3PortraitCaption'].includes(path))useMainPreview();changed();});
 fields.addEventListener('change',async e=>{
- const input=e.target;if(input.id==='analytics-range'){analyticsDays=Number(input.value);showFields();fields.querySelector('#analytics-range')?.focus();return;}if(input.dataset.photo&&input.files[0]){
+ const input=e.target;if(backupBusy||busy)return;if(input.id==='analytics-range'){analyticsDays=Number(input.value);showFields();fields.querySelector('#analytics-range')?.focus();return;}if(input.dataset.photo&&input.files[0]){
   try{const file=input.files[0];if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15000000)throw Error('Choose a JPG, PNG, or WebP image under 15 MB.');
    const image=await createImageBitmap(file),canvas=document.createElement('canvas');const scale=Math.min(1,720/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close();setPath(input.dataset.photo,canvas.toDataURL('image/jpeg',.82));changed();showFields();}catch(err){message(err.message);}
  }
- if(input.id==='import-json'&&input.files[0]){try{if(input.files[0].size>2000000)throw Error('Backup is too large.');const candidate=JSON.parse(await input.files[0].text());validate(candidate,true);if(!confirm('Replace this draft with the backup?'))return;data=ensureFooterData(candidate,initialData);changed();showFields();}catch(err){message('Cannot import: '+err.message);}}
+ if(input.id==='import-json'&&input.files[0]){try{if(input.files[0].size>2000000)throw Error('Backup is too large.');const candidate=JSON.parse(await input.files[0].text());validate(candidate,true);if(!confirm('Replace this draft with the backup?'))return;const old=clearStaged();data=ensureFooterData(candidate,initialData);if(changed())removeStaged(old);showFields();}catch(err){message('Cannot import: '+err.message);}finally{input.value='';}}
+ if(input.id==='import-zip'&&input.files[0]){
+  try{backupBusy=true;fields.inert=true;if(input.files[0].size>BACKUP_MAX_TOTAL+2000000)throw Error('Complete backup exceeds 60 MB.');message('Checking complete backup and its files…');const restored=await readCompleteBackup(new Uint8Array(await input.files[0].arrayBuffer()),validate);
+   if(!confirm('Replace this draft with the complete backup? '+restored.assets.length+' file(s) will be restored only when you publish.'))return;
+   const key=restored.assets.length?crypto.randomUUID():null;if(key)await backupStorage('put',key,restored.assets);const old=clearStaged();stagedKey=key;stagedAssets=restored.assets;data=ensureFooterData(restored.candidate,initialData);if(changed())removeStaged(old);showFields();
+  }catch(err){message('Cannot restore complete backup: '+err.message);}finally{backupBusy=false;fields.inert=false;input.value='';}
+ }
 });
 function validate(d, allowIncomplete=false){
  if(!d||typeof d.name!=='string'||(!allowIncomplete&&!d.name.trim())||!Array.isArray(d.sections)||!Array.isArray(d.links))throw Error('Enter a name and valid sections and links.');
@@ -263,9 +412,10 @@ fields.addEventListener('click',e=>{
  }
  else if('addItem'in b.dataset){data.sections[+b.dataset.addItem].items.push({title:'New item',text:'',meta:'',tags:'',url:'',image:'',metric:''});}
  else if('removeItem'in b.dataset){if(!confirm('Remove this item?'))return;const [i,j]=b.dataset.removeItem.split(',').map(Number);data.sections[i].items.splice(j,1);}
- else if(b.id==='restore-draft'){try{const saved=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!saved)throw Error('No saved draft on this device.');validate(saved.data,true);if(!confirm('Restore the saved draft?'))return;data=ensureFooterData(saved.data,initialData);message(saved.baseline===baseline?'Draft restored.':'Draft restored from an older version. Review it against the current website before publishing.');updatePreview();showFields();}catch(err){message(err.message);}return;}
- else if(b.id==='discard-draft'){if(!confirm('Discard this device’s saved draft and reset to the version loaded when you opened the editor?'))return;data=ensureFooterData(structuredClone(initialData));try{localStorage.removeItem(DRAFT);}catch{}updatePreview();showFields();message('Draft discarded.');return;}
- else if(b.id==='backup-json'){download('portfolio-backup.json',JSON.stringify(data,null,2),'application/json');return;}
+ else if(b.id==='restore-draft'){restoreLocalDraft();return;}
+ else if(b.id==='discard-draft'){if(!confirm('Discard this device’s saved draft and reset to the version loaded when you opened the editor?'))return;data=ensureFooterData(structuredClone(initialData));let old=clearStaged();try{const saved=JSON.parse(localStorage.getItem(DRAFT)||'null');old=old||saved?.assetKey;localStorage.removeItem(DRAFT);}catch{}removeStaged(old);updatePreview();showFields();message('Draft discarded.');return;}
+ else if(b.id==='backup-json'){download('portfolio-backup.json',JSON.stringify(data,null,2),'application/json');if(stagedAssets.length)message('Content backup saved. Use complete backup to include restored files not yet published.');return;}
+ else if(b.id==='backup-zip'){exportCompleteBackup();return;}
  else return;
  changed();showFields();
  if(visibilitySection!==null)fields.querySelector(`[data-section-visibility="${visibilitySection}"]`)?.focus({preventScroll:true});
@@ -352,9 +502,26 @@ fields.addEventListener('keydown',e=>{
  e.preventDefault();const from=Number(handle.dataset.sectionGrip),to=from+(e.key==='ArrowUp'?-1:1);
  if(moveSection(from,to)){changed();showFields();const next=fields.querySelector(`[data-section-grip="${to}"]`);next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'});}
 });
+async function restoreLocalDraft(){
+ if(backupBusy||busy)return;
+ try{backupBusy=true;fields.inert=true;const saved=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!saved)throw Error('No saved draft on this device.');validate(saved.data,true);
+  if(!confirm('Restore the saved draft?'))return;
+  const pending=saved.assetKey?await backupStorage('get',saved.assetKey):[];
+  if(!Array.isArray(pending))throw Error('The saved draft’s files are missing. Restore the original complete ZIP instead.');
+  stagedKey=saved.assetKey||null;stagedAssets=pending;data=ensureFooterData(saved.data,initialData);
+  message(saved.baseline===baseline?'Draft restored.':'Draft restored from an older version. Review it against the current website before publishing.');updatePreview();showFields();
+ }catch(err){message(err.message);}finally{backupBusy=false;fields.inert=false;}
+}
+async function exportCompleteBackup(){
+ if(backupBusy||busy)return;
+ try{backupBusy=true;fields.inert=true;const snapshot=structuredClone(data);validate(snapshot,true);message('Preparing complete backup…');
+  const zip=await makeCompleteBackup(snapshot,new Map(stagedAssets.map(a=>[a.path,a.bytes])),message);
+  download('portfolio-complete-backup.zip',zip,'application/zip');message('Complete backup downloaded.');
+ }catch(err){message('Cannot download complete backup: '+err.message);}finally{backupBusy=false;fields.inert=false;}
+}
 function download(name,content,type='text/html'){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('#download').onclick=()=>{try{validate(data);download('index.html',serialize());message('Website exported. Upload index.html to GitHub to publish manually.');}catch(err){message(err.message);}};
-$('#exit-editor').onclick=()=>{if(busy)return;location.href='/api/auth/signout';};
+$('#download').onclick=()=>{try{validate(data);if(pendingReferencedAssets().length)throw Error('This draft has restored files. Use the complete backup or Publish to include them.');download('index.html',serialize());message('Website exported. Upload index.html to GitHub to publish manually.');}catch(err){message(err.message);}};
+$('#exit-editor').onclick=()=>{if(busy||backupBusy)return;location.href='/api/auth/signout';};
 $('#preview-mode').onclick=()=>{studio.classList.toggle('preview-only');$('#preview-mode').textContent=studio.classList.contains('preview-only')?'Back to editor':'Full preview';};
 function setPreviewSize(phone){
  $('.studio-preview').classList.toggle('phone',phone);
@@ -369,22 +536,32 @@ async function github(method,body){const r=await fetch(API,{method,headers:body?
 function decode64(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));}
 function encode64(s){const bytes=new TextEncoder().encode(s);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(binary);}
 $('#publish-now').onclick=async()=>{
- if(busy)return;
+ if(busy||backupBusy)return;
  try{
   validate(data);
-  busy=true;$('#publish-now').disabled=true;message('Checking the latest repository version…');
+  busy=true;fields.inert=true;$('#publish-now').disabled=true;message('Checking the latest repository version…');
   const current=await github('GET'), remoteDoc=new DOMParser().parseFromString(decode64(current.content),'text/html'), remoteData=remoteDoc.getElementById('portfolio-data');
   if(!remoteData||JSON.stringify(JSON.parse(remoteData.textContent))!==baseline||Array.from(remoteDoc.querySelectorAll('script,style')).filter(s=>s.id!=='portfolio-data').map(s=>s.textContent).join('')!==Array.from(new DOMParser().parseFromString(template,'text/html').querySelectorAll('script,style')).filter(s=>s.id!=='portfolio-data').map(s=>s.textContent).join(''))throw Error('The live repository has changed. Export a backup, refresh this editor, then restore or reapply your edits to the latest version.');
   message('Saving your changes to GitHub…');
-  await github('PUT',{message:'Update portfolio content from content studio',content:encode64(serialize(decode64(current.content))),sha:current.sha,branch:'main'});
-  baseline=JSON.stringify(data);try{localStorage.removeItem(DRAFT);}catch{}message('Published to GitHub. All three versions will update after GitHub Pages rebuilds.');
+  const assets=[];
+  const pending=pendingReferencedAssets();
+  for(const [i,asset] of pending.entries()){
+   message('Preparing restored file '+(i+1)+' of '+pending.length+'…');
+   const result=await github('POST',{path:asset.path,content:backupBytes64(asset.bytes)});
+   if(!/^[a-f0-9]{40}$/.test(result.sha))throw Error('GitHub did not confirm the restored file.');
+   assets.push({path:asset.path,sha:result.sha});
+  }
+  message('Saving content and files to GitHub…');
+  await github('PUT',{message:'Update portfolio content from content studio',content:encode64(serialize(decode64(current.content))),sha:current.sha,branch:'main',...(assets.length?{assets}:{})});
+  baseline=JSON.stringify(data);const old=clearStaged();try{localStorage.removeItem(DRAFT);}catch{}removeStaged(old);showFields();message('Published to GitHub. All three versions will update after GitHub Pages rebuilds.');
  }catch(err){message('Not published: '+(err.name==='TimeoutError'?'Request timed out. Check GitHub before retrying; your draft is safe.':err.message));}
- finally{busy=false;$('#publish-now').disabled=false;}
+ finally{busy=false;fields.inert=false;$('#publish-now').disabled=false;}
 };
 setPreviewSize(window.innerWidth<1200);
 const studioBarObserver=new ResizeObserver(()=>studio.style.setProperty('--studio-bar-height',$('.studio-bar').offsetHeight+'px'));studioBarObserver.observe($('.studio-bar'));
 showFields();updatePreview();
 try{if(localStorage.getItem(DRAFT))message('A saved draft is available. Open Drafts & backup to restore it.');}catch{}
 })();
+
 
 
