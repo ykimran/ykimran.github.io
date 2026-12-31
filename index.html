@@ -3047,6 +3047,8 @@ function show(success){
 <script>
 /* Progressive desktop wheel smoothing. The native page remains usable without Lenis. */
 (() => {
+  // Preserve native scrolling when disabled in Portfolio Studio, or in the editor shell itself.
+  if (v3InitialData?.v3Style?.smoothScroll === false || location.pathname === '/admin') return;
   const root = document.documentElement;
   const desktop = matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
