@@ -1,9 +1,23 @@
 (() => {
 'use strict';
-const template = document.getElementById('public-template') ? JSON.parse(document.getElementById('public-template').textContent) : '<!doctype html>\n' + document.documentElement.outerHTML;
-const initialData = JSON.parse(document.getElementById('portfolio-data').textContent);
+// The public HTML is escaped JSON, not part of the authenticated document.
+const previewNonce = document.currentScript.nonce;
+const template = JSON.parse(document.getElementById('public-template').textContent);
+const editor = document.getElementById('editor-root');
+function readPortfolioData(source){
+ // Template contents are inert, including scripts, resource loads and refreshes.
+ const inert=document.createElement('template');
+ inert.innerHTML=source;
+ const node=inert.content.querySelector('script#portfolio-data[type="application/json"]');
+ if(!node)throw Error('Portfolio data was not found.');
+ return JSON.parse(node.textContent);
+}
+let initialData;
+try{initialData=readPortfolioData(template);}catch{
+ editor.textContent='Could not read the portfolio data. Refresh the dashboard or restore the last working website from GitHub.';
+ return;
+}
 let baseline = JSON.stringify(initialData), data = ensureFooterData(structuredClone(initialData));
-const site = document.getElementById('site'), editor = document.getElementById('editor-root');
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = (value, image=false) => {
  const s = String(value || '').trim();
@@ -27,54 +41,7 @@ function ensureFooterData(d, fallback=d){
  if(d.footerVersionLinks===undefined)d.footerVersionLinks=structuredClone(footerLinks(fallback));
  return d;
 }
-const paragraphs = t => `<p class="prose muted">${esc(t)}</p>`;
-const tags = t => t ? `<div class="tags">${String(t).split(',').filter(t=>t.trim()).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>` : '';
-const link = (item,cls='button') => safeURL(item.url) ? `<a class="${cls}" href="${esc(safeURL(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.label)} ↗</a>` : '';
-function sectionHTML(s,i){
- const head=`<div class="section-head"><div><div class="eyebrow">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</div><h2>${esc(s.title)}</h2></div>${paragraphs(s.description)}</div>`;
- const items=s.items.map((a,index)=>{
-  const image=safeURL(a.image,true), url=a.showLink===false?'':safeURL(a.url);
-  const titleLink=(a.linkTitle??(s.layout==='projects'))&&Boolean(a.title.trim());
-  const newTab=a.linkNewTab??!titleLink;
-  const target=newTab?' target="_blank" rel="noopener noreferrer"':'';
-  const label=a.linkLabel?.trim()||(s.layout==='timeline'?'Learn more':'View project');
-  const heading=a.title?`<h3>${url&&titleLink?`<a class="project-title-link" href="${esc(url)}"${target}>${esc(a.title)} <span aria-hidden="true">↗</span></a>`:esc(a.title)}</h3>`:'';
-  const action=url&&!titleLink?`<a class="button" href="${esc(url)}"${target}>${esc(label)} ↗</a>`:'';
-  const details=`${a.metric?`<div class="gpa">${esc(a.metric)}</div>`:''}${heading}${paragraphs(a.text)}${tags(a.tags)}${action}`;
-  const body=`${a.meta?`<div class="eyebrow">${esc(a.meta)}</div>`:''}${details}`;
-  if(s.layout==='projects')return `<article class="project"><div class="project-art">${image?`<img class="project-photo" src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:`<div class="plate">PROJECT / ${String(index+1).padStart(2,'0')}</div><small>${esc(a.title)}</small>`}</div><div class="project-copy">${body}</div></article>`;
-  if(s.layout==='timeline')return `<article class="entry"><div class="date">${esc(a.meta)}</div><div>${details}</div></article>`;
-  return `<article class="${s.layout==='cards'?'award':'text-block'}">${image?`<img class="project-photo" src="${esc(image)}" alt="${esc(a.title)}" loading="lazy">`:''}${body}</article>`;
- }).join('');
- return `<section id="${esc(s.id)}"><div class="wrap">${head}<div class="${s.layout==='cards'?'awards':s.layout==='timeline'?'timeline':''}">${items}</div></div></section>`;
-}
-
 const fontChoices = ['Plus Jakarta Sans','Manrope','DM Sans','Inter','System'];
-function applyFonts(){
- const body=fontChoices.includes(data.bodyFont)?data.bodyFont:'Plus Jakarta Sans';
- const heading=[...fontChoices,'Georgia'].includes(data.headingFont)?data.headingFont:body;
- document.documentElement.style.setProperty('--body-font',body==='System'?'system-ui, sans-serif':`"${body}", sans-serif`);
- document.documentElement.style.setProperty('--heading-font',heading==='System'?'system-ui, sans-serif':heading==='Georgia'?'Georgia, serif':`"${heading}", sans-serif`);
- const chosen=[...new Set([body,heading])].filter(f=>fontChoices.includes(f)&&f!=='System');
- let fontLink=document.getElementById('portfolio-fonts');
- if(!fontLink){fontLink=document.createElement('link');fontLink.id='portfolio-fonts';fontLink.rel='stylesheet';document.head.append(fontLink);}
- const url='https://fonts.googleapis.com/css2?'+chosen.map(f=>'family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;500;600;700;800').join('&')+'&display=swap';
- if(chosen.length&&fontLink.getAttribute('href')!==url)fontLink.href=url;
-}
-
-function render(){
- applyFonts();
- const visible=data.sections.filter(s=>s.visible), photo=safeURL(data.photo,true);
- site.innerHTML=`<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#home" aria-label="Home">${esc(data.name.split(/\s+/).map(n=>n[0]).join('').slice(0,3).toLowerCase())}.</a><div class="nav-actions"><button class="theme-toggle" type="button"></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu ☰</button></div><div class="links" id="nav-links"><div class="nav-links">${visible.map(s=>`<a href="#${esc(s.id)}">${esc(s.label)}</a>`).join('')}<a href="#contact">Connect ↗</a></div></div></nav></header><main><div class="hero wrap" id="home"><div class="hero-grid ${photo?'':'no-photo'}"><div><div class="eyebrow">${esc(data.eyebrow)}</div><h1>${esc(data.name)}</h1><p class="intro prose">${esc(data.intro)}</p><div class="actions">${visible.some(s=>s.id==='projects')?'<a class="button primary" href="#projects">Explore my work ↘</a>':''}${data.links.slice(0,2).map(l=>link(l)).join('')}</div></div>${photo?`<img class="profile-photo" src="${esc(photo)}" alt="${esc(data.name)}">`:''}</div><div class="hero-bottom"><span>${esc(data.tagline)}</span><span>${esc(data.education)}</span></div></div>${visible.map(sectionHTML).join('')}<section class="contact" id="contact"><div class="wrap"><div class="eyebrow">Get in touch</div><h2>${esc(data.contactTitle)}</h2>${paragraphs(data.contactText)}<div class="connect-links">${data.links.map(l=>link(l,'button primary')).join('')}</div></div></section></main><footer><div class="wrap footer-row">${footerName(data)?'<span>© '+new Date().getFullYear()+' '+esc(footerName(data))+'</span>':''}<span>${esc(data.footerDescription??'Electrical & Electronic Engineering')}</span></div></footer>`;
- document.title='Portfolio Studio';
- let theme='dark';try{theme=localStorage.getItem('theme')||'dark';}catch{}
- const toggle=site.querySelector('.theme-toggle');
- function apply(t){document.documentElement.dataset.theme=t;theme=t;toggle.innerHTML=t==='light'?"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.7 13A8.3 8.3 0 0 1 11 3.3 8.4 8.4 0 1 0 20.7 13Z\"/></svg>":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42\"/></svg>";toggle.title=`Switch to ${t==='light'?'dark':'light'} mode`;toggle.setAttribute('aria-label',`Switch to ${t==='light'?'dark':'light'} mode`);toggle.setAttribute('aria-pressed',String(t==='light'));document.querySelector('meta[name="theme-color"]').content=t==='light'?'#f7f8f5':'#0b1115';}
- apply(theme);toggle.onclick=()=>{apply(theme==='dark'?'light':'dark');try{localStorage.setItem('theme',theme);}catch{}};
- const menu=site.querySelector('.menu-toggle'), nav=site.querySelector('.links');
- menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));};
- nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');});
-}
 function portfolioSEO(d){
  const web='https://ykimran.github.io/', name=String(d.name||'').trim()||'Imran Yakub Ali';
  const siteName=name, alternateName=name==='Imran Yakub Ali'?['Imran Yakub','Imran YK']:[];
@@ -122,15 +89,20 @@ function writePortfolioSEO(doc,d){
  schema('website-schema',seo.website);
  schema('profile-schema',seo.profile);
 }
-function serialize(sourceTemplate=template){
+function serialize(sourceTemplate=template,forPreview=false){
  const doc=new DOMParser().parseFromString(sourceTemplate,'text/html');
  doc.getElementById('portfolio-data').textContent=JSON.stringify(data).replace(/</g,'\\u003c');
  const footer=doc.querySelector('.foot-links');if(footer)footer.innerHTML=footerMarkup(data);
  writePortfolioSEO(doc,data);
+ return forPreview?previewHTML(doc):'<!doctype html>\n'+doc.documentElement.outerHTML;
+}
+// The iframe deliberately has allow-scripts only (no allow-same-origin). It
+// inherits the parent CSP; nonces are applied to its scripts in the detached
+// document, never to exported or published HTML.
+function previewHTML(doc){
+ doc.querySelectorAll('script').forEach(script=>script.setAttribute('nonce',previewNonce));
  return '<!doctype html>\n'+doc.documentElement.outerHTML;
 }
-render();
-window.portfolioReady?.then(()=>{document.title='Portfolio Studio';});
 
 const DRAFT='ykimran-portfolio-draft-v1';let tab='profile',token='',busy=false,previewTimer,publishOpen=false;
 editor.innerHTML=`<div class="studio"><div class="studio-bar"><div class="studio-brand"><small>YK / PORTFOLIO</small>Portfolio studio</div><div class="studio-actions"><button id="dashboard-theme" type="button" aria-label="Switch dashboard theme">Light mode</button><button id="preview-mode">Full preview</button><button id="download">Export website</button><button id="publish-open" class="primary">Publish changes ↗</button><button id="exit-editor">Sign out</button></div><p class="studio-status" role="status" aria-live="polite" id="status">Draft mode · Changes are private until you publish.</p></div><div class="publish-panel studio-panel" id="publish-panel" role="region" aria-label="Confirm publishing" hidden><h3>Publish changes to all three versions?</h3><div class="studio-actions"><button id="cancel-publish">Cancel</button><button id="publish-now" class="primary">Publish</button></div></div><div class="studio-layout"><aside class="studio-tabs" aria-label="Editor categories"><button data-tab="profile">Profile</button><button data-tab="typography">Fonts & style</button><button data-tab="sections">Sections & projects</button><button data-tab="connect">Connect with me</button><button data-tab="drafts">Drafts & backup</button><button data-tab="analytics">Analytics</button></aside><div id="studio-fields"></div><aside class="studio-preview phone" aria-label="Live website preview"><div class="studio-preview-title">Live preview</div><div class="studio-actions" role="group" aria-label="Portfolio design"><button data-preview-version="main" aria-pressed="true">Main</button><button data-preview-version="v0.1" aria-pressed="false">V0.1</button><button data-preview-version="v0.2" aria-pressed="false">V0.2</button></div><div class="studio-actions" role="group" aria-label="Preview screen size"><button id="phone-preview" aria-pressed="true">Phone</button><button id="wide-preview" aria-pressed="false">Desktop</button></div><div class="preview-shell"><iframe id="live-preview" title="Portfolio preview" sandbox="allow-scripts"></iframe></div><p class="help">Changes appear here as you edit. Use Full preview for more room. Publish once to update all three designs.</p></aside></div></div>`;
@@ -162,10 +134,10 @@ function changed(){
 let previewVersion='main',previewRequest=0;const previewTemplates=new Map();
 function useMainPreview(){if(previewVersion==='main')return;previewVersion='main';editor.querySelectorAll('[data-preview-version]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.previewVersion==='main')));}
 async function updatePreview(){
- render();const request=++previewRequest,version=previewVersion,frame=$('#live-preview');
- if(version==='main'){frame.srcdoc=serialize();return;}
+ const request=++previewRequest,version=previewVersion,frame=$('#live-preview');
+ if(version==='main'){frame.srcdoc=serialize(template,true);return;}
  try{let source=previewTemplates.get(version);if(!source){const r=await fetch('/api/content?version='+encodeURIComponent(version),{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Preview unavailable');source=decode64((await r.json()).content);previewTemplates.set(version,source);}
- if(request!==previewRequest)return;const doc=new DOMParser().parseFromString(source,'text/html');const payload=doc.createElement('script');payload.id='portfolio-preview-data';payload.type='application/json';payload.textContent=JSON.stringify(data).replace(/</g,'\\u003c');doc.body.prepend(payload);doc.querySelectorAll('link[href^="/assets/"],script[src^="/assets/"]').forEach(el=>{const attr=el.tagName==='LINK'?'href':'src';el.setAttribute(attr,'https://ykimran.github.io'+el.getAttribute(attr))});frame.srcdoc='<!doctype html>\n'+doc.documentElement.outerHTML;
+ if(request!==previewRequest)return;const doc=new DOMParser().parseFromString(source,'text/html');const payload=doc.createElement('script');payload.id='portfolio-preview-data';payload.type='application/json';payload.textContent=JSON.stringify(data).replace(/</g,'\\u003c');doc.body.prepend(payload);doc.querySelectorAll('link[href^="/assets/"],script[src^="/assets/"]').forEach(el=>{const attr=el.tagName==='LINK'?'href':'src';el.setAttribute(attr,'https://ykimran.github.io'+el.getAttribute(attr))});frame.srcdoc=previewHTML(doc);
  }catch(e){if(request!==previewRequest)return;frame.srcdoc='<!doctype html><html><body style="font:16px system-ui;padding:24px;background:#1b1c20;color:#fff">Preview unavailable. Choose Main or try again.</body></html>';}
 }
 editor.querySelectorAll('[data-preview-version]').forEach(b=>b.onclick=()=>{previewVersion=b.dataset.previewVersion;editor.querySelectorAll('[data-preview-version]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updatePreview()});

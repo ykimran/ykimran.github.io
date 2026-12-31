@@ -28,6 +28,11 @@ test('worker serves the protected editor from bundled assets', async () => {
     assert.equal(response.status, 200);
     const body = await response.text();
     assert.match(body, /bundled editor/); assert.match(body, /bundled css/);
+    const csp=response.headers.get('content-security-policy');
+    const nonce=csp.match(/script-src 'nonce-([^']+)' 'strict-dynamic'/)[1];
+    assert.ok(body.includes('<script nonce="'+nonce+'">/* bundled editor */</script>'));
+    assert.doesNotMatch(body,/<script id="portfolio-data"/);
+    assert.match(body,/<script id="public-template" type="application\/json">/);
     assert(!body.includes('worker-test-token')); assert(!body.includes(env.AUTH_SECRET));
   } finally { global.fetch = old; }
 });

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('../private/studio.js',import.meta.url),'utf8');
-const helpers=source.slice(source.indexOf('function footerName('),source.indexOf('const paragraphs ='));
+const helpers=source.slice(source.indexOf('function footerName('),source.indexOf('const fontChoices ='));
 const fields=source.slice(source.indexOf('function footerFields(){'),source.indexOf('function showFields(){'));
 const handler=source.slice(source.indexOf("fields.addEventListener('click',e=>{"),source.indexOf("editor.querySelectorAll('[data-tab]').forEach",source.indexOf("fields.addEventListener('click',e=>{")));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

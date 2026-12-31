@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encode } from '@auth/core/jwt';
-import { handle,config } from '../api/handler.js';
+import vercelHandler, { handle,config } from '../api/handler.js';
 process.env.APP_ORIGIN='https://studio.example.com';
 process.env.AUTH_SECRET='test-secret-only-not-a-deployed-credential-1234567890';
 process.env.AUTH_GITHUB_ID='test-client';process.env.AUTH_GITHUB_SECRET='test-client-secret';
@@ -73,4 +73,61 @@ test('dashboard shell uses portfolio-hosted favicons and title without changing 
   const login=await(await handle(new Request(origin+'/login'))).text();
   assert.match(login,/https:\/\/ykimran\.github\.io\/favicon\.ico/);
  }finally{global.fetch=oldFetch;}
+});
+
+test('untrusted repository HTML is delivered only as inert JSON, with a fresh script nonce',async()=>{
+ const hostile='<html onload="window.bad=1"><head><meta http-equiv="refresh" content="0;url=https://attacker.example"><script>window.bad=1</script><style>body{display:none}</style><title>Untrusted title</title></head><body><div id="attacker-controlled">Unsafe</div><script id="portfolio-data" type="application/json">{"intro":"test"}</script><!-- </script><script>window.bad=2</script> --></body></html>';
+ const oldFetch=global.fetch;
+ global.fetch=async()=>Response.json({content:Buffer.from(hostile).toString('base64'),sha:'a'.repeat(40)});
+ try{
+  const request=()=>new Request(origin+'/admin',{headers:{cookie:sessionCookie}});
+  const sessionCookie=await cookie();
+  const bundled={js:'/* trusted editor */',css:'/* trusted css */'};
+  const first=await handle(request(),{loadStudio:async()=>bundled});
+  const second=await handle(request(),{loadStudio:async()=>bundled});
+  assert.equal(first.status,200);
+  const html=await first.text(),csp=first.headers.get('content-security-policy');
+  const nonce=csp.match(/script-src 'nonce-([^']+)' 'strict-dynamic'/)[1];
+  const nextNonce=second.headers.get('content-security-policy').match(/script-src 'nonce-([^']+)'/)[1];
+  assert.notEqual(nonce,nextNonce);assert.equal(Buffer.from(nonce,'base64').length,16);
+  assert.match(csp,/default-src 'none'/);assert.match(csp,/script-src-attr 'none'/);
+  assert.match(csp,/frame-ancestors 'none'/);assert.match(csp,/connect-src 'self'/);
+  assert.equal(first.headers.get('cross-origin-resource-policy'),'same-origin');
+  assert.equal(first.headers.get('cache-control'),'no-store, private');
+  const match=html.match(/<script id="public-template" type="application\/json">([\s\S]*?)<\/script>/);
+  assert.equal(JSON.parse(match[1]),hostile);
+  const active=html.replace(match[0],'');
+  assert.doesNotMatch(active,/attacker-controlled|attacker\.example|window\.bad|Untrusted title|<div id="site"/);
+  assert.equal((active.match(/<script\b/g)||[]).length,1);
+  assert.ok(active.includes('<script nonce="'+nonce+'">/* trusted editor */</script>'));
+  assert.ok(active.includes('<div id="editor-root"></div>'));
+ }finally{global.fetch=oldFetch;}
+});
+
+
+test('Vercel request adapter forwards the hardened dashboard response and CSP',async()=>{
+ const oldFetch=global.fetch;
+ global.fetch=async()=>Response.json({content:Buffer.from('<html><body><script id="portfolio-data" type="application/json">{}</script></body></html>').toString('base64'),sha:'a'.repeat(40)});
+ const headers=new Map();
+ let body;
+ const res={setHeader(key,value){headers.set(key,value)},end(value){body=Buffer.from(value).toString('utf8')}};
+ try{
+  await vercelHandler({url:'/api/handler?route=admin',query:{route:'admin'},method:'GET',headers:{cookie:await cookie()}},res);
+  assert.equal(res.statusCode,200);
+  const nonce=headers.get('content-security-policy').match(/script-src 'nonce-([^']+)'/)[1];
+  assert.ok(body.includes('<script nonce="'+nonce+'">'));
+  assert.equal(headers.get('cache-control'),'no-store, private');
+  assert.equal(headers.get('cross-origin-resource-policy'),'same-origin');
+ }finally{global.fetch=oldFetch;}
+});
+
+
+test('opaque preview and other origins cannot read private dashboard APIs even with a valid session',async()=>{
+ const sessionCookie=await cookie();
+ for(const path of ['/api/content','/api/analytics']){
+  for(const headers of [{Origin:'null'},{Origin:'https://other.example'},{'Sec-Fetch-Site':'cross-site'},{'Sec-Fetch-Site':'same-site'}]){
+   const response=await handle(new Request(origin+path,{headers:{cookie:sessionCookie,...headers}}));
+   assert.equal(response.status,403);
+  }
+ }
 });

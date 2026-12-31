@@ -6,6 +6,8 @@ Private GitHub-authenticated editor for ykimran/ykimran.github.io.
 - Only GitHub user ID 85554274 may sign in.
 - Publishing writes only index.html on main in the fixed portfolio repository.
 - The browser receives no GitHub access token. Drafts remain local; never include credentials in draft data.
+- The authenticated editor uses its own bundled shell. Repository HTML is transported only as escaped JSON and rendered in an opaque-origin, script-enabled sandboxed iframe.
+- A fresh per-response CSP nonce authorizes the bundled editor and isolated preview scripts only; exported and published HTML never receives the dashboard nonce. Both deployment adapters share this implementation.
 - GitHub Pages remains the public website. Vercel deployment protection remains enabled.
 
 ## One-time owner setup
