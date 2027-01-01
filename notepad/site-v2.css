@@ -106,3 +106,24 @@ html.touch-lite .card:hover .mini-folder{transform:rotate(-8deg)}
 html.touch-lite .card:hover .mini-folder.raised{transform:rotate(6deg) translateY(-5px)}
 html.touch-lite .btn:hover,html.touch-lite .download-option:hover{transform:none;box-shadow:none}
 html.touch-lite .scroll-sentinel{position:absolute;top:40px;left:0;width:1px;height:1px;pointer-events:none}
+
+/* Updated release illustrations and download details; no new animation or media. */
+.hero-callout{border-left:2px solid #e6c575;background:#3b3320;padding:5px 7px;margin-top:7px;border-radius:3px;color:#f2df9e;font-size:inherit}
+.hero-callout strong{display:block;font-size:inherit;margin-bottom:2px}
+.demo-callout{background:var(--bg2);color:var(--ink);border-left:3px solid var(--accent-deep);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.45;margin-top:10px}
+.demo-callout mark{background:var(--accent);color:var(--accent-text);border-radius:3px;padding:0 2px}
+.rich-demo .demo-callout{font-size:11px;padding:6px 9px}
+.rich-demo .rich-todo{margin-top:7px}
+.edit-demo{overflow-y:auto}
+.release-status,.download-warning{font-size:12px;line-height:1.5;color:#55431f}
+.release-status{font-weight:750}
+.release-links{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px 14px}
+.release-links .release-link{justify-content:flex-start;margin:0}
+.release-links .arrow{width:15px;height:15px}
+@media(max-width:620px){.release-links{justify-content:flex-start}.rich-demo .demo-callout{font-size:10px}.demo-callout{font-size:12px}}
+
+/* Reserve illustration space even when feature text wraps at narrow widths. */
+.card-third{padding-bottom:120px}
+.card-rich{padding-bottom:170px}
+.card-sync{padding-bottom:145px}
+@media(max-width:620px){.card-rich{padding-bottom:155px}.card-sync{padding-bottom:135px}}

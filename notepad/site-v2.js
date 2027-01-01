@@ -153,3 +153,46 @@ const tabs=[...document.querySelectorAll('.tab')];
 function selectTab(tab,focus=false){tabs.forEach(t=>{const yes=t===tab;t.setAttribute('aria-selected',String(yes));t.tabIndex=yes?0:-1;const screen=document.getElementById('demo-'+t.dataset.screen);screen.hidden=!yes;screen.classList.toggle('active',yes)});if(focus)tab.focus()}
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>selectTab(t));t.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;else if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectTab(tabs[next],true)}})});
 document.querySelectorAll('.btn').forEach(el=>el.addEventListener('pointerdown',e=>{if(reducedMotion)return;const r=el.getBoundingClientRect(),size=Math.max(r.width,r.height)*2,span=document.createElement('span');span.className='ripple';Object.assign(span.style,{width:size+'px',height:size+'px',left:e.clientX-r.left-size/2+'px',top:e.clientY-r.top-size/2+'px'});el.append(span);span.addEventListener('animationend',()=>span.remove())}));
+
+// Resolve platform-specific assets only when the download section approaches
+// the viewport. The static links always lead to GitHub's latest release.
+function applyLatestRelease(release){
+ if(!release||release.draft||release.prerelease||!/^v\d+\.\d+\.\d+$/.test(release.tag_name)||!Array.isArray(release.assets))return false;
+ const tag=release.tag_name,version=tag.slice(1),prefix='https://github.com/ykimran/Notepad/releases/download/'+tag+'/';
+ const targets=[
+  ['download-android','Notepad-'+tag+'.apk'],
+  ['download-windows','Notepad-'+version+'-windows-x64-setup.exe'],
+  ['download-portable','Notepad-'+version+'-windows-x64-portable.exe'],
+  ['download-checksums','SHA256SUMS.txt']
+ ];
+ const matches=targets.map(([id,name])=>{
+  const a=release.assets.find(asset=>asset.name===name&&asset.state==='uploaded'&&asset.browser_download_url===prefix+name);
+  const link=document.getElementById(id);
+  return {a,link};
+ });
+ // A partial or unusual release must not display a misleading version.
+ if(matches.slice(0,3).some(({a,link})=>!a||!link))return false;
+ matches.forEach(({a,link})=>{if(a&&link)link.href=a.browser_download_url});
+ document.getElementById('release-status').textContent='Latest stable release · '+tag;
+ return true;
+}
+const downloadSection=document.getElementById('download');
+let releaseRequested=false;
+async function resolveLatestRelease(){
+ if(releaseRequested)return;
+ releaseRequested=true;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4500);
+ try{
+  const response=await fetch('https://api.github.com/repos/ykimran/Notepad/releases/latest',{credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'},signal:controller.signal});
+  if(response.ok)applyLatestRelease(await response.json());
+ }catch(e){/* Offline, rate-limited, or blocked: keep the static release links. */}
+ finally{clearTimeout(timeout)}
+}
+if(downloadSection){
+ if('IntersectionObserver' in window){
+  const downloadObserver=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){downloadObserver.disconnect();resolveLatestRelease()}
+  },{rootMargin:'240px 0px'});
+  downloadObserver.observe(downloadSection);
+ }else resolveLatestRelease();
+}
