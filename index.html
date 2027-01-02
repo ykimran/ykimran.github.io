@@ -839,6 +839,19 @@ function setRect(n, x, y, w, h) {
   n.setAttribute('height', h);
 }
 
+// Avoid invalidating the backdrop for unchanged SVG attributes in Chromium.
+// Keep the same geometry and filter graph.
+function setChangedAttr(n, name, value) {
+  const next = String(value);
+  if (n.getAttribute(name) !== next) n.setAttribute(name, next);
+}
+function setChangedRect(n, x, y, w, h) {
+  setChangedAttr(n, 'x', x);
+  setChangedAttr(n, 'y', y);
+  setChangedAttr(n, 'width', w);
+  setChangedAttr(n, 'height', h);
+}
+
 /* ------------------------------------------------------------------------------------------------ */
 /* Controller                                                                                         */
 /* ------------------------------------------------------------------------------------------------ */
@@ -872,6 +885,7 @@ function createGlass(target, options = {}) {
   const flags = { fit: !!options.fit, clip: !!options.clip, sync: !!options.sync, hidden: !!options.hidden };
   const useBackdropURL = mode === 'backdrop' && engine === 'blink';
   const active = mode !== 'backdrop' || useBackdropURL;
+  const writeRect = useBackdropURL ? setChangedRect : setRect;
 
   if (!active) {
     target.style.backdropFilter = fallback;
@@ -896,6 +910,7 @@ function createGlass(target, options = {}) {
   let requested = 0; // request counter, so a slow decode never replaces a newer map
   let shown = { key: '', seq: -1 }; // map currently referenced by feImage
   let version = 0;
+  let boundBackdrop = false, lastClip = '', lastBackdropPaint = '';
   let frame = 0;
   let settleTimers = [];
   let destroyed = false;
@@ -922,7 +937,9 @@ function createGlass(target, options = {}) {
     graph.image.setAttribute('href', entry.url);
     graph.image.setAttributeNS(XLINK, 'xlink:href', entry.url);
     shown = { key: entry.key, seq };
-    settle();
+    // A decoded map invalidates the referenced SVG in Blink on its own.
+    // Retain the existing delayed repaint workaround in the other engines.
+    if (!useBackdropURL) settle();
     return true;
   }
 
@@ -930,8 +947,12 @@ function createGlass(target, options = {}) {
     frame = 0;
     if (destroyed || !active) return;
     if (flags.hidden) {
-      if (useBackdropURL) target.style.backdropFilter = '';
-      else target.style.filter = '';
+      if (useBackdropURL) {
+        target.style.backdropFilter = '';
+        boundBackdrop = false;
+        lastClip = '';
+        lastBackdropPaint = '';
+      } else target.style.filter = '';
       if (flags.clip) target.style.clipPath = 'inset(50%)';
       return;
     }
@@ -975,29 +996,46 @@ function createGlass(target, options = {}) {
     }
     if (flags.clip) {
       const r = Math.min(p.radius, w / 2, h / 2);
-      target.style.clipPath = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px round ${r}px)`;
+      const clip = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px round ${r}px)`;
+      if (!useBackdropURL || clip !== lastClip) target.style.clipPath = clip;
+      if (useBackdropURL) lastClip = clip;
     }
     if (!shown.key) return; // first map not ready yet: leave the element unfiltered
 
-    for (const n of graph.lensRect) setRect(n, x / W, y / H, w / W, h / H);
+    for (const n of graph.lensRect) writeRect(n, x / W, y / H, w / W, h / H);
     const { scale: k, kx, ky } = bendScale(p.refraction, W, H);
     const scales = graph.displace.length === 3 ? [k, k * (1 + p.chroma / 2), k * (1 + p.chroma)] : [k];
-    graph.displace.forEach((n, i) => n.setAttribute('scale', scales[i]));
+    graph.displace.forEach((n, i) => {
+      if (useBackdropURL) setChangedAttr(n, 'scale', scales[i]);
+      else n.setAttribute('scale', scales[i]);
+    });
     if (graph.aspect) {
       graph.aspect.setAttribute('values', `${kx} 0 0 0 ${(1 - kx) / 2}  0 ${ky} 0 0 ${(1 - ky) / 2}  0 0 1 0 0  0 0 0 1 0`);
     }
     if (graph.blur) {
-      graph.blur.setAttribute('stdDeviation', `${p.blur / W} ${p.blur / H}`);
+      const deviation = `${p.blur / W} ${p.blur / H}`;
+      if (useBackdropURL) setChangedAttr(graph.blur, 'stdDeviation', deviation);
+      else graph.blur.setAttribute('stdDeviation', deviation);
       const pad = Math.ceil(p.refraction * (1 + p.chroma) + 3 * p.blur);
-      setRect(graph.blur, (x - pad) / W, (y - pad) / H, (w + 2 * pad) / W, (h + 2 * pad) / H);
+      writeRect(graph.blur, (x - pad) / W, (y - pad) / H, (w + 2 * pad) / W, (h + 2 * pad) / H);
     }
 
-    // WebKit caches filter output per filter id and keeps serving it after the graph changes;
-    // a fresh id on every update forces it to re-read.
-    filter.id = `${base}-v${++version}`;
-    const ref = `url(#${filter.id})`;
-    if (useBackdropURL) target.style.backdropFilter = ref;
-    else target.style.filter = ref;
+    // Preserve the existing repaint on a real map/geometry/optics change:
+    // Chromium has had SVG backdrop invalidation bugs on resized lenses.
+    // Reuse the referenced filter when only a redundant flush was requested.
+    // Keep the historical ID refresh intact on all other filter paths.
+    if (useBackdropURL) {
+      const paint = `${structure}|${shown.key}|${W}|${H}|${x}|${y}|${w}|${h}|${p.refraction}|${p.blur}|${p.chroma}`;
+      if (!boundBackdrop || paint !== lastBackdropPaint) {
+        filter.id = `${base}-v${++version}`;
+        target.style.backdropFilter = `url(#${filter.id})`;
+        boundBackdrop = true;
+        lastBackdropPaint = paint;
+      }
+    } else {
+      filter.id = `${base}-v${++version}`;
+      target.style.filter = `url(#${filter.id})`;
+    }
   }
 
   function schedule() {
@@ -1012,7 +1050,7 @@ function createGlass(target, options = {}) {
     update(next = {}) {
       const changes = pick(next);
       const hidden = next.hidden === undefined ? flags.hidden : !!next.hidden;
-      // Skip no-op updates: every flush re-issues the filter id, which repaints the glass.
+      // Skip no-op updates before scheduling expensive SVG work.
       if (hidden === flags.hidden && Object.keys(changes).every((k) => changes[k] === p[k])) return;
       Object.assign(p, changes);
       flags.hidden = hidden;
@@ -1465,12 +1503,29 @@ function queueSync(full) {
     // Native backdrop/fallback glass follows the host as it moves. During collapse,
     // only remeasure copy-aligned or edge-clipped surfaces on scroll; real resizes
     // and explicit refreshes still get a full update.
-    const list = full || !collapsing ? [...surfaces] : [...surfaces].filter(s => s.mode === 'copy' || s.edgeKey);
+    let list = full || !collapsing ? [...surfaces] : [...surfaces].filter(s => s.mode === 'copy' || s.edgeKey);
+    // Stable viewport-attached Chromium backdrops track the moving page in
+    // the compositor. Their border boxes are observed separately; ordinary
+    // vertical scrolling cannot change their geometry or safe edge insets.
+    if (!full && engine === 'blink' && innerWidth > 800) {
+      list = list.filter(s => !s.canSkipViewportScroll());
+    }
     if (list.length) syncAll(list);
   });
 }
 function requestSync() { queueSync(true); }
-function requestScrollSync() { queueSync(false); }
+function requestScrollSync() {
+  if (engine === 'blink' && innerWidth > 800) {
+    // Avoid even scheduling a geometry frame when all active surfaces are
+    // stable viewport backdrops. A resize or explicit request still syncs.
+    let needsSync = false;
+    for (const s of surfaces) {
+      if (!s.canSkipViewportScroll()) { needsSync = true; break; }
+    }
+    if (!needsSync) return;
+  }
+  queueSync(false);
+}
 
 // One observer for every host, so hosts resized in the same frame are synced as one batch. It
 // watches the border box, which is what offsetWidth / offsetHeight measure; its first notification
@@ -1500,12 +1555,14 @@ if (typeof window !== 'undefined') {
  *   fallback — backdrop-filter blur, for WebKit/Gecko with no known backdrop.
  */
 class Surface {
-  constructor(host, { radius = 16, bleed = 16, optics: o = {}, owner = host } = {}) {
+  constructor(host, { radius = 16, bleed = 16, optics: o = {}, owner = host, viewportAnchor = '' } = {}) {
     this.host = host;
     this.owner = owner; // element carrying the backdrop attribute
     this.radius = radius;
     this.bleed = bleed;
     this.optics = o;
+    this.viewportAnchor = viewportAnchor;
+    this.viewportGeometry = null;
     this.delta = { x: 0, y: 0, w: 0, h: 0 };
     this.root = el('span', 'lg-surface', { 'aria-hidden': 'true' });
     this.root.style.setProperty('--lg-bleed', `${bleed}px`);
@@ -1549,6 +1606,7 @@ class Surface {
     this.layer.replaceChildren();
     this.copy = null;
     this.mode = null;
+    this.viewportGeometry = null;
     this.lastKey = this.alignKey = null;
     this.setEdge(null);
   }
@@ -1583,7 +1641,18 @@ class Surface {
     const W = this.host.offsetWidth;
     const H = this.host.offsetHeight;
     if (!W || !H) return null;
-    const m = { W, H, edge: edgeInsets(this.host.getBoundingClientRect(), this.bleed, page) };
+    const rect = this.host.getBoundingClientRect();
+    const m = { W, H, edge: edgeInsets(rect, this.bleed, page) };
+    if (engine === 'blink' && this.viewportAnchor && innerWidth > 800 && this.mode === 'backdrop') {
+      // The desktop sticky navbar is settled after its 48px morph. The
+      // fixed back-to-top control remains inside the viewport even at the
+      // document end. Preserve the normal path when close to any edge.
+      const safe = !m.edge.x && !m.edge.y &&
+        rect.left >= this.bleed && rect.right <= page.viewport - this.bleed &&
+        rect.top >= this.bleed && rect.bottom <= innerHeight - this.bleed &&
+        (this.viewportAnchor !== 'navbar' || scrollY >= 48);
+      m.viewportGeometry = safe ? { width: innerWidth, height: innerHeight, x: scrollX } : null;
+    }
     // Nothing apply() writes moves the layer (place() sizes the shadow and tint; the glass sets the
     // layer's filter and clip-path; edge insets are offset on the layer), so these read the same as
     // they did after the writes.
@@ -1592,6 +1661,13 @@ class Surface {
       m.source = this.source.getBoundingClientRect();
     }
     return m;
+  }
+
+  canSkipViewportScroll() {
+    const v = this.viewportGeometry;
+    return !!v && !this.edgeKey && this.mode === 'backdrop' &&
+      v.width === innerWidth && v.height === innerHeight && v.x === scrollX &&
+      (this.viewportAnchor !== 'navbar' || scrollY >= 48);
   }
 
   // Surfaces away from the page edges keep no inline insets or clipping at all.
@@ -1612,6 +1688,7 @@ class Surface {
   apply(m) {
     if (!m) return;
     const { W, H } = m;
+    if (engine === 'blink' && this.viewportAnchor) this.viewportGeometry = m.viewportGeometry || null;
     this.setEdge(m.edge);
     const d = this.delta;
     const x = this.bleed + d.x;
@@ -2823,7 +2900,7 @@ document.addEventListener('keydown',e=>{
 mobileNavbar.addEventListener('change',cancelMoreJump);
 more.addEventListener('toggle',()=>navCursor?.refresh());
 mobileNavbar.addEventListener('change',()=>navCursor?.reset());
-if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
+if(window.V3LiquidGlass&&root.dataset.navbarStyle==='optical'){try{window.V3LiquidGlass.injectStyles();const host=document.querySelector('.top .nav');const frost=Number(root.dataset.navbarFrost)||0;opticalSurface=new window.V3LiquidGlass.Surface(host,{radius:mobileNavbar.matches?28:Infinity,bleed:8,viewportAnchor:'navbar',optics:{refraction:22,bezel:.9,curvature:3,chroma:.12,blur:8*frost/100,specular:.85,specularWidth:2}});opticalSurface.attach();host.classList.add('has-optical-glass');}catch(error){console.warn('Optical glass fallback',error);opticalSurface?.detach();opticalSurface?.root?.remove();}}
 mobileNavbar.addEventListener('change',()=>{if(!mobileNavbar.matches){toggleMenu(false);nav.inert=false}else{more.open=false;nav.inert=menu.getAttribute('aria-expanded')!=='true'}if(opticalSurface?.mode){opticalSurface.radius=mobileNavbar.matches?28:Infinity;opticalSurface.update()}});
 nav.inert=mobileNavbar.matches&&menu.getAttribute('aria-expanded')!=='true';
 // Prepare the dropdown optical surface in idle time, then reuse it between openings.
@@ -2974,7 +3051,7 @@ if(navCursorEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches){
 function prepareBacktopGlass(){
  if(backtopSurface||root.dataset.navbarStyle!=='optical'||!window.V3LiquidGlass)return;
  try{
-  const api=window.V3LiquidGlass;api.injectStyles();backtopSurface=new api.Surface(topBtn,{radius:Infinity,bleed:8,optics:moreOptics()});
+  const api=window.V3LiquidGlass;api.injectStyles();backtopSurface=new api.Surface(topBtn,{radius:Infinity,bleed:8,viewportAnchor:'fixed',optics:moreOptics()});
   backtopSurface.attach();topBtn.classList.add('has-optical-glass');backtopSurface.resume({reuseFilter:true});if(!backtopShown)backtopSurface.suspend();
  }catch(error){console.warn('Back-to-top optical glass fallback',error);backtopSurface?.detach();backtopSurface?.root?.remove();backtopSurface=null;topBtn.classList.remove('has-optical-glass')}
 }
@@ -2989,11 +3066,34 @@ function syncBacktopVisibility(){
 const warmBacktop=()=>{if('requestIdleCallback' in window)requestIdleCallback(prepareBacktopGlass,{timeout:2500});else setTimeout(prepareBacktopGlass,500)};
 if(document.readyState==='complete')warmBacktop();else window.addEventListener('load',warmBacktop,{once:true});
 
-const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);let scheduled=false;function sync(){scheduled=false;syncFloating();syncBacktopVisibility();
+const floatingHeader=document.querySelector('.top');let lastMorph=-1;function syncFloating(){const y=Math.max(0,window.scrollY),distance=Math.min(1,y/48),progress=themeMotion.matches?Number(y>0):1-Math.pow(1-distance,2);if(progress===lastMorph)return;lastMorph=progress;floatingHeader.style.setProperty('--nav-morph',String(progress));floatingHeader.classList.toggle('is-floating',y>0)};themeMotion.addEventListener('change',syncFloating);
+const chromiumNav=window.V3LiquidGlass?.engine==='blink';
+let scheduled=false,lastSectionIndex=-1,lastLinkedSection=null;
+function sync(){scheduled=false;syncFloating();syncBacktopVisibility();
  // Keep the floating header and back-to-top threshold responsive, but defer the
  // section scan and cursor layout until the collapse's final scroll notification.
  if(root.classList.contains('mobile-card-collapsing'))return;
  const threshold=window.innerHeight*.5;
+ if(chromiumNav&&root.dataset.navbarStyle==='optical'&&!mobileNavbar.matches){
+  // Section starts are in document order. Check adjacent sections first,
+  // using live bounds (no stale cached offsets after fonts/content resize).
+  let index=Math.max(0,lastSectionIndex);
+  while(index>0&&targets[index].getBoundingClientRect().top>threshold)index--;
+  while(index+1<targets.length&&targets[index+1].getBoundingClientRect().top<=threshold)index++;
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)index=targets.length-1;
+  const selected=targets[index];lastSectionIndex=index;
+  if(selected&&selected!==lastLinkedSection){
+   const href='#'+selected.id;
+   links.forEach(a=>{
+    if(a.getAttribute('href')===href){if(a.getAttribute('aria-current')!=='location')a.setAttribute('aria-current','location')}
+    else if(a.hasAttribute('aria-current'))a.removeAttribute('aria-current');
+   });
+   lastLinkedSection=selected;syncOptical(selected);
+  }
+  return;
+ }
+ // Keep Firefox, WebKit and the existing mobile/collapse path unchanged.
+ if(chromiumNav){lastSectionIndex=-1;lastLinkedSection=null;}
  let selected=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=threshold)selected=t}
  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)selected=targets.at(-1);
  links.forEach(a=>{if(a.getAttribute('href')==='#'+selected.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});if(selected)syncOptical(selected)}
